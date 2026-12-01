@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>아기 색칠놀이</title>
+<style>
+:root{--bg:#fff8ec;--ink:#2b2b2b;--card:#fff;--line:#222}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font-family:inherit;cursor:pointer;border:none}
+
+/* ---------- 그림 공통 ---------- */
+.art{display:block;width:100%;height:100%}
+.art .r{fill:#fff;stroke:var(--line);stroke-width:6;stroke-linejoin:round;stroke-linecap:round;transition:fill .15s}
+.art .l{fill:none;stroke:var(--line);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.art .d{fill:var(--line);stroke:none;pointer-events:none}
+.art .w{fill:#fff;stroke:none;pointer-events:none}
+
+/* ---------- 고르기 화면 ---------- */
+#gallery{padding:16px;max-width:1100px;margin:0 auto}
+#gallery h1{text-align:center;font-size:clamp(28px,6vw,46px);margin:8px 0 4px;letter-spacing:2px}
+#gallery h1 span{display:inline-block}
+#gallery p.sub{text-align:center;margin:0 0 14px;font-size:17px;color:#7a5c3a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tile{background:var(--card);border-radius:22px;padding:10px 10px 6px;box-shadow:0 4px 0 #f0d9b5;border:3px solid #f3e2c4;display:flex;flex-direction:column;align-items:center;transition:transform .1s}
+.tile:active{transform:scale(.95)}
+.tile .th{width:100%;aspect-ratio:1}
+.tile .th .art .r{stroke-width:7}
+.tile b{font-size:20px;margin-top:4px}
+.tile small{font-size:13px;color:#9a8466;height:18px}
+.bar-g{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 6px}
+.big{background:#ffd36b;color:#3b2a10;font-size:18px;font-weight:700;padding:12px 20px;border-radius:16px;box-shadow:0 4px 0 #d9a93a}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #d9a93a}
+.big.blue{background:#8fd3ff;box-shadow:0 4px 0 #4aa3d9}
+.big.pink{background:#ffb3d1;box-shadow:0 4px 0 #e07aa5}
+.tip{max-width:640px;margin:10px auto 0;background:#fff;border-radius:14px;padding:10px 16px;font-size:15px;line-height:1.6;color:#6b5435;border:2px dashed #f0d9b5}
+
+/* ---------- 색칠 화면 ---------- */
+#paint{display:none;height:100%;flex-direction:column}
+#paint.on{display:flex}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap}
+.top .ttl{font-size:26px;font-weight:900;flex:1;text-align:center;min-width:120px}
+.ib{background:#fff;border:3px solid #f0d9b5;border-radius:16px;font-size:18px;font-weight:700;padding:8px 12px;min-width:52px;min-height:52px;box-shadow:0 3px 0 #f0d9b5}
+.ib:active{transform:translateY(2px);box-shadow:none}
+.stage{flex:1;display:flex;min-height:0;gap:10px;padding:0 10px 10px}
+.canvas{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:24px;border:3px solid #f3e2c4;position:relative;overflow:hidden}
+.canvas .holder{width:100%;height:100%;max-width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.canvas svg{width:auto;height:100%;max-width:100%;max-height:100%;aspect-ratio:1;cursor:pointer}
+.pal{display:grid;grid-template-columns:repeat(2,64px);gap:14px;align-content:center;padding:14px;background:#fff;border-radius:24px;border:3px solid #f3e2c4}
+.sw{width:64px;height:64px;border-radius:50%;border:4px solid rgba(0,0,0,.12);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);transition:transform .1s;position:relative;font-size:26px}
+.sw.sel{transform:scale(1.15);border:5px solid #222;box-shadow:0 0 0 4px #fff,0 0 0 7px #222}
+.sw.eraser{background:#fff;border:4px dashed #bbb}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  .stage{flex-direction:column}
+  .pal{display:flex;overflow-x:auto;grid-template-columns:none;padding:14px 16px;gap:10px;justify-content:flex-start}
+  .sw{flex:0 0 54px;width:54px;height:54px}
+  .top .ttl{font-size:22px;order:-1;flex-basis:100%}
+}
+
+/* 칭찬 */
+#yay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:50}
+#yay.on{display:flex}
+#yay .msg{background:#fff;border:6px solid #ffd36b;border-radius:30px;padding:20px 34px;font-size:clamp(30px,7vw,56px);font-weight:900;animation:pop .5s cubic-bezier(.2,1.6,.4,1);box-shadow:0 10px 30px rgba(0,0,0,.15)}
+@keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
+.cf{position:fixed;top:-20px;width:14px;height:20px;border-radius:4px;z-index:49;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* ---------- 인쇄 ---------- */
+#printArea{display:none}
+.pg{width:186mm;height:268mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;break-after:page;page-break-after:always;overflow:hidden;background:#fff}
+.pg:last-child{break-after:auto;page-break-after:auto}
+.pg .head{width:100%;display:flex;justify-content:space-between;font-size:11pt;color:#555;border-bottom:1.5pt dashed #bbb;padding-bottom:2mm}
+.pg .ptitle{font-size:54pt;font-weight:900;color:#fff;-webkit-text-stroke:2.2pt #222;letter-spacing:6pt;line-height:1.1;margin-top:3mm}
+.pg .pic{width:182mm;height:182mm}
+.pg .foot{width:100%;display:flex;justify-content:space-between;font-size:15pt;padding:0 4mm 2mm}
+.pg .foot span{border-bottom:1.5pt solid #444;min-width:62mm;display:inline-block}
+.pg .foot span.s{min-width:40mm}
+body.printall{background:#ccc}
+body.printall #gallery,body.printall #paint{display:none!important}
+body.printall #printArea{display:block}
+body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  html,body{background:#fff!important;height:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #gallery,#paint,#yay,.cf{display:none!important}
+  #printArea{display:block!important}
+  body.printall .pg{margin:0;padding:0;width:186mm;height:268mm;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 고르기 화면 ===== -->
+<section id="gallery">
+  <h1><span>🖍️</span> 아기 색칠놀이 <span>🎨</span></h1>
+  <p class="sub">그림을 눌러서 색칠해 보아요!</p>
+  <div class="grid" id="grid"></div>
+  <div class="bar-g">
+    <button class="big" id="printAllBlank">🖨️ 도안 12장 모두 인쇄</button>
+    <button class="big blue" id="printAllColor">🖨️ 색칠한 그림 모두 인쇄</button>
+    <button class="big pink" id="resetAll">🧽 모든 색칠 지우기</button>
+  </div>
+  <div class="tip">
+    <b>어른용 안내</b> · 인쇄 창에서 <b>대상(프린터)</b>을 <b>「PDF로 저장」</b>으로 고르면 PDF 파일이 됩니다.
+    종이에 뽑을 때는 <b>A4 · 세로</b>, 배경 그래픽 켜기를 권합니다.
+    화면에서 칠한 색은 이 기기에 저절로 저장됩니다.
+  </div>
+</section>
+
+<!-- ===== 색칠 화면 ===== -->
+<section id="paint">
+  <div class="top">
+    <button class="ib" id="back" title="그림 고르기">🏠</button>
+    <button class="ib" id="prev" title="앞 그림">◀</button>
+    <div class="ttl" id="ttl"></div>
+    <button class="ib" id="next" title="다음 그림">▶</button>
+    <button class="ib" id="undo" title="되돌리기">↩️</button>
+    <button class="ib" id="clear" title="다 지우기">🧽</button>
+    <button class="ib" id="sound" title="소리">🔊</button>
+    <button class="ib" id="pBlank" title="색칠 전 도안 인쇄">🖨️ 도안</button>
+    <button class="ib" id="pColor" title="지금 그림 인쇄">🖨️ 내 그림</button>
+  </div>
+  <div class="stage">
+    <div class="canvas"><div class="holder" id="holder"></div></div>
+    <div class="pal" id="pal"></div>
+  </div>
+</section>
+
+<div id="yay"><div class="msg">참 잘했어요! 🎉</div></div>
+<div id="printArea"></div>
+
+<script>
+/* ================= 도안 12장 (400×400) =================
+   class="r" : 눌러서 칠하는 칸 / "l" : 선 / "d" : 검은 점(눈·코) / "w" : 흰 반짝이 */
+function star(cx,cy,R){let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?R*.45:R;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return `<polygon class="r" points="${p.join(' ')}"/>`}
+function eye(x,y,r){return `<circle class="d" cx="${x}" cy="${y}" r="${r}"/><circle class="w" cx="${x+r*.35}" cy="${y-r*.4}" r="${r*.38}"/>`}
+const cloud=(dx,dy,s)=>`<path class="r" transform="translate(${dx} ${dy}) scale(${s})" d="M30 75 Q28 52 52 55 Q60 33 85 42 Q102 28 118 48 Q140 48 137 70 Q140 88 118 88 L48 88 Q30 88 30 75 Z"/>`;
+
+const D=[
+{id:'cat',name:'고양이',emo:'🐱',svg:`
+<path class="r" d="M285 315 Q375 300 360 200 Q355 175 335 185 Q348 270 275 285 Z"/>
+<ellipse class="r" cx="200" cy="295" rx="95" ry="78"/>
+<ellipse class="r" cx="200" cy="308" rx="50" ry="48"/>
+<ellipse class="r" cx="158" cy="365" rx="30" ry="18"/><ellipse class="r" cx="242" cy="365" rx="30" ry="18"/>
+<polygon class="r" points="118,128 130,38 192,92"/><polygon class="r" points="282,128 270,38 208,92"/>
+<polygon class="r" points="133,100 138,62 165,88"/><polygon class="r" points="267,100 262,62 235,88"/>
+<circle class="r" cx="200" cy="158" r="88"/>
+<circle class="r" cx="152" cy="188" r="12"/><circle class="r" cx="248" cy="188" r="12"/>
+<ellipse class="d" cx="168" cy="145" rx="11" ry="15"/><circle class="w" cx="172" cy="139" r="4.5"/>
+<ellipse class="d" cx="232" cy="145" rx="11" ry="15"/><circle class="w" cx="236" cy="139" r="4.5"/>
+<path class="r" d="M188 172 L212 172 L200 186 Z"/>
+<path class="l" d="M200 186 Q194 202 180 196 M200 186 Q206 202 220 196"/>
+<path class="l" d="M134 176 L92 168 M134 192 L92 198 M266 176 L308 168 M266 192 L308 198"/>`},
+
+{id:'dog',name:'강아지',emo:'🐶',svg:`
+<path class="r" d="M280 300 Q345 290 340 230 Q338 215 325 222 Q325 270 275 275 Z"/>
+<ellipse class="r" cx="200" cy="300" rx="88" ry="70"/>
+<ellipse class="r" cx="200" cy="318" rx="45" ry="40"/>
+<ellipse class="r" cx="155" cy="362" rx="30" ry="18"/><ellipse class="r" cx="245" cy="362" rx="30" ry="18"/>
+<circle class="r" cx="200" cy="160" r="80"/>
+<path class="r" d="M140 225 Q200 255 260 225 L262 242 Q200 274 138 242 Z"/>
+<circle class="r" cx="200" cy="266" r="12"/>
+<ellipse class="r" cx="232" cy="140" rx="28" ry="26"/>
+<ellipse class="r" cx="122" cy="170" rx="28" ry="62" transform="rotate(18 122 170)"/>
+<ellipse class="r" cx="278" cy="170" rx="28" ry="62" transform="rotate(-18 278 170)"/>
+${eye(172,145,10)}${eye(230,145,10)}
+<ellipse class="r" cx="200" cy="194" rx="42" ry="30"/>
+<path class="r" d="M191 206 Q200 236 211 206 Z"/>
+<ellipse class="d" cx="200" cy="180" rx="15" ry="10"/>
+<path class="l" d="M200 189 L200 201 M200 201 Q188 212 176 205 M200 201 Q212 212 224 205"/>`},
+
+{id:'fish',name:'물고기',emo:'🐟',svg:`
+<path class="r" d="M40 400 Q20 350 45 320 Q65 290 45 262 Q78 290 62 322 Q45 355 70 400 Z"/>
+<polygon class="r" points="295,200 372,135 358,200 372,265"/>
+<path class="r" d="M135 132 Q190 58 262 135 Z"/>
+<path class="r" d="M165 268 Q200 322 238 266 Z"/>
+<ellipse class="r" cx="185" cy="200" rx="120" ry="78"/>
+<path class="r" d="M200 123 Q214 121 228 127 L228 273 Q214 279 200 277 Z"/>
+<path class="r" d="M255 137 Q266 142 278 151 L278 249 Q266 258 255 263 Z"/>
+<ellipse class="l" cx="185" cy="200" rx="120" ry="78" style="stroke-width:6"/>
+<circle class="r" cx="115" cy="180" r="20"/>${eye(118,182,10)}
+<path class="l" d="M72 214 Q85 224 98 215"/>
+<path class="l" d="M160 158 Q140 200 160 242"/>
+<circle class="r" cx="50" cy="95" r="14"/><circle class="r" cx="76" cy="55" r="10"/><circle class="r" cx="38" cy="140" r="8"/>`},
+
+{id:'rabbit',name:'토끼',emo:'🐰',svg:`
+<ellipse class="r" cx="165" cy="85" rx="24" ry="68" transform="rotate(-8 165 85)"/>
+<ellipse class="r" cx="235" cy="85" rx="24" ry="68" transform="rotate(8 235 85)"/>
+<ellipse class="r" cx="165" cy="90" rx="11" ry="48" transform="rotate(-8 165 90)"/>
+<ellipse class="r" cx="235" cy="90" rx="11" ry="48" transform="rotate(8 235 90)"/>
+<ellipse class="r" cx="200" cy="305" rx="85" ry="72"/>
+<ellipse class="r" cx="200" cy="318" rx="45" ry="45"/>
+<ellipse class="r" cx="150" cy="370" rx="32" ry="16"/><ellipse class="r" cx="250" cy="370" rx="32" ry="16"/>
+<circle class="r" cx="200" cy="180" r="70"/>
+<circle class="r" cx="160" cy="202" r="12"/><circle class="r" cx="240" cy="202" r="12"/>
+${eye(176,170,9)}${eye(224,170,9)}
+<rect class="r" x="191" y="208" width="18" height="14" rx="3"/>
+<ellipse class="r" cx="200" cy="192" rx="10" ry="7"/>
+<path class="l" d="M200 199 L200 207 M200 207 Q190 214 181 209 M200 207 Q210 214 219 209"/>
+<path class="r" d="M318 244 Q298 205 310 198 Q322 218 323 238 Q330 202 346 203 Q340 228 331 242 Z"/>
+<polygon class="r" points="296,250 346,238 334,356"/>
+<path class="l" d="M306 272 L320 269 M314 302 L328 299 M322 330 L332 328"/>`},
+
+{id:'bear',name:'곰',emo:'🐻',svg:`
+<circle class="r" cx="135" cy="95" r="32"/><circle class="r" cx="265" cy="95" r="32"/>
+<circle class="r" cx="135" cy="95" r="16"/><circle class="r" cx="265" cy="95" r="16"/>
+<ellipse class="r" cx="200" cy="305" rx="95" ry="75"/>
+<ellipse class="r" cx="115" cy="290" rx="25" ry="42" transform="rotate(25 115 290)"/>
+<ellipse class="r" cx="285" cy="290" rx="25" ry="42" transform="rotate(-25 285 290)"/>
+<ellipse class="r" cx="200" cy="315" rx="55" ry="50"/>
+<ellipse class="r" cx="150" cy="370" rx="35" ry="20"/><ellipse class="r" cx="250" cy="370" rx="35" ry="20"/>
+<ellipse class="r" cx="150" cy="372" rx="16" ry="9"/><ellipse class="r" cx="250" cy="372" rx="16" ry="9"/>
+<circle class="r" cx="200" cy="160" r="85"/>
+<polygon class="r" points="162,234 200,250 162,266"/><polygon class="r" points="238,234 200,250 238,266"/>
+<circle class="r" cx="200" cy="250" r="10"/>
+<ellipse class="r" cx="200" cy="196" rx="42" ry="32"/>
+<ellipse class="d" cx="200" cy="181" rx="16" ry="11"/>
+<path class="l" d="M200 192 L200 205 M200 205 Q188 216 178 208 M200 205 Q212 216 222 208"/>
+${eye(166,145,10)}${eye(234,145,10)}`},
+
+{id:'duck',name:'오리',emo:'🦆',svg:`
+<circle class="r" cx="345" cy="65" r="30"/>
+<path class="l" d="M345 18 L345 8 M345 112 L345 122 M298 65 L288 65 M392 65 L398 65 M312 32 L305 25 M378 32 L385 25 M312 98 L305 105 M378 98 L385 105"/>
+<polygon class="r" points="300,245 352,200 335,275"/>
+<ellipse class="r" cx="205" cy="275" rx="120" ry="62"/>
+<path class="r" d="M190 258 Q255 218 300 258 Q265 308 190 258 Z"/>
+<circle class="r" cx="145" cy="172" r="55"/>
+<path class="r" d="M96 172 Q55 175 60 192 Q80 205 112 191 Z"/>
+<circle class="r" cx="162" cy="192" r="10"/>
+${eye(140,158,9)}
+<path class="r" d="M0 322 Q25 307 50 322 T100 322 T150 322 T200 322 T250 322 T300 322 T350 322 T400 322 L400 400 L0 400 Z"/>
+<path class="l" d="M40 360 Q55 352 70 360 M170 372 Q185 364 200 372 M300 358 Q315 350 330 358"/>`},
+
+{id:'butterfly',name:'나비',emo:'🦋',svg:`
+<path class="r" d="M200 190 Q120 50 55 105 Q25 190 200 202 Z"/>
+<path class="r" d="M200 190 Q280 50 345 105 Q375 190 200 202 Z"/>
+<path class="r" d="M200 208 Q90 210 98 292 Q140 345 200 218 Z"/>
+<path class="r" d="M200 208 Q310 210 302 292 Q260 345 200 218 Z"/>
+<circle class="r" cx="110" cy="140" r="22"/><circle class="r" cx="290" cy="140" r="22"/>
+<circle class="r" cx="155" cy="182" r="12"/><circle class="r" cx="245" cy="182" r="12"/>
+<circle class="r" cx="138" cy="270" r="15"/><circle class="r" cx="262" cy="270" r="15"/>
+<ellipse class="r" cx="200" cy="225" rx="14" ry="72"/>
+<path class="l" d="M193 142 Q175 95 150 82 M207 142 Q225 95 250 82"/>
+<circle class="r" cx="148" cy="80" r="9"/><circle class="r" cx="252" cy="80" r="9"/>
+<circle class="r" cx="200" cy="148" r="18"/>
+<circle class="d" cx="194" cy="146" r="3"/><circle class="d" cx="206" cy="146" r="3"/>
+<path class="l" d="M194 155 Q200 160 206 155" style="stroke-width:3"/>
+${cloud(-12,270,0.85)}${cloud(268,300,0.8)}`},
+
+{id:'apple',name:'사과',emo:'🍎',svg:`
+<path class="r" d="M194 128 Q188 85 206 58 L219 65 Q203 90 208 128 Z"/>
+<path class="r" d="M200 125 C150 85 65 105 68 205 C70 300 140 362 200 340 C260 362 330 300 332 205 C335 105 250 85 200 125 Z"/>
+<path class="r" d="M213 88 Q262 40 305 72 Q262 112 213 88 Z"/>
+<path class="l" d="M218 88 Q260 74 298 72" style="stroke-width:3.5"/>
+<ellipse class="r" cx="118" cy="185" rx="13" ry="30" transform="rotate(20 118 185)"/>
+<circle class="r" cx="150" cy="245" r="13"/><circle class="r" cx="250" cy="245" r="13"/>
+${eye(170,215,10)}${eye(230,215,10)}
+<path class="l" d="M180 248 Q200 268 220 248"/>`},
+
+{id:'car',name:'자동차',emo:'🚗',svg:`
+${cloud(240,10,1)}
+<rect class="r" x="-5" y="312" width="410" height="95"/>
+<rect class="r" x="20" y="352" width="50" height="12" rx="4"/><rect class="r" x="125" y="352" width="50" height="12" rx="4"/>
+<rect class="r" x="230" y="352" width="50" height="12" rx="4"/><rect class="r" x="335" y="352" width="50" height="12" rx="4"/>
+<path class="r" d="M100 192 L135 122 Q140 112 155 112 L255 112 Q268 112 275 122 L315 192 Z"/>
+<path class="r" d="M40 260 L40 212 Q45 190 70 190 L330 190 Q360 192 365 217 L365 260 Q365 276 350 276 L55 276 Q40 276 40 260 Z"/>
+<path class="r" d="M125 186 L150 128 L200 128 L200 186 Z"/>
+<path class="r" d="M212 186 L212 128 L258 128 L290 186 Z"/>
+<path class="l" d="M206 192 L206 270"/>
+<rect class="r" x="216" y="206" width="24" height="8" rx="4"/>
+<ellipse class="r" cx="352" cy="220" rx="9" ry="14"/>
+<rect class="r" x="40" y="208" width="13" height="24" rx="3"/>
+<circle class="r" cx="110" cy="276" r="40"/><circle class="r" cx="110" cy="276" r="16"/>
+<circle class="r" cx="295" cy="276" r="40"/><circle class="r" cx="295" cy="276" r="16"/>`},
+
+{id:'house',name:'집',emo:'🏠',svg:`
+${cloud(-10,0,1)}
+<circle class="r" cx="270" cy="62" r="10"/><circle class="r" cx="286" cy="40" r="13"/><circle class="r" cx="308" cy="20" r="11"/>
+<rect class="r" x="250" y="80" width="38" height="75"/>
+<path class="r" d="M0 350 L400 350 L400 400 L0 400 Z"/>
+<rect class="r" x="352" y="270" width="18" height="82"/>
+<circle class="r" cx="361" cy="240" r="34"/>
+<polygon class="r" points="55,175 200,62 345,175"/>
+<circle class="r" cx="200" cy="132" r="20"/><path class="l" d="M200 112 L200 152 M180 132 L220 132" style="stroke-width:4"/>
+<rect class="r" x="85" y="175" width="230" height="175"/>
+<path class="r" d="M172 350 L172 282 Q172 254 200 254 Q228 254 228 282 L228 350 Z"/>
+<circle class="d" cx="218" cy="308" r="5"/>
+<rect class="r" x="103" y="205" width="52" height="48"/><rect class="r" x="245" y="205" width="52" height="48"/>
+<path class="l" d="M129 205 L129 253 M103 229 L155 229 M271 205 L271 253 M245 229 L297 229" style="stroke-width:4"/>
+<path class="r" d="M175 350 L225 350 L245 400 L155 400 Z"/>
+<circle class="r" cx="40" cy="372" r="9"/><circle class="r" cx="80" cy="378" r="9"/><circle class="r" cx="300" cy="375" r="9"/>`},
+
+{id:'rocket',name:'로켓',emo:'🚀',svg:`
+${star(70,80,24)}${star(330,70,18)}${star(55,300,16)}${star(345,245,22)}${star(105,190,12)}
+<circle class="r" cx="335" cy="345" r="32"/><circle class="r" cx="325" cy="335" r="7"/><circle class="r" cx="347" cy="356" r="9"/>
+<path class="r" d="M145 225 L92 310 L145 298 Z"/><path class="r" d="M255 225 L308 310 L255 298 Z"/>
+<path class="r" d="M160 302 Q165 362 200 392 Q235 362 240 302 Z"/>
+<path class="r" d="M180 302 Q184 345 200 368 Q216 345 220 302 Z"/>
+<path class="r" d="M145 125 Q140 175 142 225 L142 305 L258 305 L258 225 Q260 175 255 125 Z"/>
+<rect class="r" x="142" y="250" width="116" height="24"/>
+<path class="r" d="M200 38 Q245 75 255 125 L145 125 Q155 75 200 38 Z"/>
+<circle class="r" cx="200" cy="185" r="33"/><circle class="r" cx="200" cy="185" r="21"/>`},
+
+{id:'flower',name:'꽃',emo:'🌷',svg:`
+${star(50,55,18)}${cloud(255,10,0.9)}
+<path class="r" d="M194 228 Q188 280 195 330 L207 330 Q200 280 206 228 Z"/>
+<path class="r" d="M198 300 Q140 258 112 286 Q150 322 198 300 Z"/>
+<path class="r" d="M202 280 Q260 238 288 266 Q250 302 202 280 Z"/>
+${[0,60,120,180,240,300].map(a=>`<ellipse class="r" cx="200" cy="104" rx="32" ry="48" transform="rotate(${a} 200 158)"/>`).join('')}
+<circle class="r" cx="200" cy="158" r="38"/>
+${eye(186,150,6)}${eye(214,150,6)}
+<path class="l" d="M188 170 Q200 180 212 170" style="stroke-width:4"/>
+<rect class="r" x="140" y="318" width="120" height="22" rx="4"/>
+<polygon class="r" points="150,340 250,340 238,392 162,392"/>`}
+];
+
+/* ================= 색 ================= */
+const COLORS=['#ff4d4d','#ff9f1c','#ffe14d','#8fd14f','#2e9e4f','#5cc8ff','#2f6fde','#9b5de5','#ff8fc7','#ffd6a5','#a0643c','#9aa0a6','#333333','#ffffff'];
+const WHITE='#ffffff';
+
+/* ================= 저장 ================= */
+const KEY='baby-coloring-v1';
+let store={};
+try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+
+/* ================= 그리기 ================= */
+function draw(holder,d,colors){
+  holder.innerHTML=`<svg class="art" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${d.svg}</svg>`;
+  holder.querySelectorAll('.r').forEach((el,i)=>{el.dataset.i=i;const c=colors&&colors[i];if(c)el.style.fill=c});
+  return holder.firstElementChild;
+}
+function regionCount(d){const t=document.createElement('div');t.innerHTML=`<svg>${d.svg}</svg>`;return t.querySelectorAll('.r').length}
+
+/* ================= 고르기 화면 ================= */
+const grid=document.getElementById('grid');
+function renderGallery(){
+  grid.innerHTML='';
+  D.forEach((d,k)=>{
+    const t=document.createElement('button');t.className='tile';
+    const done=(store[d.id]||[]).filter(c=>c&&c!==WHITE).length;
+    t.innerHTML=`<div class="th"></div><b>${d.emo} ${d.name}</b><small>${done?(isDone(d,store[d.id])?'⭐ 다 칠했어요':'🖍️ 칠하는 중'):''}</small>`;
+    draw(t.querySelector('.th'),d,store[d.id]);
+    t.onclick=()=>openPaint(k);
+    grid.appendChild(t);
+  });
+}
+
+/* ================= 색칠 화면 ================= */
+let cur=0,color=COLORS[0],undoStack=[],soundOn=true,celebrated=false,svgEl=null;
+const pal=document.getElementById('pal');
+COLORS.forEach(c=>{
+  const b=document.createElement('button');b.className='sw'+(c===WHITE?' eraser':'');
+  b.style.background=c;b.dataset.c=c;if(c===WHITE){b.textContent='🧽';b.title='지우개'}
+  b.onclick=()=>{color=c;pal.querySelectorAll('.sw').forEach(x=>x.classList.toggle('sel',x===b));beep(COLORS.indexOf(c),0.05)};
+  pal.appendChild(b);
+});
+pal.firstChild.classList.add('sel');
+
+function openPaint(k){
+  cur=(k+D.length)%D.length;const d=D[cur];
+  document.getElementById('gallery').style.display='none';
+  document.getElementById('paint').classList.add('on');
+  document.getElementById('ttl').textContent=d.emo+' '+d.name;
+  undoStack=[];
+  const cols=store[d.id]||[];
+  celebrated=isDone(d,cols);
+  svgEl=draw(document.getElementById('holder'),d,cols);
+  svgEl.addEventListener('pointerdown',onTap);
+}
+/* 아기 손가락으로 작은 칸까지 다 맞히긴 어려우니 80% 넘게 칠하면 "다 했다"로 칩니다 */
+function isDone(d,cols){const n=regionCount(d);let c=0;for(let i=0;i<n;i++)if(cols&&cols[i]&&cols[i]!==WHITE)c++;return c>=Math.ceil(n*0.8)}
+function onTap(e){
+  const el=e.target.closest('.r');if(!el)return;
+  e.preventDefault();
+  const d=D[cur],i=+el.dataset.i,cols=store[d.id]||(store[d.id]=[]);
+  const prev=cols[i]||WHITE;if(prev===color)return;
+  undoStack.push([i,prev]);
+  cols[i]=color;el.style.fill=color;save();
+  beep(COLORS.indexOf(color),0.12);
+  if(!celebrated&&isDone(d,cols)){celebrated=true;cheer()}
+}
+document.getElementById('undo').onclick=()=>{
+  const u=undoStack.pop();if(!u)return;const d=D[cur],cols=store[d.id]||[];
+  cols[u[0]]=u[1];const el=svgEl.querySelector(`.r[data-i="${u[0]}"]`);if(el)el.style.fill=u[1];save();
+  if(!isDone(d,cols))celebrated=false;
+};
+document.getElementById('clear').onclick=()=>{
+  if(!confirm('이 그림의 색을 모두 지울까요?'))return;
+  delete store[D[cur].id];save();openPaint(cur);
+};
+document.getElementById('back').onclick=()=>{
+  document.getElementById('paint').classList.remove('on');
+  document.getElementById('gallery').style.display='';
+  renderGallery();
+};
+document.getElementById('prev').onclick=()=>openPaint(cur-1);
+document.getElementById('next').onclick=()=>openPaint(cur+1);
+document.getElementById('sound').onclick=e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?'🔊':'🔇'};
+
+/* ================= 소리 · 칭찬 ================= */
+let ac=null;
+function beep(k,len){
+  if(!soundOn)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain(),f=[523,587,659,698,784,880,988,1047,1175,1319,1397,1568,392,330][k]||660;
+    o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+len+.1);
+    o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+len+.12);
+  }catch(e){}
+}
+function cheer(){
+  [0,2,4,7].forEach((k,j)=>setTimeout(()=>beep(k,0.2),j*130));
+  const y=document.getElementById('yay');y.classList.add('on');setTimeout(()=>y.classList.remove('on'),2200);
+  for(let i=0;i<60;i++){const c=document.createElement('div');c.className='cf';
+    c.style.left=Math.random()*100+'vw';c.style.background=COLORS[i%12];
+    c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*.4)+'s';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}
+}
+
+/* ================= 인쇄 ================= */
+const printArea=document.getElementById('printArea');
+function buildPrint(list,withColor){
+  printArea.innerHTML='';
+  list.forEach(d=>{
+    const pg=document.createElement('div');pg.className='pg';
+    pg.innerHTML=`<div class="head"><span>🖍️ 아기 색칠놀이</span><span>${d.name}</span></div>
+      <div class="ptitle">${d.name}</div><div class="pic"></div>
+      <div class="foot"><div>이름 : <span></span></div><div>날짜 : <span class="s"></span></div></div>`;
+    draw(pg.querySelector('.pic'),d,withColor?store[d.id]:null);
+    printArea.appendChild(pg);
+  });
+}
+function doPrint(list,withColor){buildPrint(list,withColor);setTimeout(()=>window.print(),60)}
+document.getElementById('printAllBlank').onclick=()=>doPrint(D,false);
+document.getElementById('printAllColor').onclick=()=>doPrint(D,true);
+document.getElementById('pBlank').onclick=()=>doPrint([D[cur]],false);
+document.getElementById('pColor').onclick=()=>doPrint([D[cur]],true);
+document.getElementById('resetAll').onclick=()=>{if(confirm('12장 그림의 색을 모두 지울까요?')){store={};save();renderGallery()}};
+
+/* ?print=all → 도안 12장 인쇄 모양으로 바로 보기 (PDF 만들 때 사용) */
+if(new URLSearchParams(location.search).get('print')==='all'){document.body.classList.add('printall');buildPrint(D,false)}
+else renderGallery();
+</script>
+</body>
+</html>
