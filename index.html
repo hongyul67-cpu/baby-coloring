@@ -8,7 +8,7 @@
 :root{--bg:#fff8ec;--ink:#2b2b2b;--card:#fff;--line:#222}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{font-family:inherit;cursor:pointer;border:none}
 
 /* ---------- 그림 공통 ---------- */
@@ -40,24 +40,40 @@ button{font-family:inherit;cursor:pointer;border:none}
 /* ---------- 색칠 화면 ---------- */
 #paint{display:none;height:100%;flex-direction:column}
 #paint.on{display:flex}
-.top{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap}
-.top .ttl{font-size:26px;font-weight:900;flex:1;text-align:center;min-width:120px}
-.ib{background:#fff;border:3px solid #f0d9b5;border-radius:16px;font-size:18px;font-weight:700;padding:8px 12px;min-width:52px;min-height:52px;box-shadow:0 3px 0 #f0d9b5}
+.top{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.top .ttl{font-size:26px;font-weight:900;flex:1;text-align:center}
+.ib{background:#fff;border:3px solid #f0d9b5;border-radius:20px;font-size:34px;line-height:1;width:72px;height:64px;box-shadow:0 4px 0 #f0d9b5}
 .ib:active{transform:translateY(2px);box-shadow:none}
 .stage{flex:1;display:flex;min-height:0;gap:10px;padding:0 10px 10px}
 .canvas{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:24px;border:3px solid #f3e2c4;position:relative;overflow:hidden}
 .canvas .holder{width:100%;height:100%;max-width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
 .canvas svg{width:auto;height:100%;max-width:100%;max-height:100%;aspect-ratio:1;cursor:pointer}
-.pal{display:grid;grid-template-columns:repeat(2,64px);gap:14px;align-content:center;padding:14px;background:#fff;border-radius:24px;border:3px solid #f3e2c4}
-.sw{width:64px;height:64px;border-radius:50%;border:4px solid rgba(0,0,0,.12);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);transition:transform .1s;position:relative;font-size:26px}
-.sw.sel{transform:scale(1.15);border:5px solid #222;box-shadow:0 0 0 4px #fff,0 0 0 7px #222}
+.pal{display:grid;grid-template-columns:repeat(2,70px);gap:14px;align-content:center;padding:14px;background:#fff;border-radius:24px;border:3px solid #f3e2c4}
+.sw{width:70px;height:70px;border-radius:50%;border:4px solid rgba(0,0,0,.12);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);transition:transform .1s;position:relative;font-size:30px}
+.sw.sel{transform:scale(1.12);border:5px solid #222;box-shadow:0 0 0 4px #fff,0 0 0 7px #222}
 .sw.eraser{background:#fff;border:4px dashed #bbb}
 @media (max-width:760px),(max-aspect-ratio:1/1){
   .stage{flex-direction:column}
-  .pal{display:flex;overflow-x:auto;grid-template-columns:none;padding:14px 16px;gap:10px;justify-content:flex-start}
-  .sw{flex:0 0 54px;width:54px;height:54px}
-  .top .ttl{font-size:22px;order:-1;flex-basis:100%}
+  /* 폰 : 옆으로 밀 필요 없이 두 줄로 다 보이게 */
+  .pal{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 8px;padding:12px;justify-items:center}
+  .sw{width:min(52px,13vw);height:min(52px,13vw);font-size:22px}
+  .top .ttl{font-size:22px}
 }
+
+/* 어른 메뉴 */
+#gear{position:fixed;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.7);font-size:20px;opacity:.45;z-index:30;touch-action:none}
+#gear.hold{opacity:1;animation:hold 1s linear forwards}
+@keyframes hold{from{box-shadow:0 0 0 0 #ffd36b}to{box-shadow:0 0 0 14px #ffd36b}}
+.top #gear{position:static;flex:0 0 40px}
+.adulthint{text-align:center;font-size:13px;color:#b49a78;margin:16px 0 50px}
+#adult{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+#adult.on{display:flex}
+#adult .box{background:#fff;border-radius:22px;padding:18px;max-width:440px;width:100%;max-height:100%;overflow:auto}
+#adult h2{margin:0 0 10px;text-align:center}
+#adult .grp{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:2px dashed #f0d9b5}
+#adult .grp b{font-size:15px;color:#7a5c3a}
+#adult .note{font-size:13px;color:#7a5c3a;line-height:1.5}
+#adult .close{width:100%;background:#eee;box-shadow:0 4px 0 #ccc}
 
 /* 칭찬 */
 #yay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:50}
@@ -78,14 +94,14 @@ button{font-family:inherit;cursor:pointer;border:none}
 .pg .foot span{border-bottom:1.5pt solid #444;min-width:62mm;display:inline-block}
 .pg .foot span.s{min-width:40mm}
 body.printall{background:#ccc}
-body.printall #gallery,body.printall #paint{display:none!important}
+body.printall #gallery,body.printall #paint,body.printall #gear{display:none!important}
 body.printall #printArea{display:block}
 body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 @page{size:A4 portrait;margin:12mm}
 @media print{
   html,body{background:#fff!important;height:auto}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #gallery,#paint,#yay,.cf{display:none!important}
+  #gallery,#paint,#yay,.cf,#gear,#adult{display:none!important}
   #printArea{display:block!important}
   body.printall .pg{margin:0;padding:0;width:186mm;height:268mm;box-shadow:none}
 }
@@ -98,30 +114,38 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
   <h1><span>🖍️</span> 아기 색칠놀이 <span>🎨</span></h1>
   <p class="sub">그림을 눌러서 색칠해 보아요!</p>
   <div class="grid" id="grid"></div>
-  <div class="bar-g">
-    <button class="big" id="printAllBlank">🖨️ 도안 12장 모두 인쇄</button>
-    <button class="big blue" id="printAllColor">🖨️ 색칠한 그림 모두 인쇄</button>
-    <button class="big pink" id="resetAll">🧽 모든 색칠 지우기</button>
-  </div>
-  <div class="tip">
-    <b>어른용 안내</b> · 인쇄 창에서 <b>대상(프린터)</b>을 <b>「PDF로 저장」</b>으로 고르면 PDF 파일이 됩니다.
-    종이에 뽑을 때는 <b>A4 · 세로</b>, 배경 그래픽 켜기를 권합니다.
-    화면에서 칠한 색은 이 기기에 저절로 저장됩니다.
-  </div>
+  <p class="adulthint">어른 메뉴(인쇄·지우기·소리)는 오른쪽 아래 ⚙️ 를 1초 꾹 누르세요</p>
 </section>
+
+<!-- 어른 메뉴 : ⚙️ 를 1초 꾹 눌러야 열림 (아이가 톡 눌러서는 안 열림) -->
+<button id="gear" title="어른 메뉴 (꾹 누르기)">⚙️</button>
+<div id="adult">
+  <div class="box">
+    <h2>어른 메뉴</h2>
+    <div class="grp" id="grpOne">
+      <b id="adultName"></b>
+      <button class="big" id="pBlank">🖨️ 이 그림 도안 인쇄</button>
+      <button class="big blue" id="pColor">🖨️ 칠한 그림 인쇄</button>
+      <button class="big pink" id="clear">🧽 이 그림 다 지우기</button>
+    </div>
+    <div class="grp">
+      <b>12장 전체</b>
+      <button class="big" id="printAllBlank">🖨️ 도안 12장 모두 인쇄</button>
+      <button class="big blue" id="printAllColor">🖨️ 칠한 그림 모두 인쇄</button>
+      <button class="big pink" id="resetAll">🧽 모든 색칠 지우기</button>
+    </div>
+    <div class="grp"><button class="big" id="sound">🔊 소리 켜짐</button></div>
+    <p class="note">인쇄 창에서 프린터를 <b>「PDF로 저장」</b>으로 고르면 PDF 파일이 됩니다. 종이는 A4 · 세로.</p>
+    <button class="big close" id="adultClose">닫기 ✖</button>
+  </div>
+</div>
 
 <!-- ===== 색칠 화면 ===== -->
 <section id="paint">
   <div class="top">
-    <button class="ib" id="back" title="그림 고르기">🏠</button>
-    <button class="ib" id="prev" title="앞 그림">◀</button>
+    <button class="ib" id="back" title="처음으로">🏠</button>
     <div class="ttl" id="ttl"></div>
-    <button class="ib" id="next" title="다음 그림">▶</button>
     <button class="ib" id="undo" title="되돌리기">↩️</button>
-    <button class="ib" id="clear" title="다 지우기">🧽</button>
-    <button class="ib" id="sound" title="소리">🔊</button>
-    <button class="ib" id="pBlank" title="색칠 전 도안 인쇄">🖨️ 도안</button>
-    <button class="ib" id="pColor" title="지금 그림 인쇄">🖨️ 내 그림</button>
   </div>
   <div class="stage">
     <div class="canvas"><div class="holder" id="holder"></div></div>
@@ -318,7 +342,8 @@ ${eye(186,150,6)}${eye(214,150,6)}
 ];
 
 /* ================= 색 ================= */
-const COLORS=['#ff4d4d','#ff9f1c','#ffe14d','#8fd14f','#2e9e4f','#5cc8ff','#2f6fde','#9b5de5','#ff8fc7','#ffd6a5','#a0643c','#9aa0a6','#333333','#ffffff'];
+/* 아기가 고르기 쉽게 또렷한 10색 + 지우개(흰색) */
+const COLORS=['#ff4d4d','#ff9f1c','#ffe14d','#8fd14f','#2e9e4f','#5cc8ff','#2f6fde','#9b5de5','#ff8fc7','#a0643c','#ffffff'];
 const WHITE='#ffffff';
 
 /* ================= 저장 ================= */
@@ -341,8 +366,7 @@ function renderGallery(){
   grid.innerHTML='';
   D.forEach((d,k)=>{
     const t=document.createElement('button');t.className='tile';
-    const done=(store[d.id]||[]).filter(c=>c&&c!==WHITE).length;
-    t.innerHTML=`<div class="th"></div><b>${d.emo} ${d.name}</b><small>${done?(isDone(d,store[d.id])?'⭐ 다 칠했어요':'🖍️ 칠하는 중'):''}</small>`;
+    t.innerHTML=`<div class="th"></div><b>${isDone(d,store[d.id])?'⭐':d.emo} ${d.name}</b>`;
     draw(t.querySelector('.th'),d,store[d.id]);
     t.onclick=()=>openPaint(k);
     grid.appendChild(t);
@@ -370,7 +394,9 @@ function openPaint(k){
   celebrated=isDone(d,cols);
   svgEl=draw(document.getElementById('holder'),d,cols);
   svgEl.addEventListener('pointerdown',onTap);
+  const top=document.querySelector('#paint .top');top.insertBefore(gear,document.getElementById('undo'));
 }
+document.addEventListener('contextmenu',e=>e.preventDefault());
 /* 아기 손가락으로 작은 칸까지 다 맞히긴 어려우니 80% 넘게 칠하면 "다 했다"로 칩니다 */
 function isDone(d,cols){const n=regionCount(d);let c=0;for(let i=0;i<n;i++)if(cols&&cols[i]&&cols[i]!==WHITE)c++;return c>=Math.ceil(n*0.8)}
 function onTap(e){
@@ -388,18 +414,35 @@ document.getElementById('undo').onclick=()=>{
   cols[u[0]]=u[1];const el=svgEl.querySelector(`.r[data-i="${u[0]}"]`);if(el)el.style.fill=u[1];save();
   if(!isDone(d,cols))celebrated=false;
 };
-document.getElementById('clear').onclick=()=>{
-  if(!confirm('이 그림의 색을 모두 지울까요?'))return;
-  delete store[D[cur].id];save();openPaint(cur);
-};
-document.getElementById('back').onclick=()=>{
+function goHome(){
   document.getElementById('paint').classList.remove('on');
   document.getElementById('gallery').style.display='';
+  document.body.appendChild(gear);
   renderGallery();
+}
+document.getElementById('back').onclick=goHome;
+
+/* ================= 어른 메뉴 (⚙️ 1초 꾹) ================= */
+const gear=document.getElementById('gear'),adult=document.getElementById('adult');
+let holdT=null;
+function holdEnd(){clearTimeout(holdT);holdT=null;gear.classList.remove('hold')}
+gear.addEventListener('pointerdown',e=>{e.preventDefault();gear.classList.add('hold');holdT=setTimeout(()=>{holdEnd();openAdult()},1000)});
+['pointerup','pointerleave','pointercancel'].forEach(t=>gear.addEventListener(t,holdEnd));
+gear.addEventListener('contextmenu',e=>e.preventDefault());
+function openAdult(){
+  const painting=document.getElementById('paint').classList.contains('on');
+  document.getElementById('grpOne').style.display=painting?'':'none';
+  document.getElementById('adultName').textContent=painting?('지금 그림 : '+D[cur].name):'';
+  adult.classList.add('on');
+}
+function closeAdult(){adult.classList.remove('on')}
+document.getElementById('adultClose').onclick=closeAdult;
+adult.addEventListener('click',e=>{if(e.target===adult)closeAdult()});
+document.getElementById('clear').onclick=()=>{
+  if(!confirm('이 그림의 색을 모두 지울까요?'))return;
+  delete store[D[cur].id];save();closeAdult();openPaint(cur);
 };
-document.getElementById('prev').onclick=()=>openPaint(cur-1);
-document.getElementById('next').onclick=()=>openPaint(cur+1);
-document.getElementById('sound').onclick=e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?'🔊':'🔇'};
+document.getElementById('sound').onclick=e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐'};
 
 /* ================= 소리 · 칭찬 ================= */
 let ac=null;
@@ -433,12 +476,12 @@ function buildPrint(list,withColor){
     printArea.appendChild(pg);
   });
 }
-function doPrint(list,withColor){buildPrint(list,withColor);setTimeout(()=>window.print(),60)}
+function doPrint(list,withColor){closeAdult();buildPrint(list,withColor);setTimeout(()=>window.print(),60)}
 document.getElementById('printAllBlank').onclick=()=>doPrint(D,false);
 document.getElementById('printAllColor').onclick=()=>doPrint(D,true);
 document.getElementById('pBlank').onclick=()=>doPrint([D[cur]],false);
 document.getElementById('pColor').onclick=()=>doPrint([D[cur]],true);
-document.getElementById('resetAll').onclick=()=>{if(confirm('12장 그림의 색을 모두 지울까요?')){store={};save();renderGallery()}};
+document.getElementById('resetAll').onclick=()=>{if(confirm('12장 그림의 색을 모두 지울까요?')){store={};save();closeAdult();goHome()}};
 
 /* ?print=all → 도안 12장 인쇄 모양으로 바로 보기 (PDF 만들 때 사용) */
 if(new URLSearchParams(location.search).get('print')==='all'){document.body.classList.add('printall');buildPrint(D,false)}
