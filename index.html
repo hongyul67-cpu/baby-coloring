@@ -17,6 +17,9 @@ button{font-family:inherit;cursor:pointer;border:none}
 .art .l{fill:none;stroke:var(--line);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .art .d{fill:var(--line);stroke:none;pointer-events:none}
 .art .w{fill:#fff;stroke:none;pointer-events:none}
+/* 펜으로 그린 선은 색 위·검은 테두리 아래 (테두리가 늘 또렷하게) */
+.art .ink{pointer-events:none}
+.art .mk .r,.art .mk .l{fill:#fff;stroke:#000}.art .mk .d{fill:#000}
 
 /* ---------- 고르기 화면 ---------- */
 #gallery{padding:16px;max-width:1100px;margin:0 auto}
@@ -24,7 +27,17 @@ button{font-family:inherit;cursor:pointer;border:none}
 #gallery h1 span{display:inline-block}
 #gallery p.sub{text-align:center;margin:0 0 14px;font-size:17px;color:#7a5c3a}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-.tile{background:var(--card);border-radius:22px;padding:10px 10px 6px;box-shadow:0 4px 0 #f0d9b5;border:3px solid #f3e2c4;display:flex;flex-direction:column;align-items:center;transition:transform .1s}
+.tile{position:relative;cursor:pointer;background:var(--card);border-radius:22px;padding:10px 10px 6px;box-shadow:0 4px 0 #f0d9b5;border:3px solid #f3e2c4;display:flex;flex-direction:column;align-items:center;transition:transform .1s}
+.tile .star{position:absolute;top:4px;right:4px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.9);font-size:26px;line-height:1;color:#c9a86a;padding:0}
+.tile .star.on{color:inherit}
+/* 폴더 */
+.folders{display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:center;margin:4px 0 18px}
+.fd{position:relative;background:#ffe39a;border-radius:0 14px 14px 14px;padding:10px 14px 8px;font-size:19px;font-weight:800;color:#5a4216;box-shadow:0 4px 0 #e0b95a;margin-top:10px;min-width:92px}
+.fd::before{content:"";position:absolute;left:0;top:-10px;width:46%;height:12px;background:inherit;border-radius:10px 10px 0 0}
+.fd .n{display:block;font-size:12px;font-weight:600;opacity:.75}
+.fd.sel{background:#ffb84d;box-shadow:0 4px 0 #c9802a,0 0 0 3px #fff,0 0 0 6px #c9802a}
+.fd:active{transform:translateY(3px)}
+.empty{grid-column:1/-1;text-align:center;font-size:19px;color:#9a7b4f;background:#fff;border-radius:18px;padding:30px 10px;border:3px dashed #f0d9b5}
 .tile:active{transform:scale(.95)}
 .tile .th{width:100%;aspect-ratio:1}
 .tile .th .art .r{stroke-width:7}
@@ -41,7 +54,11 @@ button{font-family:inherit;cursor:pointer;border:none}
 #paint{display:none;height:100%;flex-direction:column}
 #paint.on{display:flex}
 .top{display:flex;align-items:center;gap:10px;padding:8px 10px}
-.top .ttl{font-size:26px;font-weight:900;flex:1;text-align:center}
+.top .ttl{font-size:26px;font-weight:900;flex:1;text-align:center;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.modes{display:flex;gap:6px}
+.ib.md.sel{background:#ffd36b;border-color:#d9a93a;box-shadow:0 4px 0 #d9a93a}
+#paint.pen .canvas svg{cursor:crosshair}
+.canvas svg{touch-action:none}
 .ib{background:#fff;border:3px solid #f0d9b5;border-radius:20px;font-size:34px;line-height:1;width:72px;height:64px;box-shadow:0 4px 0 #f0d9b5}
 .ib:active{transform:translateY(2px);box-shadow:none}
 .stage{flex:1;display:flex;min-height:0;gap:10px;padding:0 10px 10px}
@@ -59,6 +76,9 @@ button{font-family:inherit;cursor:pointer;border:none}
   .sw{width:min(52px,13vw);height:min(52px,13vw);font-size:22px}
   .top .ttl{font-size:22px}
 }
+@media (max-width:560px){.folders{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}.fd{font-size:16px;padding:6px 2px 6px;min-width:0;white-space:nowrap}.fd .e{display:block;font-size:24px;line-height:1.2}.grid{grid-template-columns:repeat(2,1fr)}.ib{width:56px;height:56px;font-size:28px}.top{gap:6px}.top .ttl{font-size:17px}}
+@media (max-width:430px){.top .ttl{visibility:hidden}}
+@media (max-width:360px){.ib{width:46px;height:50px;font-size:23px;border-radius:16px}.top{gap:4px;padding:8px 6px}.modes{gap:4px}}
 
 /* 어른 메뉴 */
 #gear{position:fixed;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.7);font-size:20px;opacity:.45;z-index:30;touch-action:none}
@@ -113,6 +133,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <section id="gallery">
   <h1><span>🖍️</span> 아기 색칠놀이 <span>🎨</span></h1>
   <p class="sub">그림을 눌러서 색칠해 보아요!</p>
+  <div class="folders" id="folders"></div>
   <div class="grid" id="grid"></div>
   <p class="adulthint">어른 메뉴(인쇄·지우기·소리)는 오른쪽 아래 ⚙️ 를 1초 꾹 누르세요</p>
 </section>
@@ -131,8 +152,13 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
     <div class="grp">
       <b>전체 그림</b>
       <button class="big" id="printAllBlank">🖨️ 도안 전부 인쇄</button>
+      <button class="big" id="printFav">🖨️ ⭐ 즐겨찾기 도안만 인쇄</button>
       <button class="big blue" id="printAllColor">🖨️ 칠한 그림 모두 인쇄</button>
       <button class="big pink" id="resetAll">🧽 모든 색칠 지우기</button>
+    </div>
+    <div class="grp" id="files">
+      <b>📥 태블릿(삼성 노트)용 도안 파일</b>
+      <p class="note" style="margin:0">삼성 노트에서 <b>＋ → PDF 가져오기</b>로 열면 S펜으로 칠할 수 있어요. 폴더별로 받으세요.</p>
     </div>
     <div class="grp"><button class="big" id="sound">🔊 소리 켜짐</button></div>
     <p class="note">인쇄 창에서 프린터를 <b>「PDF로 저장」</b>으로 고르면 PDF 파일이 됩니다. 종이는 A4 · 세로.</p>
@@ -144,6 +170,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <section id="paint">
   <div class="top">
     <button class="ib" id="back" title="처음으로">🏠</button>
+    <div class="modes"><button class="ib md sel" id="mFill" title="눌러서 칠하기">🪣</button><button class="ib md" id="mPen" title="펜으로 그리기">✏️</button></div>
     <div class="ttl" id="ttl"></div>
     <button class="ib" id="undo" title="되돌리기">↩️</button>
   </div>
@@ -161,6 +188,8 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
    class="r" : 눌러서 칠하는 칸 / "l" : 선 / "d" : 검은 점(눈·코) / "w" : 흰 반짝이 */
 function star(cx,cy,R){let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?R*.45:R;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return `<polygon class="r" points="${p.join(' ')}"/>`}
 function eye(x,y,r){return `<circle class="d" cx="${x}" cy="${y}" r="${r}"/><circle class="w" cx="${x+r*.35}" cy="${y-r*.4}" r="${r*.38}"/>`}
+/* 가장자리가 몽글몽글한 원 (사자 갈기·해·나무 잎) */
+function scallop(cx,cy,R,n){let d='';const r=(R*Math.sin(Math.PI/n)*1.15).toFixed(1);for(let i=0;i<=n;i++){const a=i*2*Math.PI/n,x=(cx+R*Math.cos(a)).toFixed(1),y=(cy+R*Math.sin(a)).toFixed(1);d+=i?` A${r} ${r} 0 0 1 ${x} ${y}`:`M${x} ${y}`}return `<path class="r" d="${d} Z"/>`}
 const cloud=(dx,dy,s)=>`<path class="r" transform="translate(${dx} ${dy}) scale(${s})" d="M30 75 Q28 52 52 55 Q60 33 85 42 Q102 28 118 48 Q140 48 137 70 Q140 88 118 88 L48 88 Q30 88 30 75 Z"/>`;
 
 const D=[
@@ -440,8 +469,196 @@ ${cloud(250,8,0.9)}
 <rect class="r" x="30" y="254" width="338" height="26" rx="6"/>
 <circle class="r" cx="90" cy="286" r="33"/><circle class="r" cx="90" cy="286" r="12"/>
 <circle class="r" cx="170" cy="286" r="33"/><circle class="r" cx="170" cy="286" r="12"/>
-<circle class="r" cx="305" cy="286" r="33"/><circle class="r" cx="305" cy="286" r="12"/>`}
+<circle class="r" cx="305" cy="286" r="33"/><circle class="r" cx="305" cy="286" r="12"/>`},
+
+/* ---------- 2026-12-01 추가 14장 ---------- */
+{id:'lion',name:'사자',emo:'🦁',svg:`
+<path class="l" d="M282 322 Q348 330 352 284"/>
+${scallop(352,268,20,8)}
+<ellipse class="r" cx="200" cy="322" rx="88" ry="62"/>
+<ellipse class="r" cx="150" cy="372" rx="30" ry="17"/><ellipse class="r" cx="250" cy="372" rx="30" ry="17"/>
+${scallop(200,165,118,14)}
+<circle class="r" cx="135" cy="98" r="24"/><circle class="r" cx="265" cy="98" r="24"/>
+<circle class="r" cx="200" cy="170" r="82"/>
+<circle class="r" cx="144" cy="200" r="12"/><circle class="r" cx="256" cy="200" r="12"/>
+${eye(170,150,10)}${eye(230,150,10)}
+<ellipse class="r" cx="200" cy="208" rx="42" ry="28"/>
+<path class="r" d="M184 186 L216 186 L200 204 Z"/>
+<path class="l" d="M200 204 L200 214 M200 214 Q188 226 176 218 M200 214 Q212 226 224 218"/>`},
+
+{id:'frog',name:'개구리',emo:'🐸',svg:`
+${cloud(-10,0,0.8)}${cloud(255,5,0.8)}
+<rect class="r" x="-5" y="300" width="410" height="105"/>
+<path class="l" d="M25 388 Q40 380 55 388 M330 392 Q345 384 360 392"/>
+<path class="r" d="M200 330 L240 296 Q370 300 365 335 Q360 374 200 376 Q40 374 35 335 Q30 300 160 296 Z"/>
+<circle class="r" cx="140" cy="140" r="42"/><circle class="r" cx="260" cy="140" r="42"/>
+<ellipse class="r" cx="200" cy="235" rx="125" ry="85"/>
+<circle class="r" cx="140" cy="134" r="26"/><circle class="r" cx="260" cy="134" r="26"/>
+${eye(140,138,12)}${eye(260,138,12)}
+<circle class="r" cx="112" cy="232" r="14"/><circle class="r" cx="288" cy="232" r="14"/>
+<circle class="d" cx="190" cy="200" r="3.5"/><circle class="d" cx="210" cy="200" r="3.5"/>
+<path class="l" d="M135 236 Q200 284 265 236"/>
+<ellipse class="r" cx="200" cy="294" rx="56" ry="24"/>
+<ellipse class="r" cx="118" cy="318" rx="34" ry="15"/><ellipse class="r" cx="282" cy="318" rx="34" ry="15"/>`},
+
+{id:'penguin',name:'펭귄',emo:'🐧',svg:`
+${star(60,60,16)}${star(345,90,20)}${star(330,28,10)}
+<rect class="r" x="-5" y="352" width="410" height="55"/>
+<ellipse class="r" cx="98" cy="250" rx="22" ry="62" transform="rotate(22 98 250)"/>
+<ellipse class="r" cx="302" cy="250" rx="22" ry="62" transform="rotate(-22 302 250)"/>
+<ellipse class="r" cx="200" cy="230" rx="105" ry="140"/>
+<ellipse class="r" cx="200" cy="272" rx="68" ry="88"/>
+<path class="r" d="M200 196 Q138 204 140 152 Q142 114 176 116 Q196 118 200 134 Q204 118 224 116 Q258 114 260 152 Q262 204 200 196 Z"/>
+${eye(178,152,9)}${eye(222,152,9)}
+<polygon class="r" points="185,170 215,170 200,192"/>
+<path class="r" d="M112 205 Q200 236 288 205 L290 230 Q200 262 110 230 Z"/>
+<path class="r" d="M236 240 L262 232 L272 298 L246 302 Z"/>
+<ellipse class="r" cx="165" cy="368" rx="32" ry="14"/><ellipse class="r" cx="235" cy="368" rx="32" ry="14"/>`},
+
+{id:'owl',name:'부엉이',emo:'🦉',svg:`
+<path class="r" d="M62.9 123.4 A44 44 0 1 1 109.1 59.8 A40 40 0 1 0 62.9 123.4 Z"/>
+${star(330,50,16)}${star(362,128,10)}
+<path class="r" d="M0 330 L400 318 L400 350 L0 362 Z"/>
+<ellipse class="r" cx="335" cy="306" rx="28" ry="13" transform="rotate(-25 335 306)"/>
+<polygon class="r" points="112,120 118,52 168,100"/><polygon class="r" points="288,120 282,52 232,100"/>
+<ellipse class="r" cx="200" cy="215" rx="108" ry="128"/>
+<ellipse class="r" cx="200" cy="268" rx="62" ry="68"/>
+<path class="l" d="M178 250 L190 262 L202 250 L214 262 L226 250 M188 284 L200 296 L212 284" style="stroke-width:4"/>
+<path class="r" d="M100 200 Q66 270 118 318 Q132 258 100 200 Z"/>
+<path class="r" d="M300 200 Q334 270 282 318 Q268 258 300 200 Z"/>
+<circle class="r" cx="155" cy="168" r="42"/><circle class="r" cx="245" cy="168" r="42"/>
+${eye(155,170,16)}${eye(245,170,16)}
+<polygon class="r" points="186,198 214,198 200,226"/>
+<ellipse class="r" cx="172" cy="344" rx="18" ry="11"/><ellipse class="r" cx="228" cy="344" rx="18" ry="11"/>`},
+
+{id:'whale',name:'고래',emo:'🐳',svg:`
+${cloud(250,0,0.9)}
+<path class="r" d="M140 142 Q136 104 108 86 Q130 76 150 102 Q170 76 192 86 Q164 104 160 142 Z"/>
+<circle class="r" cx="96" cy="60" r="10"/><circle class="r" cx="204" cy="58" r="10"/><circle class="r" cx="150" cy="40" r="11"/>
+<path class="r" d="M285 205 Q325 200 340 160 Q362 148 388 150 Q372 176 362 196 Q388 206 396 232 Q368 234 346 224 Q322 244 285 252 Z"/>
+<ellipse class="r" cx="185" cy="225" rx="130" ry="92"/>
+<path class="r" d="M70 262 Q180 302 292 258 Q262 312 185 317 Q105 314 70 262 Z"/>
+<path class="l" d="M118 286 L116 302 M158 294 L157 312 M200 295 L201 314 M240 289 L243 306" style="stroke-width:4"/>
+<ellipse class="r" cx="232" cy="250" rx="32" ry="15" transform="rotate(30 232 250)"/>
+${eye(112,212,10)}
+<circle class="r" cx="128" cy="240" r="12"/>
+<path class="l" d="M64 234 Q86 252 106 246"/>
+<path class="r" d="M0 338 Q25 323 50 338 T100 338 T150 338 T200 338 T250 338 T300 338 T350 338 T400 338 L400 400 L0 400 Z"/>
+<path class="l" d="M40 372 Q55 364 70 372 M180 380 Q195 372 210 380 M310 370 Q325 362 340 370"/>`},
+
+{id:'giraffe',name:'기린',emo:'🦒',svg:`
+${scallop(335,65,34,12)}<circle class="r" cx="335" cy="65" r="25"/>
+<rect class="r" x="-5" y="368" width="410" height="40"/>
+<path class="l" d="M332 262 Q360 285 362 316"/>
+<ellipse class="r" cx="362" cy="328" rx="9" ry="14"/>
+<rect class="r" x="178" y="285" width="24" height="90" rx="8"/><rect class="r" x="212" y="285" width="24" height="90" rx="8"/>
+<rect class="r" x="262" y="285" width="24" height="90" rx="8"/><rect class="r" x="296" y="285" width="24" height="90" rx="8"/>
+<polygon class="r" points="160,262 102,128 146,112 218,240"/>
+<ellipse class="r" cx="250" cy="262" rx="95" ry="52"/>
+<circle class="r" cx="212" cy="250" r="14"/><circle class="r" cx="258" cy="240" r="16"/><circle class="r" cx="300" cy="262" r="13"/><circle class="r" cx="246" cy="285" r="11"/>
+<circle class="r" cx="148" cy="170" r="11"/><circle class="r" cx="172" cy="215" r="11"/>
+<path class="l" d="M98 72 L92 44 M126 68 L134 40"/>
+<circle class="r" cx="92" cy="38" r="10"/><circle class="r" cx="134" cy="34" r="10"/>
+<ellipse class="r" cx="152" cy="80" rx="20" ry="10" transform="rotate(-20 152 80)"/>
+<ellipse class="r" cx="112" cy="100" rx="48" ry="36" transform="rotate(-12 112 100)"/>
+<ellipse class="r" cx="76" cy="118" rx="26" ry="20"/>
+<circle class="d" cx="68" cy="114" r="4"/><circle class="d" cx="84" cy="112" r="4"/>
+${eye(118,90,8)}`},
+
+{id:'strawberry',name:'딸기',emo:'🍓',svg:`
+${star(60,70,18)}${star(340,300,16)}${star(345,60,12)}
+<rect class="r" x="193" y="48" width="14" height="56" rx="6"/>
+<path class="r" d="M200 368 C120 335 66 235 88 172 Q108 120 200 130 Q292 120 312 172 C334 235 280 335 200 368 Z"/>
+${[[150,168],[250,168],[110,212],[290,212],[122,268],[278,268],[160,292],[200,302],[240,292],[182,332],[218,332]].map(([x,y])=>`<ellipse class="l" cx="${x}" cy="${y}" rx="4" ry="7" style="stroke-width:3"/>`).join('')}
+<polygon class="r" points="200,146 160,156 172,128 128,118 172,104 166,74 200,96 234,74 228,104 272,118 228,128 240,156"/>
+<circle class="r" cx="142" cy="242" r="12"/><circle class="r" cx="258" cy="242" r="12"/>
+${eye(170,214,9)}${eye(230,214,9)}
+<path class="l" d="M182 242 Q200 258 218 242" style="stroke-width:4"/>`},
+
+{id:'watermelon',name:'수박',emo:'🍉',svg:`
+${star(70,60,18)}${star(330,60,18)}${star(200,40,12)}
+<path class="r" d="M40 150 A160 160 0 0 0 360 150 Z"/>
+<path class="r" d="M60 150 A140 140 0 0 0 340 150 Z"/>
+<path class="r" d="M78 150 A122 122 0 0 0 322 150 Z"/>
+${[[110,175],[290,175],[135,232],[265,232],[200,258]].map(([x,y])=>`<ellipse class="d" cx="${x}" cy="${y}" rx="5" ry="8"/>`).join('')}
+<circle class="r" cx="150" cy="200" r="12"/><circle class="r" cx="250" cy="200" r="12"/>
+${eye(172,180,9)}${eye(228,180,9)}
+<path class="l" d="M184 204 Q200 220 216 204" style="stroke-width:4"/>
+<path class="l" d="M40 360 L360 360" style="stroke-width:4"/>`},
+
+{id:'cake',name:'케이크',emo:'🎂',svg:`
+${star(55,80,18)}${star(345,90,16)}${star(50,200,11)}${star(352,205,12)}
+<ellipse class="r" cx="200" cy="358" rx="165" ry="24"/>
+<rect class="r" x="150" y="120" width="16" height="62" rx="4"/><rect class="r" x="192" y="108" width="16" height="74" rx="4"/><rect class="r" x="234" y="120" width="16" height="62" rx="4"/>
+<path class="r" d="M158 114 Q146 98 158 78 Q170 98 158 114 Z"/><path class="r" d="M200 102 Q188 86 200 66 Q212 86 200 102 Z"/><path class="r" d="M242 114 Q230 98 242 78 Q254 98 242 114 Z"/>
+<rect class="r" x="70" y="255" width="260" height="95" rx="12"/>
+<path class="r" d="M70 268 Q70 255 82 255 L318 255 Q330 255 330 268 L330 282 Q315 300 300 282 Q285 300 270 282 Q255 300 240 282 Q225 300 210 282 Q195 300 180 282 Q165 300 150 282 Q135 300 120 282 Q105 300 90 282 Q78 296 70 282 Z"/>
+<rect class="r" x="115" y="178" width="170" height="80" rx="10"/>
+<path class="r" d="M115 188 Q115 178 125 178 L275 178 Q285 178 285 188 L285 200 Q272 216 259 200 Q246 216 233 200 Q220 216 207 200 Q194 216 181 200 Q168 216 155 200 Q142 216 129 200 Q120 212 115 200 Z"/>
+${[110,155,200,245,290].map(x=>`<circle class="r" cx="${x}" cy="322" r="12"/>`).join('')}`},
+
+{id:'sailboat',name:'돛단배',emo:'⛵',svg:`
+${scallop(70,70,36,12)}<circle class="r" cx="70" cy="70" r="27"/>
+<path class="l" d="M280 60 Q292 50 304 60 Q316 50 328 60 M318 100 Q328 92 338 100 Q348 92 358 100"/>
+<rect class="r" x="194" y="56" width="12" height="214" rx="4"/>
+<polygon class="r" points="206,58 206,82 250,70"/>
+<polygon class="r" points="216,90 216,256 332,256"/>
+<polygon class="r" points="184,104 184,256 90,256"/>
+<path class="r" d="M58 266 L342 266 L302 334 L98 334 Z"/>
+<circle class="r" cx="150" cy="292" r="10"/><circle class="r" cx="200" cy="292" r="10"/><circle class="r" cx="250" cy="292" r="10"/>
+<path class="r" d="M0 325 Q25 310 50 325 T100 325 T150 325 T200 325 T250 325 T300 325 T350 325 T400 325 L400 400 L0 400 Z"/>
+<path class="l" d="M40 365 Q55 357 70 365 M180 378 Q195 370 210 378 M310 362 Q325 354 340 362"/>`},
+
+{id:'airplane',name:'비행기',emo:'✈️',svg:`
+${cloud(-15,280,1)}${cloud(250,290,0.9)}${cloud(170,10,0.7)}
+<polygon class="r" points="190,192 250,192 222,140 196,140"/>
+<polygon class="r" points="64,196 42,112 90,112 140,196"/>
+<path class="r" d="M50 228 Q50 190 100 190 L298 190 Q360 192 372 226 Q360 260 298 262 L100 262 Q50 262 50 228 Z"/>
+<path class="r" d="M318 198 Q350 204 360 222 L318 222 Z"/>
+<circle class="r" cx="125" cy="218" r="12"/><circle class="r" cx="168" cy="218" r="12"/><circle class="r" cx="211" cy="218" r="12"/><circle class="r" cx="254" cy="218" r="12"/>
+<polygon class="r" points="172,240 252,240 202,330 160,330"/>`},
+
+{id:'bus',name:'버스',emo:'🚌',svg:`
+${cloud(-10,0,0.9)}
+<rect class="r" x="-5" y="320" width="410" height="85"/>
+<rect class="r" x="150" y="106" width="100" height="30" rx="8"/>
+<rect class="r" x="30" y="130" width="340" height="168" rx="24"/>
+<rect class="r" x="50" y="150" width="58" height="56" rx="8"/><rect class="r" x="122" y="150" width="58" height="56" rx="8"/><rect class="r" x="194" y="150" width="58" height="56" rx="8"/>
+<rect class="r" x="326" y="150" width="30" height="56" rx="6"/>
+<rect class="r" x="268" y="150" width="46" height="110" rx="6"/>
+<path class="l" d="M291 150 L291 260" style="stroke-width:4"/>
+<rect class="r" x="30" y="222" width="238" height="20"/>
+<circle class="r" cx="355" cy="250" r="9"/>
+<rect class="r" x="20" y="282" width="360" height="18" rx="6"/>
+<circle class="r" cx="100" cy="300" r="34"/><circle class="r" cx="100" cy="300" r="13"/>
+<circle class="r" cx="300" cy="300" r="34"/><circle class="r" cx="300" cy="300" r="13"/>`},
+
+{id:'sun',name:'해님',emo:'☀️',svg:`
+${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6,P=(r,b)=>(200+r*Math.cos(b)).toFixed(1)+','+(190+r*Math.sin(b)).toFixed(1);return `<polygon class="r" points="${P(112,a-.13)} ${P(178,a)} ${P(112,a+.13)}"/>`}).join('')}
+${scallop(200,190,104,16)}
+<circle class="r" cx="200" cy="190" r="80"/>
+<circle class="r" cx="152" cy="208" r="13"/><circle class="r" cx="248" cy="208" r="13"/>
+${eye(172,175,10)}${eye(228,175,10)}
+<path class="l" d="M178 214 Q200 234 222 214"/>
+${cloud(-25,290,1.1)}${cloud(235,300,1)}`},
+
+{id:'tree',name:'나무',emo:'🌳',svg:`
+${cloud(260,0,0.8)}
+<path class="r" d="M0 330 Q200 290 400 330 L400 400 L0 400 Z"/>
+<path class="r" d="M168 326 L180 210 L220 210 L232 326 Z"/>
+<circle class="r" cx="200" cy="292" r="12"/>
+${scallop(200,150,108,11)}
+<circle class="r" cx="150" cy="130" r="15"/><circle class="r" cx="240" cy="110" r="15"/><circle class="r" cx="200" cy="190" r="15"/><circle class="r" cx="262" cy="180" r="15"/><circle class="r" cx="140" cy="198" r="15"/>
+${scallop(60,330,30,8)}${scallop(345,332,28,8)}`}
 ];
+
+/* 폴더 : 동물 · 탈것 · 먹을거리 · 자연·집 */
+const CAT={cat:'animal',dog:'animal',fish:'animal',rabbit:'animal',bear:'animal',duck:'animal',butterfly:'animal',turtle:'animal',elephant:'animal',chick:'animal',pig:'animal',lion:'animal',frog:'animal',penguin:'animal',owl:'animal',whale:'animal',giraffe:'animal',
+  car:'ride',rocket:'ride',train:'ride',truck:'ride',sailboat:'ride',airplane:'ride',bus:'ride',
+  apple:'food',icecream:'food',strawberry:'food',watermelon:'food',cake:'food',
+  house:'nature',flower:'nature',rainbow:'nature',sun:'nature',tree:'nature'};
+D.forEach(d=>d.cat=CAT[d.id]||'nature');
+const FOLDERS=[{k:'fav',name:'즐겨찾기',emo:'⭐'},{k:'animal',name:'동물',emo:'🐾'},{k:'ride',name:'탈것',emo:'🚗'},{k:'food',name:'먹을거리',emo:'🍓'},{k:'nature',name:'자연·집',emo:'🌈'},{k:'all',name:'전체',emo:'📚'}];
 
 /* ================= 색 ================= */
 /* 아기가 고르기 쉽게 또렷한 10색 + 지우개(흰색) */
@@ -453,24 +670,58 @@ const KEY='baby-coloring-v1';
 let store={};
 try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+/* 펜으로 그린 선 : {그림id:[[색,굵기,경로],...]} */
+const PKEY='baby-coloring-pen-v1';
+let pen={};
+try{pen=JSON.parse(localStorage.getItem(PKEY)||'{}')||{}}catch(e){pen={}}
+function savePen(){try{localStorage.setItem(PKEY,JSON.stringify(pen))}catch(e){}}
+/* 화면 설정 : 고른 폴더 · 즐겨찾기(⭐) · 칠하기/펜 */
+const UKEY='baby-coloring-ui-v1';
+let ui={};
+try{ui=JSON.parse(localStorage.getItem(UKEY)||'{}')||{}}catch(e){ui={}}
+if(!Array.isArray(ui.favs))ui.favs=[];
+if(!FOLDERS.some(f=>f.k===ui.folder))ui.folder='all';
+function saveUi(){try{localStorage.setItem(UKEY,JSON.stringify(ui))}catch(e){}}
 
 /* ================= 그리기 ================= */
-function draw(holder,d,colors){
-  holder.innerHTML=`<svg class="art" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${d.svg}</svg>`;
-  holder.querySelectorAll('.r').forEach((el,i)=>{el.dataset.i=i;const c=colors&&colors[i];if(c)el.style.fill=c});
+const PEN_W=16;
+function inkPath(s){return `<path d="${s[2]}" stroke="${s[0]}" stroke-width="${s[1]}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}
+/* 펜 선(ink)은 도안의 검은 선 모양으로 가려(mask) — 선은 늘 위에, 가려진 선은 그대로 가려진 채 */
+let maskN=0;
+function draw(holder,d,colors,strokes,live){
+  const ink=strokes&&strokes.length,mid='mk'+(++maskN);
+  const mask=(ink||live)?`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="420"><rect x="-10" y="-10" width="420" height="420" fill="#fff"/><g class="mk">${d.svg}</g></mask>`:'';
+  holder.innerHTML=`<svg class="art" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${mask}<g class="base">${d.svg}</g><g class="ink"${mask?` mask="url(#${mid})"`:''}>${ink?strokes.map(inkPath).join(''):''}</g></svg>`;
+  holder.querySelectorAll('.base .r').forEach((el,i)=>{el.dataset.i=i;const c=colors&&colors[i];if(c)el.style.fill=c});
   return holder.firstElementChild;
 }
 function regionCount(d){const t=document.createElement('div');t.innerHTML=`<svg>${d.svg}</svg>`;return t.querySelectorAll('.r').length}
 
 /* ================= 고르기 화면 ================= */
-const grid=document.getElementById('grid');
+const grid=document.getElementById('grid'),folders=document.getElementById('folders');
+function inFolder(d,k){return k==='all'||(k==='fav'?ui.favs.includes(d.id):d.cat===k)}
 function renderGallery(){
+  folders.innerHTML='';
+  FOLDERS.forEach(f=>{
+    const b=document.createElement('button');b.className='fd'+(ui.folder===f.k?' sel':'');
+    b.innerHTML=`<span class="e">${f.emo}</span> ${f.name}<span class="n">${D.filter(d=>inFolder(d,f.k)).length}장</span>`;
+    b.onclick=()=>{ui.folder=f.k;saveUi();beep(FOLDERS.indexOf(f),0.06);renderGallery()};
+    folders.appendChild(b);
+  });
   grid.innerHTML='';
-  D.forEach((d,k)=>{
-    const t=document.createElement('button');t.className='tile';
-    t.innerHTML=`<div class="th"></div><b>${isDone(d,store[d.id])?'⭐':d.emo} ${d.name}</b>`;
-    draw(t.querySelector('.th'),d,store[d.id]);
+  const list=D.map((d,k)=>[d,k]).filter(([d])=>inFolder(d,ui.folder));
+  if(!list.length){grid.innerHTML='<p class="empty">아직 없어요.<br>그림 오른쪽 위 ☆ 를 누르면 여기에 모여요!</p>';return}
+  list.forEach(([d,k])=>{
+    const t=document.createElement('div');t.className='tile';t.setAttribute('role','button');
+    const fav=ui.favs.includes(d.id);
+    t.innerHTML=`<div class="th"></div><b>${isDone(d,store[d.id])?'🏅':d.emo} ${d.name}</b><button class="star${fav?' on':''}" title="즐겨찾기">${fav?'⭐':'☆'}</button>`;
+    draw(t.querySelector('.th'),d,store[d.id],pen[d.id]);
     t.onclick=()=>openPaint(k);
+    t.querySelector('.star').onclick=e=>{
+      e.stopPropagation();
+      if(fav)ui.favs=ui.favs.filter(x=>x!==d.id);else{ui.favs.push(d.id);beep(7,0.12)}
+      saveUi();renderGallery();
+    };
     grid.appendChild(t);
   });
 }
@@ -494,8 +745,11 @@ function openPaint(k){
   undoStack=[];
   const cols=store[d.id]||[];
   celebrated=isDone(d,cols);
-  svgEl=draw(document.getElementById('holder'),d,cols);
-  svgEl.addEventListener('pointerdown',onTap);
+  svgEl=draw(document.getElementById('holder'),d,cols,pen[d.id],true);
+  svgEl.addEventListener('pointerdown',onDown);
+  svgEl.addEventListener('pointermove',onMove);
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>svgEl.addEventListener(t,onUp));
+  setMode(ui.mode||'fill');
   const top=document.querySelector('#paint .top');top.insertBefore(gear,document.getElementById('undo'));
 }
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -511,9 +765,51 @@ function onTap(e){
   beep(COLORS.indexOf(color),0.12);
   if(!celebrated&&isDone(d,cols)){celebrated=true;cheer()}
 }
+/* ---- 칠하기(🪣) / 펜(✏️) ---- */
+let mode='fill',stroke=null;
+function setMode(m){
+  mode=m;ui.mode=m;saveUi();
+  document.getElementById('mFill').classList.toggle('sel',m==='fill');
+  document.getElementById('mPen').classList.toggle('sel',m==='pen');
+  document.getElementById('paint').classList.toggle('pen',m==='pen');
+}
+document.getElementById('mFill').onclick=()=>{setMode('fill');beep(0,0.06)};
+document.getElementById('mPen').onclick=()=>{setMode('pen');beep(4,0.06)};
+function svgPt(e){const m=svgEl.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [Math.round(p.x*2)/2,Math.round(p.y*2)/2]}
+function onDown(e){
+  if(mode==='fill')return onTap(e);
+  e.preventDefault();
+  if(stroke)return;                       /* 손가락 두 개면 첫 손가락만 */
+  try{svgEl.setPointerCapture(e.pointerId)}catch(_){}
+  const p=svgPt(e),el=document.createElementNS('http://www.w3.org/2000/svg','path');
+  el.setAttribute('stroke',color);el.setAttribute('stroke-width',PEN_W);el.setAttribute('fill','none');
+  el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');
+  stroke={id:e.pointerId,pts:[p],el,c:color};
+  el.setAttribute('d',`M${p[0]} ${p[1]} L${p[0]+.1} ${p[1]}`);
+  svgEl.querySelector('.ink').appendChild(el);
+  beep(COLORS.indexOf(color),0.05);
+}
+function onMove(e){
+  if(!stroke||e.pointerId!==stroke.id)return;
+  e.preventDefault();
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  for(const ev of (evs.length?evs:[e])){
+    const p=svgPt(ev),q=stroke.pts[stroke.pts.length-1];
+    if(Math.hypot(p[0]-q[0],p[1]-q[1])>=2)stroke.pts.push(p);
+  }
+  stroke.el.setAttribute('d',pathOf(stroke.pts));
+}
+function pathOf(pts){return pts.length<2?`M${pts[0][0]} ${pts[0][1]} L${pts[0][0]+.1} ${pts[0][1]}`:'M'+pts.map(p=>p[0]+' '+p[1]).join(' L')}
+function onUp(e){
+  if(!stroke||e.pointerId!==stroke.id)return;
+  const id=D[cur].id;(pen[id]||(pen[id]=[])).push([stroke.c,PEN_W,pathOf(stroke.pts)]);
+  savePen();undoStack.push(['pen']);stroke=null;
+}
 document.getElementById('undo').onclick=()=>{
-  const u=undoStack.pop();if(!u)return;const d=D[cur],cols=store[d.id]||[];
-  cols[u[0]]=u[1];const el=svgEl.querySelector(`.r[data-i="${u[0]}"]`);if(el)el.style.fill=u[1];save();
+  const u=undoStack.pop();if(!u)return;
+  if(u[0]==='pen'){const a=pen[D[cur].id]||[];a.pop();savePen();const g=svgEl.querySelector('.ink');if(g.lastElementChild)g.lastElementChild.remove();return}
+  const d=D[cur],cols=store[d.id]||[];
+  cols[u[0]]=u[1];const el=svgEl.querySelector(`.base .r[data-i="${u[0]}"]`);if(el)el.style.fill=u[1];save();
   if(!isDone(d,cols))celebrated=false;
 };
 function goHome(){
@@ -542,7 +838,7 @@ document.getElementById('adultClose').onclick=closeAdult;
 adult.addEventListener('click',e=>{if(e.target===adult)closeAdult()});
 document.getElementById('clear').onclick=()=>{
   if(!confirm('이 그림의 색을 모두 지울까요?'))return;
-  delete store[D[cur].id];save();closeAdult();openPaint(cur);
+  delete store[D[cur].id];delete pen[D[cur].id];save();savePen();closeAdult();openPaint(cur);
 };
 document.getElementById('sound').onclick=e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐'};
 
@@ -574,7 +870,7 @@ function buildPrint(list,withColor){
     pg.innerHTML=`<div class="head"><span>🖍️ 아기 색칠놀이</span><span>${d.name}</span></div>
       <div class="ptitle">${d.name}</div><div class="pic"></div>
       <div class="foot"><div>이름 : <span></span></div><div>날짜 : <span class="s"></span></div></div>`;
-    draw(pg.querySelector('.pic'),d,withColor?store[d.id]:null);
+    draw(pg.querySelector('.pic'),d,withColor?store[d.id]:null,withColor?pen[d.id]:null);
     printArea.appendChild(pg);
   });
 }
@@ -583,10 +879,29 @@ document.getElementById('printAllBlank').onclick=()=>doPrint(D,false);
 document.getElementById('printAllColor').onclick=()=>doPrint(D,true);
 document.getElementById('pBlank').onclick=()=>doPrint([D[cur]],false);
 document.getElementById('pColor').onclick=()=>doPrint([D[cur]],true);
-document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 색을 지울까요?')){store={};save();closeAdult();goHome()}};
+document.getElementById('printFav').onclick=()=>{
+  const l=D.filter(d=>ui.favs.includes(d.id));
+  if(!l.length){alert('즐겨찾기(⭐)한 그림이 아직 없어요. 그림 오른쪽 위 ☆ 를 누르세요.');return}
+  doPrint(l,false);
+};
+document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 색을 지울까요? (펜 그림 포함)')){store={};pen={};save();savePen();closeAdult();goHome()}};
 
-/* ?print=all → 도안 전부를 인쇄 모양으로 바로 보기 (PDF 만들 때 사용) */
-if(new URLSearchParams(location.search).get('print')==='all'){document.body.classList.add('printall');buildPrint(D,false)}
+/* 태블릿(삼성 노트)용 파일 : 폴더별 PDF + 그림(PNG) 묶음 */
+(()=>{
+  const box=document.getElementById('files');
+  FOLDERS.filter(f=>f.k!=='fav').forEach(f=>{
+    const n=D.filter(d=>inFolder(d,f.k)).length,a=document.createElement('a');
+    a.className='big'+(f.k==='all'?' blue':'');a.style.textDecoration='none';a.style.textAlign='center';
+    a.href=encodeURI(`도안파일/${f.name}.pdf`);a.download=`색칠도안_${f.name}.pdf`;
+    a.textContent=`${f.emo} ${f.name} PDF (${n}장)`;box.appendChild(a);
+  });
+  const z=document.createElement('a');z.className='big pink';z.style.textDecoration='none';z.style.textAlign='center';
+  z.href=encodeURI('도안파일/도안그림_폴더별.zip');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
+})();
+
+/* ?print=all | animal | ride | food | nature → 도안을 인쇄 모양으로 바로 보기 (PDF 만들 때 사용) */
+const PQ=new URLSearchParams(location.search).get('print');
+if(PQ&&FOLDERS.some(f=>f.k===PQ)){document.body.classList.add('printall');buildPrint(D.filter(d=>inFolder(d,PQ)),false)}
 else renderGallery();
 </script>
 </body>
