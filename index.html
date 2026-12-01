@@ -129,8 +129,8 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
       <button class="big pink" id="clear">🧽 이 그림 다 지우기</button>
     </div>
     <div class="grp">
-      <b>12장 전체</b>
-      <button class="big" id="printAllBlank">🖨️ 도안 12장 모두 인쇄</button>
+      <b>전체 그림</b>
+      <button class="big" id="printAllBlank">🖨️ 도안 전부 인쇄</button>
       <button class="big blue" id="printAllColor">🖨️ 칠한 그림 모두 인쇄</button>
       <button class="big pink" id="resetAll">🧽 모든 색칠 지우기</button>
     </div>
@@ -157,7 +157,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <div id="printArea"></div>
 
 <script>
-/* ================= 도안 12장 (400×400) =================
+/* ================= 도안 (400×400) =================
    class="r" : 눌러서 칠하는 칸 / "l" : 선 / "d" : 검은 점(눈·코) / "w" : 흰 반짝이 */
 function star(cx,cy,R){let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?R*.45:R;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return `<polygon class="r" points="${p.join(' ')}"/>`}
 function eye(x,y,r){return `<circle class="d" cx="${x}" cy="${y}" r="${r}"/><circle class="w" cx="${x+r*.35}" cy="${y-r*.4}" r="${r*.38}"/>`}
@@ -338,7 +338,109 @@ ${[0,60,120,180,240,300].map(a=>`<ellipse class="r" cx="200" cy="104" rx="32" ry
 ${eye(186,150,6)}${eye(214,150,6)}
 <path class="l" d="M188 170 Q200 180 212 170" style="stroke-width:4"/>
 <rect class="r" x="140" y="318" width="120" height="22" rx="4"/>
-<polygon class="r" points="150,340 250,340 238,392 162,392"/>`}
+<polygon class="r" points="150,340 250,340 238,392 162,392"/>`},
+
+/* ---------- 2026-12-01 추가 8장 ---------- */
+{id:'turtle',name:'거북이',emo:'🐢',svg:`
+${cloud(-10,0,0.9)}
+<path class="l" d="M15 314 L385 314"/>
+<polygon class="r" points="62,250 28,266 64,272"/>
+<circle class="r" cx="354" cy="222" r="36"/>
+<ellipse class="r" cx="120" cy="292" rx="30" ry="22"/><ellipse class="r" cx="280" cy="292" rx="30" ry="22"/>
+<path class="r" d="M60 262 Q70 120 200 115 Q330 120 340 262 Z"/>
+<polygon class="r" points="170,160 230,160 255,205 230,250 170,250 145,205"/>
+<polygon class="r" points="145,205 170,250 92,250 105,195"/>
+<polygon class="r" points="255,205 230,250 308,250 295,195"/>
+<rect class="r" x="48" y="250" width="304" height="30" rx="15"/>
+${eye(364,212,8)}
+<path class="l" d="M352 236 Q364 244 376 234" style="stroke-width:4"/>`},
+
+{id:'elephant',name:'코끼리',emo:'🐘',svg:`
+<ellipse class="r" cx="110" cy="165" rx="62" ry="78"/><ellipse class="r" cx="290" cy="165" rx="62" ry="78"/>
+<ellipse class="r" cx="114" cy="168" rx="38" ry="54"/><ellipse class="r" cx="286" cy="168" rx="38" ry="54"/>
+<ellipse class="r" cx="200" cy="298" rx="92" ry="68"/>
+<rect class="r" x="128" y="318" width="50" height="64" rx="14"/><rect class="r" x="222" y="318" width="50" height="64" rx="14"/>
+<path class="l" d="M140 372 L140 382 M153 372 L153 382 M166 372 L166 382 M234 372 L234 382 M247 372 L247 382 M260 372 L260 382" style="stroke-width:4"/>
+<path class="l" d="M290 285 Q315 290 318 312"/>
+<circle class="r" cx="200" cy="160" r="75"/>
+<circle class="r" cx="158" cy="190" r="11"/><circle class="r" cx="242" cy="190" r="11"/>
+${eye(172,150,9)}${eye(228,150,9)}
+<path class="r" d="M182 195 Q174 290 205 318 Q228 336 242 312 Q216 300 220 195 Z"/>
+<path class="l" d="M183 245 L218 243 M186 272 L216 272" style="stroke-width:4"/>`},
+
+{id:'chick',name:'병아리',emo:'🐥',svg:`
+${star(60,70,20)}${star(340,80,16)}
+<path class="r" d="M0 340 Q100 325 200 340 T400 340 L400 400 L0 400 Z"/>
+<path class="r" d="M188 132 Q176 95 198 100 Q206 76 220 104 Q238 98 216 134 Z"/>
+<circle class="r" cx="200" cy="220" r="95"/>
+<ellipse class="r" cx="100" cy="258" rx="20" ry="38" transform="rotate(40 100 258)"/>
+<ellipse class="r" cx="300" cy="258" rx="20" ry="38" transform="rotate(-40 300 258)"/>
+<circle class="r" cx="150" cy="226" r="13"/><circle class="r" cx="250" cy="226" r="13"/>
+${eye(170,198,10)}${eye(230,198,10)}
+<polygon class="r" points="184,218 216,218 200,240"/>
+<path class="r" d="M108 272 L138 248 L165 272 L195 248 L225 272 L255 248 L292 272 Q300 362 200 372 Q100 362 108 272 Z"/>`},
+
+{id:'pig',name:'돼지',emo:'🐷',svg:`
+<ellipse class="r" cx="200" cy="378" rx="160" ry="18"/>
+<path class="l" d="M292 292 Q322 272 318 296 Q314 316 338 302"/>
+<ellipse class="r" cx="200" cy="300" rx="95" ry="72"/>
+<ellipse class="r" cx="150" cy="364" rx="26" ry="18"/><ellipse class="r" cx="250" cy="364" rx="26" ry="18"/>
+<path class="r" d="M128 118 Q96 70 108 54 Q150 58 176 92 Z"/><path class="r" d="M272 118 Q304 70 292 54 Q250 58 224 92 Z"/>
+<circle class="r" cx="200" cy="165" r="85"/>
+<circle class="r" cx="140" cy="192" r="13"/><circle class="r" cx="260" cy="192" r="13"/>
+${eye(165,145,10)}${eye(235,145,10)}
+<ellipse class="r" cx="200" cy="195" rx="40" ry="28"/>
+<ellipse class="d" cx="186" cy="195" rx="6" ry="9"/><ellipse class="d" cx="214" cy="195" rx="6" ry="9"/>
+<path class="l" d="M185 232 Q200 242 215 232" style="stroke-width:4"/>`},
+
+{id:'rainbow',name:'무지개',emo:'🌈',svg:`
+<circle class="r" cx="345" cy="60" r="28"/>
+<path class="l" d="M345 18 L345 8 M345 102 L345 112 M303 60 L293 60 M387 60 L397 60 M315 30 L308 23 M375 30 L382 23 M315 90 L308 97 M375 90 L382 97"/>
+${[[180,150],[150,120],[120,90],[90,60]].map(([a,b])=>`<path class="r" d="M${200-a} 300 A${a} ${a} 0 0 1 ${200+a} 300 L${200+b} 300 A${b} ${b} 0 0 0 ${200-b} 300 Z"/>`).join('')}
+${cloud(-25,215,1.4)}${cloud(200,215,1.4)}`},
+
+{id:'train',name:'기차',emo:'🚂',svg:`
+<circle class="r" cx="252" cy="106" r="16"/><circle class="r" cx="282" cy="80" r="20"/><circle class="r" cx="322" cy="52" r="25"/>
+<rect class="r" x="0" y="338" width="400" height="12"/>
+${[15,85,155,225,295,365].map(x=>`<rect class="r" x="${x}" y="350" width="28" height="12"/>`).join('')}
+<rect class="r" x="222" y="148" width="30" height="55"/>
+<rect class="r" x="212" y="134" width="50" height="18" rx="4"/>
+<rect class="r" x="40" y="150" width="100" height="150"/>
+<rect class="r" x="28" y="134" width="124" height="22" rx="6"/>
+<rect class="r" x="62" y="174" width="56" height="50" rx="6"/>
+<rect class="r" x="140" y="200" width="132" height="100" rx="8"/>
+<rect class="r" x="272" y="212" width="18" height="26" rx="4"/>
+<polygon class="r" points="272,262 312,302 272,302"/>
+<rect class="r" x="34" y="284" width="250" height="22" rx="6"/>
+<circle class="r" cx="85" cy="306" r="32"/><circle class="r" cx="85" cy="306" r="11"/>
+<circle class="r" cx="175" cy="312" r="26"/><circle class="r" cx="175" cy="312" r="9"/>
+<circle class="r" cx="240" cy="312" r="26"/><circle class="r" cx="240" cy="312" r="9"/>`},
+
+{id:'icecream',name:'아이스크림',emo:'🍦',svg:`
+${star(70,90,20)}${star(330,110,16)}${star(80,300,14)}${star(322,300,18)}
+<polygon class="r" points="140,220 260,220 200,385"/>
+<path class="l" d="M180 220 L220 330 M220 220 L240 275 M220 220 L180 330 M180 220 L160 275" style="stroke-width:4"/>
+<circle class="r" cx="200" cy="130" r="55"/>
+<path class="l" d="M172 112 L182 104 M212 100 L220 110 M190 140 L201 136 M228 132 L236 124 M162 138 L168 148" style="stroke-width:4"/>
+<circle class="r" cx="205" cy="70" r="16"/>
+<path class="l" d="M208 55 Q214 32 234 26"/>
+<path class="r" d="M128 226 Q118 175 165 165 Q200 140 235 165 Q282 175 272 226 Q252 242 236 226 Q216 246 200 228 Q184 246 164 228 Q148 242 128 226 Z"/>
+${eye(180,192,8)}${eye(220,192,8)}
+<path class="l" d="M188 208 Q200 218 212 208" style="stroke-width:4"/>`},
+
+{id:'truck',name:'덤프트럭',emo:'🚚',svg:`
+${cloud(250,8,0.9)}
+<rect class="r" x="-5" y="318" width="410" height="90"/>
+<path class="r" d="M50 152 Q68 108 110 124 Q140 88 176 116 Q212 102 226 152 Z"/>
+<polygon class="r" points="38,150 232,150 216,256 54,256"/>
+<path class="l" d="M60 180 L210 180 M64 215 L206 215" style="stroke-width:4"/>
+<path class="r" d="M240 256 L240 142 Q240 128 254 128 L310 128 Q324 128 331 144 L355 198 Q360 210 360 222 L360 256 Z"/>
+<path class="r" d="M256 146 L306 146 L330 200 L256 200 Z"/>
+<rect class="r" x="350" y="218" width="14" height="18" rx="3"/>
+<rect class="r" x="30" y="254" width="338" height="26" rx="6"/>
+<circle class="r" cx="90" cy="286" r="33"/><circle class="r" cx="90" cy="286" r="12"/>
+<circle class="r" cx="170" cy="286" r="33"/><circle class="r" cx="170" cy="286" r="12"/>
+<circle class="r" cx="305" cy="286" r="33"/><circle class="r" cx="305" cy="286" r="12"/>`}
 ];
 
 /* ================= 색 ================= */
@@ -458,7 +560,7 @@ function cheer(){
   [0,2,4,7].forEach((k,j)=>setTimeout(()=>beep(k,0.2),j*130));
   const y=document.getElementById('yay');y.classList.add('on');setTimeout(()=>y.classList.remove('on'),2200);
   for(let i=0;i<60;i++){const c=document.createElement('div');c.className='cf';
-    c.style.left=Math.random()*100+'vw';c.style.background=COLORS[i%12];
+    c.style.left=Math.random()*100+'vw';c.style.background=COLORS[i%10];
     c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*.4)+'s';
     document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}
 }
@@ -481,9 +583,9 @@ document.getElementById('printAllBlank').onclick=()=>doPrint(D,false);
 document.getElementById('printAllColor').onclick=()=>doPrint(D,true);
 document.getElementById('pBlank').onclick=()=>doPrint([D[cur]],false);
 document.getElementById('pColor').onclick=()=>doPrint([D[cur]],true);
-document.getElementById('resetAll').onclick=()=>{if(confirm('12장 그림의 색을 모두 지울까요?')){store={};save();closeAdult();goHome()}};
+document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 색을 지울까요?')){store={};save();closeAdult();goHome()}};
 
-/* ?print=all → 도안 12장 인쇄 모양으로 바로 보기 (PDF 만들 때 사용) */
+/* ?print=all → 도안 전부를 인쇄 모양으로 바로 보기 (PDF 만들 때 사용) */
 if(new URLSearchParams(location.search).get('print')==='all'){document.body.classList.add('printall');buildPrint(D,false)}
 else renderGallery();
 </script>
