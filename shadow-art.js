@@ -75,7 +75,10 @@ littleFriends.push(['범고래','orca','첨벙, 범고래!',`
 <path d="M230 158Q243 170 260 153" fill="none" stroke="#182637" stroke-width="4"/>
 <ellipse cx="204" cy="146" rx="11" ry="6" fill="#ffafac"/>`]);
 const special= littleFriends.map(([name,id,voice,art],i)=>({name,id,voice,art,cat:i<5?'animal':i===7?'ride':'sea'}));
-const shadowDeck=[...D,...special];
+const shadowDeck=D.map(d=>{
+ const pic=special.find(x=>x.id===d.id);
+ return pic?{...d,...pic}:d;
+});
 function portrait(d,shadow=false){
  return '<svg class="art friend '+d.id+(shadow?' silhouette':'')+'" viewBox="0 0 280 250" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d.art+'</svg>';
 }
@@ -83,6 +86,9 @@ function portrait(d,shadow=false){
 // 각 줄은 해당 도안의 색칠 칸 순서다. 같은 칸에 아이가 칠한 색이 있으면 그 그림을 우선한다.
 const swatch={a:'#ffc36b',b:'#a5694d',c:'#fff1d0',d:'#111620',e:'#98dbfa',f:'#ff8461',g:'#72cc80',h:'#ffb699',i:'#b2a0f5',j:'#4065ac',k:'#79473c',l:'#cbefa6',m:'#51cfc3',n:'#568ddf',o:'#ff943f',p:'#ff95a4',q:'#dd5369',r:'#ff594c',s:'#ffcfaa',t:'#329e80',u:'#bceeea',v:'#ae70c4',w:'#ffffff',x:'#a7b7c9',y:'#ffdb51',z:'#ffe6ed'};
 const paints={
+ mong:'yymmmmturwhh',pupu:'vvyiivviwwhhry',doc:'wwppwwwewhhwrn',bag:'nwmenywr',band:'ywrhhhhhhhh',scope:'mnntnew',
+ koko:'eeeejnwwyeeppewdpp',bongi:'uueebbykyykkypprpypyrw',
+ ladybug:'ddrrrddddwpp',koala:'eeppuhhp',fire:'yrrfuuydxdx',banana:'y',pop:'aypumqqy',mushroom:'crywwpp',balloon:'rrwhh',
  cat:'oacccaappahhp',catface:'aappakkkphhqqy',catyarn:'paaaaaccrhh',
  dog:'bbbbbaqykkkdp',dogface:'kkakhhcpdqy',dogrun:'wgrwbabaacbakpk',dogsleep:'yyiiabckabccc',
  fish:'mofrayywuee',rabbit:'wwppwccwwhhwfog',rabbitface:'wwpppywhhwp',
