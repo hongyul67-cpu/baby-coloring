@@ -242,6 +242,8 @@ body.hospital{background:#fff7e7}
 .map .den:is(.found,.again)>.pic{translate:0 0;opacity:1}
 .map .den.again{opacity:.75}
 .map .den.found{background:#fffddd99;border-radius:44%}
+.soundBubble{background:#fff9de;box-shadow:0 9px #e7c686;padding:15px 28px;display:flex;flex-direction:column;gap:10px;border-radius:42px;font-size:clamp(28px,6vmin,58px)}
+.soundBubble span{font-size:clamp(45px,10vmin,104px);animation:beat 1s infinite}
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -288,7 +290,7 @@ function button(label,html,action){
  b.onclick=()=>{if(!b.disabled&&b.isConnected)action(b)};options.append(b);return b
 }
 function dots(n,max){$('steps').innerHTML=Array.from({length:max},(_,i)=>'<i class="'+(i<n?'yes':'')+'"></i>').join('')}
-function resetScreen(){clearTimers();options.replaceChildren();view.replaceChildren();$('steps').replaceChildren()}
+function resetScreen(){clearTimers();if(game==="sound"){stopBeats();replay=null;}options.replaceChildren();view.replaceChildren();$('steps').replaceChildren()}
 // 역할놀이 전용 이야기. 실제 약 이름이나 용량은 다루지 않는다.
 const patients={mong:['몽이','괴물'],pupu:['푸푸','괴물'],dog:['두리','강아지'],panda:['포포','판다']};
 const places={
@@ -982,6 +984,48 @@ games.hide={
      return '<button class="spot den" data-id="'+id+'" aria-label="'+(j+1)+'번째 숨은 곳" style="--span:'+(level&&!slender?32:44)+'cqw;left:'+x+'%;top:'+y+'%;width:'+(level&&!slender?32:44)+'%;height:'+(slender?41:65)+'%">'+sceneryPic(id)+hidingSpot(place,j)+'</button>'
     }).join('')+'</div>'
    }}
+  })
+ }
+};
+// 짧게 변하는 높이와 간격으로 효과음을 만든다. 반복할 때는 앞 소리를 멈춘다.
+function cue(id){
+ stopBeats();if(muted)return;
+ const fx={
+  chick:[1680,2540,.1,3,.19],bee:[190,248,.46,2,.53],cat:[670,338,.52,1,.6],dog:[380,174,.16,2,.31],
+  lion:[169,75,.72,1,.8],pig:[164,265,.17,2,.32],duck:[425,310,.19,2,.31],frog:[140,276,.21,2,.38],
+  owl:[555,406,.33,2,.43],elephant:[272,562,.55,1,.7],train:[840,403,.082,4,.18],fire:[650,1250,.36,2,.4],
+  car:[384,378,.23,2,.32],airplane:[170,440,.78,1,.8],truck:[147,118,.135,3,.21],sub:[420,970,.13,3,.23],
+  rocket:[132,550,.66,1,.7],sailboat:[480,117,.34,2,.4]
+ };
+ if(!fx[id])return;
+ const [start,end,len,n,gap]=fx[id];
+ try{
+  const ac=soundCtx??=new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  for(let j=0;j<n;j++){
+   const t=ac.currentTime+j*gap,o=ac.createOscillator(),v=ac.createGain();
+   o.type=['duck','bee','pig','lion','truck','dog','car','elephant','rocket','airplane'].includes(id)?'triangle':'sine';
+   o.frequency.setValueAtTime(start,t);o.frequency.exponentialRampToValueAtTime(end,t+len*.86);
+   v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(.12,t+.022);v.gain.exponentialRampToValueAtTime(.0001,t+len);
+   o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len+.01);beats.push(o)
+  }
+ }catch{}
+}
+games.sound={
+ title:'누구 소리일까?',guide:'dog',name:'강아지',invite:'소리를 듣고 그림을 콕!',levels:[['🐥','동물 소리'],['🚂','탈것 소리']],
+ make(level){
+  const names=level?{train:'칙칙폭폭',fire:'삐뽀삐뽀',car:'빵빵',airplane:'슈우웅',truck:'덜컹덜컹',sub:'뽀글뽀글',rocket:'삼, 이, 일, 발사!',sailboat:'철썩철썩'}:{dog:'멍멍',cat:'야옹',duck:'꽥꽥',frog:'개굴개굴',chick:'삐약삐약',lion:'어흥',pig:'꿀꿀',bee:'윙윙',owl:'부엉부엉',elephant:'뿌우'};
+  const ids=mix(Object.keys(names).filter(id=>deck[id]));
+  return ids.slice(0,5).map((id,i)=>{
+   const word=names[id],voice=word+'! '+word+'! '+(level?'무엇일까?':'누구일까?');
+   return {reward:id,answer:id,text:level?'어떤 탈것일까?':'누구 소리일까?',voice,
+    render(){
+     view.innerHTML='<button class="soundBubble"><span>🔊</span>'+word+'</button>';
+     replay=()=>{cue(id);speak(voice)};view.firstChild.onclick=replay;cue(id)
+    },
+    choices:[id,mix(ids).find(k=>k!==id&&![['car','truck'],['airplane','rocket'],['sub','sailboat']].some(group=>group.includes(id)&&group.includes(k)))].map(k=>({value:k,label:deck[k].name,html:pic(k)+deck[k].name})),
+    success:word+'! '+deck[id].name,say:word+', '+kidLine(deck[id]),
+    done(){replay=null;stopBeats();view.innerHTML='<div class="mascot bounce">'+pic(id)+'</div>'}
+   }
   })
  }
 };
