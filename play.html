@@ -226,6 +226,22 @@ body.hospital{background:#fff7e7}
 .hunt #show:has(.mascot),.hunt #show:has(.medals){height:34dvh}
 @media(max-width:540px){.hunt #show{height:55dvh}.hunt #prompt{gap:3px}}
 @media(orientation:landscape) and (max-height:540px){.hunt #show{height:53dvh;min-height:170px}}
+.map{container-type:size}
+@supports(width:1cqw){
+ .map .den{width:min(var(--span),65cqh)!important;height:auto!important;aspect-ratio:1}
+}
+.map .den{overflow:hidden;border-radius:50% 50% 22% 22%}
+.map .den .pic{width:90%;height:90%;transition:translate .55s cubic-bezier(.2,1.55,.5,1);translate:0 13%}
+.map .den:not(.found):not(.again)>.pic{clip-path:inset(0 0 47%)}
+.map .den .cover{width:100%;height:62%;position:absolute;bottom:0;left:0;transition:translate .6s ease-out;filter:drop-shadow(0 4px 1px #13785f29)}
+.map .den .cover.curtain{height:92%}
+.map .den .cover.waves{height:61%}
+.map .den.hint>.pic{translate:0 -4%;animation:wave 1.2s ease-in-out infinite}
+.map .den:is(.found,.again) .cover{translate:0 90%}
+.map .den:is(.found,.again) .curtain{translate:98% 0}
+.map .den:is(.found,.again)>.pic{translate:0 0;opacity:1}
+.map .den.again{opacity:.75}
+.map .den.found{background:#fffddd99;border-radius:44%}
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -940,6 +956,31 @@ games.find={
     view.innerHTML='<div class="map '+place+'">'+backdrop(place)+spots.map(([x,y],j)=>{
      const id=ids[j],w=size-(level&&j%3===0?3:0);
      return '<button class="spot" data-id="'+id+'" aria-label="'+deck[id].name+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+w+'%">'+sceneryPic(id)+'</button>'+((place==='room'||(level&&j%2===0))?foreground(place,x,level?y:y+5):'')
+    }).join('')+'</div>'
+   }}
+  })
+ }
+};
+function hidingSpot(place,i){
+ const colors=['#51ba84','#6dbc63','#339c84'];
+ const shrub='<path fill="'+colors[i]+'" stroke="#337d63" stroke-width="4" d="M13 137Q-16 99 23 82C-1 45 41 32 54 44C69 9 121 6 132 39C168 22 197 61 178 85Q221 107 184 137Z"/><path fill="#b5de78" d="M4 140Q3 91 55 118Q68 79 101 110Q139 78 150 110Q192 94 195 140Z"/><path fill="none" stroke="#fffccc" stroke-width="9" stroke-linecap="round" d="M45 72l-8 -5m14-10 2-8m95 37 14-7m-21-8-2-10"/><g fill="#fff9a1"><circle cx="67" cy="106" r="7"/><circle cx="108" cy="55" r="8"/><circle cx="165" cy="105" r="7"/></g>';
+ const curtain='<path fill="'+['#d96e79','#916ecc','#e2855a'][i]+'" stroke="#754261" stroke-width="4" d="M4 9H60L55 60H144L140 9H196V132Q180 141 156 130Q142 141 108 130Q90 142 67 130Q48 144 4 130Z"/><path d="M29 22V118M174 22V118M83 74V116M127 74V116" fill="none" stroke="#fff4d988" stroke-linecap="round" stroke-width="11"/><rect x="0" y="0" width="200" height="12" rx="6" fill="#835741"/>';
+ const wave='<path fill="#499ccc" stroke="#267aa4" stroke-width="5" d="M2 133V35Q24 78 47 33Q74 76 100 33Q125 80 150 33Q174 75 198 35V133Z"/><path d="M2 84Q24 116 47 82Q68 120 100 82Q126 117 152 82Q170 119 198 82V137H2Z" fill="#73dce0"/><path d="M7 44Q23 78 47 38Q74 76 100 39Q125 80 150 39Q174 75 193 44" stroke="#fff" stroke-width="8" fill="none"/>';
+ return '<svg aria-hidden="true" class="cover '+(place==='room'?'curtain':place==='sea'?'waves':'bush')+'" viewBox="0 0 200 140" preserveAspectRatio="none">'+(place==='room'?curtain:place==='sea'?wave:shrub)+'</svg>'
+}
+games.hide={
+ title:'까꿍! 숨바꼭질',guide:'pupu',name:'푸푸',invite:'살짝 보이는 친구를 찾아 줘!',levels:[['🌳 🌳','두 곳'],['🌳 🌳 🌳','세 곳']],
+ make(level){
+  const faces=mix(['rabbit','cat','mong','pupu','fox','bear','dog','koko','bongi','doc','koala','pig','owl','penguin','dino']);
+  const order=mix(['forest','room','sea']);
+  return faces.slice(0,5).map((answer,i)=>{
+   const place=order[i%3],ids=mix([answer,...mix(faces.filter(k=>k!==answer)).slice(0,level+1)]);
+   return {answer,hide:true,render(){
+    const slender=window.matchMedia('(max-width:720px) and (orientation:portrait)').matches;
+    const points=level?(slender?[[27,32],[73,32],[50,74]]:[[17,56],[50,53],[83,56]]):[[27,55],[73,55]];
+    view.innerHTML='<div class="map '+place+'">'+backdrop(place)+points.map(([x,y],j)=>{
+     const id=ids[j];
+     return '<button class="spot den" data-id="'+id+'" aria-label="'+(j+1)+'번째 숨은 곳" style="--span:'+(level&&!slender?32:44)+'cqw;left:'+x+'%;top:'+y+'%;width:'+(level&&!slender?32:44)+'%;height:'+(slender?41:65)+'%">'+sceneryPic(id)+hidingSpot(place,j)+'</button>'
     }).join('')+'</div>'
    }}
   })
