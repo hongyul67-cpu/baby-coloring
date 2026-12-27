@@ -195,6 +195,12 @@ body.hospital{background:#fff7e7}
 @media(max-width:500px){#book{gap:3px}#book span{font-size:5.2vw}}
 @media(min-width:700px){#options.groups{grid-template-columns:repeat(4,1fr)}}
 .miniProp.worn:not(.balloon),.miniProp.worn .inflate{animation:none}
+.readCard{box-shadow:none;background:none;height:100%;padding:0;display:flex;flex-direction:column}
+.readCard .pic{height:66%;max-width:68vw}
+.readCard span{font-size:clamp(32px,7vmin,74px);background:white;padding:0 .4em .06em;border-radius:20px;letter-spacing:.06em}
+.readCard b{color:#cc3459}
+#options .wholeWord{font-size:clamp(25px,5.6vmin,55px)}
+
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -817,6 +823,30 @@ const games={
    }
   })
  }}
+};
+games.ko={
+ title:'붕이와 한글 놀이',guide:'bongi',name:'붕이',invite:'그림 이름을 들어 볼까?',levels:[['가 나','첫 글자'],['나비','낱말 찾기']],
+ make(level){
+  const ids=['ray','tree','dolphin','rocket','mushroom','banana','apple','duck','car','train','koala','rabbit','balloon','seahorse','butterfly','turtle','elephant','ladybug','fox','strawberry','giraffe','dino','lion','pig','dog','cat','fire','whale','sub','octopus','chick','starfish','penguin','frog'].filter(id=>deck[id]);
+  const textOf=id=>level?deck[id].name:deck[id].name[0];
+  const examples=level?mix(ids):mix(['ray','tree','dolphin','rocket','banana','apple','duck','car','koala','rabbit','seahorse','butterfly','giraffe','pig','fox','whale','sub','frog']);
+  const unique=examples.filter(id=>deck[id]).filter((id,i)=>examples.findIndex(other=>textOf(other)===textOf(id))===i);
+  return unique.slice(0,5).map(id=>{
+   const answer=textOf(id),name=deck[id].name;
+   const other=mix(ids.filter(k=>textOf(k)!==answer&&textOf(k)[0]!==answer[0]))[0];
+   const voice=level?name+'. 같은 낱말을 찾아 줘!':answer+', '+name+'! '+'똑같은 글자는 어디 있지?';
+   return {
+    reward:id,answer,text:level?'같은 낱말을 찾아 줘!':'첫 글자를 찾아 줘!',voice,
+    render(){
+     view.innerHTML='<button class="readCard" aria-label="그림 이름 듣기">'+pic(id)+'<span><b>'+name[0]+'</b>'+name.slice(1)+'</span></button>';
+     view.firstChild.onclick=()=>speak(voice)
+    },
+    choices:[answer,textOf(other)].map(x=>({value:x,label:x,html:'<span class="'+(level?'wholeWord':'digit')+'">'+x+'</span>'})),
+    success:level?name+'!':answer+' · '+name,say:level?kidLine(deck[id]):answer+'! '+name+'!',
+    done(){view.firstChild.classList.add('bounce');view.firstChild.disabled=true}
+   }
+  })
+ }
 };
 function launch(){if(Object.hasOwn(games,game))menu();else clinic()}
 $('reset').onclick=launch;launch();
