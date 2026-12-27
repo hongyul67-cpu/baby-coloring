@@ -969,7 +969,9 @@ const FOLDERS=[{k:'fav',name:'즐겨찾기',emo:'⭐'},{k:'animal',name:'동물'
   oval(91,222,34,19),oval(189,222,34,19),
   path('M54 128Q6 110 14 151Q25 184 62 179'),path('M226 128Q274 110 266 151Q255 184 218 179'),
   path('M140 42C34 42 39 140 45 184Q52 224 140 219Q228 224 235 184C241 140 246 42 140 42'),
-  oval(140,183,57,33),heart(140,182,15),oval(140,97,47,44),eye(140,96,25),
+  path('M45 150Q81 166 140 161Q199 166 235 150L235 184Q228 224 140 219Q52 224 45 184'),
+  path('M44 108Q52 41 140 42Q228 41 236 108Q194 78 140 86Q86 78 44 108'),
+  oval(140,186,50,28),heart(140,182,15),oval(140,97,47,44),eye(140,96,25),
   oval(75,129,15,10),oval(205,129,15,10),line('M122 143Q140 160 158 143')]);
  add('pupu','괴물 푸푸','💜','animal',[
   path('M54 98L18 51Q72 40 99 84'),path('M225 98L262 51Q208 40 181 84'),
@@ -977,6 +979,8 @@ const FOLDERS=[{k:'fav',name:'즐겨찾기',emo:'⭐'},{k:'animal',name:'동물'
   oval(95,221,33,18),oval(185,221,33,18),
   path('M49 168Q14 186 16 149Q27 105 80 119'),path('M231 168Q266 186 264 149Q253 105 200 119'),
   path('M84 61Q104 34 140 53Q175 34 196 61Q238 58 233 104Q255 136 230 165Q236 221 140 215Q44 221 50 165Q25 136 47 104Q42 58 84 61'),
+  path('M50 165Q140 146 230 165Q236 221 140 215Q44 221 50 165'),
+  path('M48 90Q47 58 84 61Q104 34 140 53Q175 34 196 61Q233 58 232 90Q190 66 140 80Q90 66 48 90'),
   oval(106,104,23),oval(174,104,23),eye(106,105,12),eye(174,105,12),
   oval(73,133,16,10),oval(207,133,16,10),path('M113 133Q140 144 167 133Q140 172 113 133'),
   star(140,182,22)]);
@@ -1007,5 +1011,33 @@ const linesForKids={
  ladybug:'점이 콕콕, 무당벌레!',koala:'코알라가 꼭 안아 줘요!',fire:'삐뽀삐뽀, 소방차 출동!',banana:'쭉쭉, 바나나 껍질을 벗겨요!',pop:'빙글빙글, 막대사탕!',mushroom:'버섯이 쑥 자랐어요!',balloon:'둥실둥실, 풍선!',
  cat:'야옹, 고양이야!',dog:'멍멍, 강아지야!',duck:'뒤뚱뒤뚱, 오리!',frog:'개굴개굴, 개구리!',rabbit:'깡충깡충, 토끼!',bear:'어흥, 곰이야!',pig:'꿀꿀, 돼지!',chick:'삐약삐약, 병아리!',lion:'어흥, 사자야!',elephant:'코가 긴 코끼리!',owl:'부엉부엉, 부엉이!',fish:'뻐끔뻐끔, 물고기!',car:'빵빵, 자동차!',train:'칙칙폭폭, 기차!',airplane:'슈웅, 비행기!',rocket:'쓩, 로켓 발사!',whale:'푸우, 고래가 물을 뿜어요!',butterfly:'팔랑팔랑, 나비!',turtle:'엉금엉금, 거북이!',apple:'아삭아삭, 사과!',sun:'반짝, 해가 떴어요!',giraffe:'목이 긴 기린!',crab:'옆으로 걷는 꽃게!',penguin:'뒤뚱뒤뚱, 펭귄!'
 };
-function kidLine(d){return linesForKids[d.id]||('안녕, '+d.name+'!')}
 
+// 말이 바로 반복되지 않도록 사진과 상황별로 순환한다.
+const turns=Object.create(null);
+function phrase(key,options){
+ if(turns[key]===undefined)turns[key]=Math.floor(Math.random()*options.length);
+ return options[turns[key]++%options.length];
+}
+function kidLine(d){
+ const more={
+  mong:['몽이야, 하트를 보여 줘!','몽이가 방긋 웃어요!'],pupu:['푸푸 배에 별이 반짝!','푸푸야, 뿔이 멋지다!'],
+  doc:['라라가 인사해요!','의사 선생님, 안녕하세요!'],koko:['코코야, 손을 흔들어 봐!','코코의 별이 반짝!'],
+  bongi:['붕이야, 꽃을 찾았니?','붕이의 꽃 왕관이 예쁘네!'],
+  cat:['고양이 수염이 쫑긋!','고양이가 야옹야옹!'],dog:['강아지가 꼬리를 흔드네!','멍멍! 강아지랑 놀자!'],
+  fire:['소방차 사다리가 쭉!','빨간 불빛 반짝, 소방차!'],scope:['청진기로 콩닥콩닥!','청진기로 귀 기울여 봐!'],
+  balloon:['풍선이 하늘로 둥실!','풍선아, 같이 놀자!'],dino:['공룡은 발이 커요!','쿵쿵, 공룡이 왔어요!'],
+  fox:['여우 귀가 쫑긋!','여우가 살금살금!'],snail:['달팽이 더듬이가 쏙!','달팽이가 느릿느릿!'],
+  bee:['꿀벌이 꽃을 찾았어!','꿀벌 날개가 파닥파닥!']
+ };
+ const name=d.name;
+ return phrase(d.id,[linesForKids[d.id]||name+'!',...(more[d.id]||[name+' 그림을 찾았네!','짜잔! '+name+'!'])])
+}
+// 기존 몸통 색을 물려받고, 그 뒤에 저장해 둔 눈과 볼 등의 칸 번호도 옮긴다.
+function splitMonsterColors(data){
+ if(data.__monsterParts===2)return;
+ for(const [id,body] of [['mong',6],['pupu',7]]){
+  const a=data[id];
+  if(Array.isArray(a)&&a.length>body)a.splice(body+1,0,a[body],a[body]);
+ }
+ data.__monsterParts=2;
+}

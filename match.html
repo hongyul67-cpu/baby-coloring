@@ -162,7 +162,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
   </div>
 </div>
 
-<script src="designs.js?v=88a"></script>
+<script src="designs.js?v=88b"></script>
 <script>
 /* ================= 저장 ================= */
 const MKEY='baby-match-v1';
@@ -173,6 +173,7 @@ function saveOpt(){try{localStorage.setItem(MKEY,JSON.stringify(opt))}catch(e){}
 /* 색칠놀이에서 칠한 색·펜 선·즐겨찾기 (같은 주소라 그대로 읽힘) */
 function readJSON(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}}
 const colored=readJSON('baby-coloring-v1'),pens=readJSON('baby-coloring-pen-v1'),cui=readJSON('baby-coloring-ui-v1');
+splitMonsterColors(colored);
 const favs=Array.isArray(cui.favs)?cui.favs:[];
 
 /* 난이도 : 카드 장수 */
@@ -324,7 +325,7 @@ function tap(c){
 function win(){
   opt.wins++;saveOpt();
   [0,2,4,7].forEach((k,j)=>later(()=>beep(k,.22),j*130));
-  say('다 찾았어요! 최고!');
+  say(phrase('done',['모두 짝을 찾았어!','와, 꼬마 탐정이네!','다 찾았어요. 짝짝짝!']));
   const names=[...new Set(cards.map(c=>c.d.emo+' '+c.d.name))];
   document.getElementById('winGot').textContent=names.join(' · ');
   document.getElementById('winNext').style.display=opt.level<LEVELS.length-1?'':'none';

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>그림자 맞추기</title>
-<link rel="preload" as="script" href="designs.js?v=88a">
+<link rel="preload" as="script" href="designs.js?v=88b">
 <link rel="preload" as="script" href="shadow-art.js?v=friends88">
 <style>
 :root{--bg:#f3efff;--ink:#2b2b2b;--line:#222;--sh:#2d3561}
@@ -250,7 +250,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
   </div>
 </div>
 
-<script src="designs.js?v=88a"></script>
+<script src="designs.js?v=88b"></script>
 <script src="shadow-art.js?v=friends88"></script>
 <script>
 /* ================= 저장 ================= */
@@ -261,6 +261,7 @@ opt=Object.assign({sound:true,say:true,wins:0,folder:'all',level:0},opt);
 function saveOpt(){try{localStorage.setItem(SKEY,JSON.stringify(opt))}catch(e){}}
 function readJSON(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}}
 const colored=readJSON('baby-coloring-v1'),pens=readJSON('baby-coloring-pen-v1'),cui=readJSON('baby-coloring-ui-v1');
+splitMonsterColors(colored);
 const favs=Array.isArray(cui.favs)?cui.favs:[];
 
 /* 난이도 : 고를 그림 개수 / 한 판 = 그림자 5개 */
@@ -388,7 +389,7 @@ function showQ(){
     stage.appendChild(c);return c;
   });
   renderStars();layout();
-  later(()=>say('누구 그림자일까?'),250);
+  later(()=>say(phrase('ask',['누구 그림자일까?','같은 모양을 찾아볼까?','어떤 그림이 꼭 맞을까?','그림자랑 똑같은 건 어디 있지?'])),250);
 }
 function renderStars(){
   starsEl.innerHTML=qs.map((d,i)=>i<got?'<span class="found'+(i===got-1?' pop':'')+'">'+picSvg(d)+'</span>':'<span>☆</span>').join('');
@@ -429,14 +430,14 @@ function pick(c){
     },500);
     later(()=>{qi++;if(qi>=ROUND)win();else showQ()},2700);
   }else{
-    wrong++;c.disabled=true;c.classList.add('no');beep(14,.18,'triangle');
+    wrong++;say(phrase('retry',['천천히 찾아볼까?','다른 그림도 볼까?','괜찮아. 다시 해 보자!']));c.disabled=true;c.classList.add('no');beep(14,.18,'triangle');
     if(wrong>=2){const a=chs.find(x=>x.d===ans);if(a)a.classList.add('hint')}
   }
 }
 function win(){
   opt.wins++;saveOpt();
   [0,2,4,7].forEach((k,j)=>later(()=>beep(k,.22),j*130));
-  say('다 맞혔어요! 최고!');
+  say(phrase('done',['다 맞혔어요! 최고!','다섯 친구를 찾았네!','모두 찾았어! 짝짝짝!']));
   const album=document.getElementById('winGot');
   album.replaceChildren();
   for(const d of qs){

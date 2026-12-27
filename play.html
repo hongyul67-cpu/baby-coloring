@@ -61,8 +61,8 @@ footer a{background:#ffe59b}footer button{background:#e7e3ff}
 <div id="options"></div>
 <footer><button id="repeat">🔊 다시 듣기</button><a id="paint" href="index.html?paint=doc">🖍️ 라라 색칠하기</a><button id="reset">처음부터</button></footer>
 </main>
-<script src="designs.js?v=88a"></script>
-<script src="shadow-art.js?v=88a"></script>
+<script src="designs.js?v=88b"></script>
+<script src="shadow-art.js?v=88b"></script>
 <script>
 const $=id=>document.getElementById(id),view=$('show'),options=$('options'),game=new URLSearchParams(location.search).get('game')||'clinic';
 const deck=Object.fromEntries(D.map(d=>[d.id,d]));
@@ -112,7 +112,7 @@ function clinic(){
 }
 function visit(){
  resetScreen();dots(0,3);patientScene();paintLink(patient,kind);
- promptText(kind+'의 가방을 열어 줘!','안녕! 나는 '+kind+'야. 의사 가방을 톡 눌러 줘!');
+ promptText(kind+'의 가방을 열어 줘!',phrase('visit',['안녕! 나는 '+kind+'야. 가방을 열어 줘!',kind+' 왔어요! 가방을 톡 눌러 줘!']));
  button('가방 열기',pic('bag')+'가방 열기',listen)
 }
 function listen(){
@@ -124,11 +124,11 @@ function listen(){
  })
 }
 function stickers(){
- resetScreen();patientScene();dots(2,3);promptText('어떤 반창고가 좋을까?','마음에 드는 반창고를 골라 줘!');
+ resetScreen();patientScene();dots(2,3);promptText('어떤 반창고가 좋을까?',phrase('band',['마음에 드는 반창고를 골라 줘!','어떤 별을 붙일까?','별 반창고를 톡 눌러 줘!']));
  for(const [code,label] of [['pyqyyyyyyyy','분홍 별'],['emywwwwwwww','노란 별']]){
   button(label,pic('band',code)+label,()=>{
    resetScreen();band=code;patientScene('<span class="hug">💗</span>');$('patient').classList.add('bounce');dots(3,3);
-   promptText('고마워, 꼬마 의사 선생님!','우와, 별이 반짝반짝! 고마워, 꼬마 의사 선생님!');
+   promptText('고마워, 꼬마 의사 선생님!',phrase('thanks',['우와, 별이 반짝반짝! 고마워!','고마워, 꼬마 의사 선생님!','멋진 별이 생겼어! 고마워!']));
    button('다른 친구 만나기',pic(patient==='mong'?'pupu':'mong')+'다른 친구 만나기',()=>{patient=patient==='mong'?'pupu':'mong';kind=patient==='mong'?'몽이':'푸푸';band='';visit()});
    button('다시 붙이기',pic('band',band)+'다시 붙이기',()=>{band='';stickers()})
   })

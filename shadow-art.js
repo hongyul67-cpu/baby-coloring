@@ -86,7 +86,7 @@ function portrait(d,shadow=false){
 // 각 줄은 해당 도안의 색칠 칸 순서다. 같은 칸에 아이가 칠한 색이 있으면 그 그림을 우선한다.
 const swatch={a:'#ffc36b',b:'#a5694d',c:'#fff1d0',d:'#111620',e:'#98dbfa',f:'#ff8461',g:'#72cc80',h:'#ffb699',i:'#b2a0f5',j:'#4065ac',k:'#79473c',l:'#cbefa6',m:'#51cfc3',n:'#568ddf',o:'#ff943f',p:'#ff95a4',q:'#dd5369',r:'#ff594c',s:'#ffcfaa',t:'#329e80',u:'#bceeea',v:'#ae70c4',w:'#ffffff',x:'#a7b7c9',y:'#ffdb51',z:'#ffe6ed'};
 const paints={
- mong:'yymmmmturwhh',pupu:'vvyiivviwwhhry',doc:'wwppwwwewhhwrn',bag:'nwmenywr',band:'ywrhhhhhhhh',scope:'mnntnew',
+ mong:'yymmmmtmlurwhh',pupu:'vvyiivvivzwwhhry',doc:'wwppwwwewhhwrn',bag:'nwmenywr',band:'ywrhhhhhhhh',scope:'mnntnew',
  koko:'eeeejnwwyeeppewdpp',bongi:'uueebbykyykkypprpypyrw',
  ladybug:'ddrrrddddwpp',koala:'eeppuhhp',fire:'yrrfuuydxdx',banana:'y',pop:'aypumqqy',mushroom:'crywwpp',balloon:'rrwhh',
  cat:'oacccaappahhp',catface:'aappakkkphhqqy',catyarn:'paaaaaccrhh',

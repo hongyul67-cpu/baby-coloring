@@ -209,7 +209,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <div id="yay"><div class="msg">참 잘했어요! 🎉</div></div>
 <div id="printArea"></div>
 
-<script src="designs.js?v=88a"></script>
+<script src="designs.js?v=88b"></script>
 <script>
 
 /* ================= 색 ================= */
@@ -229,6 +229,7 @@ const colorNames='빨강 주황 노랑 연두 초록 청록 하늘 파랑 남색
 const KEY='baby-coloring-v1';
 let store={};
 try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+splitMonsterColors(store);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
 /* 펜으로 그린 선 : {그림id:[[색,굵기,경로],...]} */
 const PKEY='baby-coloring-pen-v1';
@@ -322,10 +323,10 @@ function paintSay(text){
 function responseToMark(){
  if(color===WHITE)return;
  const now=Date.now();marks++;
- if(marks===1){paintSay(kidLine(D[cur]));lastPraise=now}
+ if(marks===1){paintSay(phrase('first-'+D[cur].id,[kidLine(D[cur]),D[cur].name+'! 어떤 색이 좋을까?',D[cur].name+'! 같이 그려 보자!']));lastPraise=now}
  else if(marks%4===0&&now-lastPraise>4800){
    const lines=mode==='pen'?['쓱쓱, 선이 생겼네!','어디까지 그려 볼까?','빙글빙글 그려 볼까?']:['알록달록해졌네!','다음은 무슨 색일까?','톡톡, 색이 쏙!'];
-   paintSay(lines[(marks/4-1)%lines.length]);lastPraise=now;
+   paintSay(phrase('marks-'+mode,lines.concat(mode==='pen'?['손이 춤을 추네!','동그라미도 그려 볼까?']:['네가 고른 색이구나!','톡, 여기도 칠했네!'])));lastPraise=now;
  }
 }
 function openPaint(k){
@@ -446,7 +447,7 @@ function beep(k,len){
   }catch(e){}
 }
 function cheer(){
-  paintSay('와, 네가 다 칠했구나!');
+  paintSay(phrase('paintWin',['와, 다 칠했구나!','멋진 그림 완성!','짜잔, 네 그림이야!','색이 쏙쏙, 정말 멋지다!']));
   [0,2,4,7].forEach((k,j)=>setTimeout(()=>beep(k,0.2),j*130));
   const y=document.getElementById('yay');y.classList.add('on');setTimeout(()=>y.classList.remove('on'),2200);
   for(let i=0;i<60;i++){const c=document.createElement('div');c.className='cf';
@@ -478,7 +479,7 @@ document.getElementById('printFav').onclick=()=>{
   if(!l.length){alert('즐겨찾기(⭐)한 그림이 아직 없어요. 그림 오른쪽 위 ☆ 를 누르세요.');return}
   doPrint(l,false);
 };
-document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 색을 지울까요? (펜 그림 포함)')){store={};pen={};save();savePen();closeAdult();goHome()}};
+document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 색을 지울까요? (펜 그림 포함)')){store={__monsterParts:2};pen={};save();savePen();closeAdult();goHome()}};
 
 /* 태블릿(삼성 노트)용 파일 : 폴더별 PDF + 그림(PNG) 묶음 */
 (()=>{
@@ -486,11 +487,11 @@ document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 �
   FOLDERS.filter(f=>f.k!=='fav').forEach(f=>{
     const n=D.filter(d=>inFolder(d,f.k)).length,a=document.createElement('a');
     a.className='big'+(f.k==='all'?' blue':'');a.style.textDecoration='none';a.style.textAlign='center';
-    a.href=encodeURI(`도안파일/${f.name}.pdf?v=88a`);a.download=`색칠도안_${f.name}.pdf`;
+    a.href=encodeURI(`도안파일/${f.name}.pdf?v=88b`);a.download=`색칠도안_${f.name}.pdf`;
     a.textContent=`${f.emo} ${f.name} PDF (${n}장)`;box.appendChild(a);
   });
   const z=document.createElement('a');z.className='big pink';z.style.textDecoration='none';z.style.textAlign='center';
-  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=88a');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
+  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=88b');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
 })();
 
 /* ?print=all | animal | ride | food | nature → 도안을 인쇄 모양으로 바로 보기 (PDF 만들 때 사용) */
