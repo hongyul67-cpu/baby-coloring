@@ -54,6 +54,22 @@ footer a{background:#ffe59b}footer button{background:#e7e3ff}
 }
 @media(max-width:490px){#options button,#options a{border-radius:17px;font-size:16px}#show{height:34dvh}nav a,nav button{padding:6px 10px}nav strong{font-size:16px}footer{gap:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#show .mascot{height:90%;max-width:75%;animation:wave 2.4s infinite}
+#show .mascot .pic{height:100%}
+#options .digit{font:900 clamp(48px,9vmin,88px)/1.1 'Arial Rounded MT Bold','Malgun Gothic',sans-serif;color:#244b68}
+#options .level{font-size:clamp(29px,5vw,55px);font-weight:900;color:#156e67}
+#options button{min-height:78px}
+#options button[disabled]{color:#22433d}
+#options .answer{background:#fffcf3}
+#show .countGrid{display:grid;gap:7px;max-width:94%;height:92%;width:88%;place-items:stretch;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
+#show .piece{position:relative;min-width:0;min-height:0;box-shadow:none;background:none;padding:0;border-radius:30%}
+#show .piece.seen{background:#fff9}
+.piece b{position:absolute;bottom:5%;right:8%;background:#1b6158;color:white;border-radius:50%;width:1.65em;height:1.65em;line-height:1.65em;animation:arrive .32s;font-size:clamp(20px,4vmin,35px)}
+#show .medals{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;max-width:98%}
+.medals button{width:min(16vw,14vh);height:min(16vw,14vh);border-radius:50%;padding:6px}
+#show .stamp{position:absolute;right:8%;top:4%;font-size:clamp(44px,8vw,78px);animation:arrive .5s}
+@media(max-width:440px){#options button{font-size:15px}#options .level{font-size:27px}}
+
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -134,5 +150,91 @@ function stickers(){
   })
  }
 }
-$('reset').onclick=clinic;clinic();
+// 한 판은 다섯 번. 듣기·그림·말을 다시 살펴볼 수 있게 한다.
+function mix(a){
+ const out=a.slice();
+ for(let i=out.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[out[i],out[k]]=[out[k],out[i]]}
+ return out
+}
+let rounds=[],round=0,mode=0,rewards=[],active=null;
+const picks={};
+function variety(key,list){
+ const fresh=list.filter(x=>x!==picks[key]);return picks[key]=mix(fresh.length?fresh:list)[0]
+}
+function menu(){
+ resetScreen();
+ const config=games[game];document.title=$('heading').textContent=config.title;
+ view.innerHTML='<div class="mascot">'+pic(config.guide)+'</div>';
+ $('prompt').textContent=config.invite;last=config.invite;
+ paintLink(config.guide,config.name);
+ config.levels.forEach(([big,small],i)=>{
+  button(small,'<span class="level">'+big+'</span>'+small,()=>begin(i))
+ })
+}
+function begin(i){
+ mode=i;round=0;rewards=[];rounds=games[game].make(i);question()
+}
+function question(){
+ resetScreen();dots(round,rounds.length);active=rounds[round];
+ const q=active;
+ q.render();promptText(q.text,q.voice||q.text);
+ for(const item of mix(q.choices)){
+  const b=button(item.label,item.html,()=>{
+   if(item.value!==q.answer){
+    b.classList.add('retry');b.disabled=true;
+    promptText('한 번 더 찾아볼까?',variety('retry',['괜찮아. 한 번 더!','다른 것도 볼까?','다시 천천히 찾아보자.']));
+    return
+   }
+   for(const x of options.children)x.disabled=true;
+   b.classList.add('good');tone();dots(round+1,rounds.length);
+   q.done?.();const star=document.createElement('div');star.className='stamp';star.textContent=variety('stamp',['⭐','🌟','💕','✨']);view.append(star);
+   promptText(q.success,q.say||q.success);
+   rewards.push(q.reward);round++;
+   after(round===rounds.length?finish:question,2400)
+  });b.classList.add('answer')
+ }
+}
+function finish(){
+ resetScreen();promptText('친구 다섯을 만났어!',variety('end',['우와, 다섯 번이나 해냈네!','다 찾았어요. 짝짝짝!','친구들이 모두 모였네!']));
+ const row=document.createElement('div');row.className='medals';view.append(row);
+ for(const id of rewards){
+  const b=document.createElement('button');b.setAttribute('aria-label',deck[id].name);b.innerHTML=pic(id);
+  b.onclick=()=>{speak(kidLine(deck[id]));paintLink(id,deck[id].name);b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce')};row.append(b)
+ }
+ button('한 번 더','한 번 더',()=>begin(mode)).classList.add('primary');
+ button('다른 단계','다른 단계',menu)
+}
+const countWords=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
+const games={
+ num:{title:'코코와 숫자 놀이',guide:'koko',name:'코코',invite:'그림을 콕콕 눌러 세어 봐!',levels:[['1~5','두 개 중에'],['1~5','세 개 중에'],['6~10','더 많이']],
+ make(level){
+  const objects=mix(['balloon','apple','pop','strawberry','ladybug','bee','banana','mushroom','flower','butterfly','chick','car','fish']);
+  const range=level===2?[6,7,8,9,10]:[1,2,3,4,5];
+  return (level===0?range:mix(range)).map((n,i)=>{
+   const id=objects[i],amount=[n,...mix(range.filter(k=>k!==n)).slice(0,level?2:1)];
+   return {
+    text:'몇 개일까?',voice:variety('numberAsk',['그림을 하나씩 눌러 볼까?','콕콕, 같이 세어 보자!','모두 몇 개일까?']),
+    reward:id,answer:n,choices:amount.map(k=>({label:String(k),value:k,html:'<span class="digit">'+k+'</span>'})),
+    render(){
+     const grid=document.createElement('div');grid.className='countGrid';
+     const columns=n>5?Math.ceil(n/2):n>3?3:n;
+     grid.style.setProperty('--cols',columns);grid.style.setProperty('--rows',Math.ceil(n/columns));view.append(grid);
+     let total=0;
+     for(let j=0;j<n;j++){
+      const piece=document.createElement('button');piece.className='piece';piece.innerHTML=pic(id);piece.setAttribute('aria-label',deck[id].name+' 세기');
+      piece.onclick=()=>{
+       total++;piece.disabled=true;piece.classList.add('seen');piece.insertAdjacentHTML('beforeend','<b>'+total+'</b>');
+       promptText(countWords[total]+'!',countWords[total]);tone(450+total*37,.08)
+      };grid.append(piece)
+     }
+    },
+    done(){for(const x of view.querySelectorAll('button'))x.disabled=true},
+    success:countWords[n]+'!  '+n,say:countWords[n]+'! '+variety('numYes',['잘 세었어!','맞았어요!','딱 맞네!'])
+   }
+  })
+ }}
+};
+function launch(){if(Object.hasOwn(games,game))menu();else clinic()}
+$('reset').onclick=launch;launch();
+
 </script></html>
