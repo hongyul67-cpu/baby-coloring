@@ -244,6 +244,10 @@ body.hospital{background:#fff7e7}
 .map .den.found{background:#fffddd99;border-radius:44%}
 .soundBubble{background:#fff9de;box-shadow:0 9px #e7c686;padding:15px 28px;display:flex;flex-direction:column;gap:10px;border-radius:42px;font-size:clamp(28px,6vmin,58px)}
 .soundBubble span{font-size:clamp(45px,10vmin,104px);animation:beat 1s infinite}
+.colorBall{width:min(90%,360px);height:100%;background:none;box-shadow:none;padding:0}
+.paintDot{margin:5px;width:clamp(70px,14vmin,119px);aspect-ratio:1;border-radius:50%;border:4px solid #425469;box-shadow:inset 0 -7px #0001}
+.flyBall{animation:flyBall 2.2s ease-in-out forwards}
+@keyframes flyBall{50%{translate:15% -10%;rotate:12deg}to{translate:-10% -120%;rotate:-10deg}}
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -1025,6 +1029,26 @@ games.sound={
     choices:[id,mix(ids).find(k=>k!==id&&![['car','truck'],['airplane','rocket'],['sub','sailboat']].some(group=>group.includes(id)&&group.includes(k)))].map(k=>({value:k,label:deck[k].name,html:pic(k)+deck[k].name})),
     success:word+'! '+deck[id].name,say:word+', '+kidLine(deck[id]),
     done(){replay=null;stopBeats();view.innerHTML='<div class="mascot bounce">'+pic(id)+'</div>'}
+   }
+  })
+ }
+};
+games.color={
+ title:'몽이와 색깔 찾기',guide:'mong',name:'몽이',invite:'풍선과 같은 색을 찾아 줘!',levels:[['🔴 🔵','기본 색'],['⚪ ⚫','더 많은 색']],
+ make(level){
+  const colors={r:'빨강',o:'주황',y:'노랑',g:'초록',n:'파랑',v:'보라',p:'분홍',w:'하양',d:'검정',b:'갈색',m:'청록',x:'회색'};
+  const ids=level?Object.keys(colors):['r','y','g','n','v'];
+  const roundColors=level?mix(['w','d',...mix(['b','m','x','p','o']).slice(0,3)]):mix(ids);
+  const rewards=mix(['mong','pupu','dog','panda','frog','koala','bee','chick','starfish']);
+  return roundColors.map((id,i)=>{
+   const opposite=mix(ids.filter(k=>k!==id&& !['ro','or','pm','bp','wx','xw','vg','bn','rp','pr','gm','mg','nm','mn','nv','vn','db','bd','oy','yo'].includes(id+k)))[0];
+   const shade=({r:'빨간',n:'파란',w:'하얀',d:'검은',y:'노란'})[id]||colors[id]+(colors[id].endsWith('색')?'':'색');
+   const voice=shade+' 풍선! '+variety('color',['같은 색은 어디 있을까?','똑같은 색을 눌러 줘!','어느 색일까?']);
+   return {reward:rewards[i],answer:id,text:shade+' 풍선과 같은 색은?',voice,
+    render(){view.innerHTML='<button aria-label="풍선" class="colorBall">'+pic('balloon',id+id+(id==='w'?'u':'w')+'pp')+'</button>';if(id==='d')view.querySelector('.pic .l:last-child')?.style.setProperty('stroke','#fff');view.firstChild.onclick=()=>speak(voice)},
+    choices:[id,opposite].map(k=>({value:k,label:colors[k],html:'<span class="paintDot" style="background:'+swatch[k]+'"></span>'+colors[k]})),
+    success:shade+' 풍선이 둥실!',say:colors[id]+'! '+variety('niceColor',['알록달록 예뻐!','풍선이 올라가네!','색이 똑같아!']),
+    done(){view.firstChild.classList.add('flyBall')}
    }
   })
  }
