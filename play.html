@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>꼬마 괴물 병원</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff7e7;color:#243e49;font:700 clamp(15px,2.4vw,22px)/1.35 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{max-width:1050px;margin:auto;padding:clamp(10px,2.2vw,24px);text-align:center}
+nav,footer,.line,#options{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.7vw,22px)}
+nav{justify-content:space-between}nav strong{font-size:1.14em;letter-spacing:-.05em}
+button,a{color:inherit;font:inherit;border:none;cursor:pointer;border-radius:22px;background:white;box-shadow:0 5px #e6d5b8;text-decoration:none;padding:.62em .9em;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+a:active,button:active{transform:translateY(3px);box-shadow:none}
+button:focus-visible,a:focus-visible{outline:5px solid #047b87}
+nav a,nav button,footer a,footer button{font-size:.86em;min-height:44px}
+#scene{margin:clamp(12px,2.4vh,22px) 0;background:linear-gradient(#c4f4ed,#e4fff4);border:5px solid white;border-radius:clamp(24px,4vw,48px);position:relative;isolation:isolate;overflow:hidden;box-shadow:0 6px #a3d8c8}
+#scene:before,#scene:after{content:"";position:absolute;z-index:-1;bottom:-21%;left:-15%;width:90%;height:45%;background:#99dccc;border-radius:50%}
+#scene:after{left:43%;bottom:-17%;background:#80cabc}
+#prompt{margin:12px 5px 4px;font-size:clamp(21px,3.8vw,37px);letter-spacing:-.05em;word-break:keep-all}
+#show{height:clamp(210px,40dvh,440px);display:flex;align-items:center;justify-content:center;position:relative;padding-bottom:12px}
+#options{margin:18px auto;align-items:stretch}
+#options button,#options a{flex:1;flex-direction:column;max-width:270px;padding:9px 6px;border-radius:26px;min-width:0;word-break:keep-all;border:3px solid #fff;box-shadow:0 5px #e4d2b0}
+#options .primary,.primary{background:#155f59;color:white;border-color:#155f59;box-shadow:0 5px #103f39}
+#options .pic{height:clamp(75px,15dvh,150px);width:100%}
+.pic{display:block;width:100%;height:100%;overflow:visible}
+.pic .r,.pic .l{stroke:#353147;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.pic .l{fill:none}.pic .w{fill:white}.pic .d{fill:#241f31;stroke:white;stroke-width:1.5}
+#guide{position:absolute;left:2%;bottom:1%;height:34%;width:24%}
+#guide .pic{animation:wave 2.7s ease-in-out infinite;transform-origin:bottom}
+#patient{height:98%;aspect-ratio:1;width:auto;max-width:74%;position:relative}
+#patient .badge{position:absolute;width:43%;height:43%;left:42%;top:47%;rotate:18deg;animation:arrive .42s}
+#patient .badge .r{stroke-width:9}
+#patient .scope{position:absolute;top:46%;left:50%;width:49%;height:49%;animation:beat .73s ease-in-out 3}
+#patient .hug{position:absolute;right:4%;top:2%;font-size:clamp(36px,8vw,86px);animation:arrive .6s}
+#steps{font-size:.9em;color:#14594f;margin:5px 0 2px}
+#steps i{display:inline-block;vertical-align:middle;width:16px;height:16px;margin:0 4px;border-radius:50%;background:white;border:2px solid #4a9a93}
+#steps .yes{background:#198475}
+#steps:empty{display:none}
+.bounce{animation:bounce .62s ease-in-out 2}
+@keyframes bounce{50%{translate:0 -6%;rotate:4deg}}
+@keyframes wave{50%{rotate:-6deg}}
+@keyframes beat{50%{scale:1.15}}
+@keyframes arrive{0%{scale:.3}65%{scale:1.12}}
+footer{padding:4px 0 12px;flex-wrap:wrap}
+footer a{background:#ffe59b}footer button{background:#e7e3ff}
+#options .good{background:#ccf7cd;outline:4px solid #45b775}
+#options .retry{opacity:.47}
+@media(max-height:560px) and (orientation:landscape){
+ main{display:grid;grid-template-columns:58% 40%;gap:2%;padding:8px 14px}
+ nav{grid-column:1/-1}#scene{grid-row:2/4;margin:6px 0}
+ #show{height:clamp(152px,56dvh,268px)}
+ #prompt{font-size:20px}#options{align-self:center;flex-wrap:wrap;width:100%;margin:6px auto;gap:9px}
+ #options .pic{height:18dvh}#options button{font-size:15px}
+ footer{gap:6px;align-self:center}
+}
+@media(max-width:490px){#options button,#options a{border-radius:17px;font-size:16px}#show{height:34dvh}nav a,nav button{padding:6px 10px}nav strong{font-size:16px}footer{gap:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main>
+<nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
+<section id="scene"><h1 id="prompt" aria-live="polite">그림을 불러오는 중…</h1><div id="steps"></div><div id="show"></div></section>
+<div id="options"></div>
+<footer><button id="repeat">🔊 다시 듣기</button><a id="paint" href="index.html?paint=doc">🖍️ 라라 색칠하기</a><button id="reset">처음부터</button></footer>
+</main>
+<script src="designs.js?v=88a"></script>
+<script src="shadow-art.js?v=88a"></script>
+<script>
+const $=id=>document.getElementById(id),view=$('show'),options=$('options'),game=new URLSearchParams(location.search).get('game')||'clinic';
+const deck=Object.fromEntries(D.map(d=>[d.id,d]));
+let muted=false,last='',timers=[],soundCtx;
+try{muted=localStorage.getItem('little-muted')==='1'}catch{}
+function after(fn,t){timers.push(setTimeout(fn,t))}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];window.speechSynthesis?.cancel()}
+function speak(text){
+ last=text;if(muted||!window.speechSynthesis)return;
+ try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.88;u.pitch=1.12;speechSynthesis.speak(u)}catch{}
+}
+function soundLabel(){$('audio').textContent=muted?'🔇 소리':'🔊 소리';$('audio').setAttribute('aria-pressed',!muted)}
+soundLabel();
+$('audio').onclick=()=>{muted=!muted;try{localStorage.setItem('little-muted',muted?'1':'0')}catch{}soundLabel();window.speechSynthesis?.cancel();if(!muted)speak(last)};
+$('repeat').onclick=()=>{if(muted)$('audio').click();else speak(last)};
+function tone(freq=760,time=.18){
+ if(muted)return;
+ try{
+  const ac=soundCtx??=new (window.AudioContext||window.webkitAudioContext)();
+  ac.resume();const o=ac.createOscillator(),gain=ac.createGain();o.frequency.value=freq;gain.gain.setValueAtTime(.14,ac.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,ac.currentTime+time);
+  o.connect(gain).connect(ac.destination);o.start();o.stop(ac.currentTime+time)
+ }catch{}
+}
+function pic(id,colors=paints[id]){
+ const d=deck[id],el=document.createElement('div');
+ el.innerHTML='<svg class="pic" aria-hidden="true" viewBox="0 0 400 400">'+d.svg+'</svg>';
+ el.querySelectorAll('.r').forEach((r,i)=>r.style.fill=swatch[colors?.[i]]||'#ffda79');
+ return el.innerHTML
+}
+function promptText(text,voice=text){$('prompt').textContent=text;speak(voice)}
+function paintLink(id,label){$('paint').href='index.html?paint='+id;$('paint').textContent='🖍️ '+label+' 색칠하기'}
+function button(label,html,action){
+ const b=document.createElement('button');b.setAttribute('aria-label',label);b.innerHTML=html;
+ b.onclick=()=>{if(!b.disabled&&b.isConnected)action(b)};options.append(b);return b
+}
+function dots(n,max){$('steps').innerHTML=Array.from({length:max},(_,i)=>'<i class="'+(i<n?'yes':'')+'"></i>').join('')}
+function resetScreen(){clearTimers();options.replaceChildren();view.replaceChildren();$('steps').replaceChildren()}
+let patient='',band='',kind='';
+function patientScene(action=''){
+ view.innerHTML='<div id="guide">'+pic('doc')+'</div><div id="patient">'+pic(patient)+(band?'<div class="badge">'+pic('band',band)+'</div>':'')+action+'</div>';
+}
+function clinic(){
+ resetScreen();band='';paintLink('doc','라라');view.innerHTML=pic('doc');
+ promptText('어느 친구를 만나 볼까?','안녕! 나는 토끼 의사 라라야. 어느 친구를 만나 볼까?');
+ for(const [id,name] of [['mong','몽이'],['pupu','푸푸']])button(name,pic(id)+name,()=>{patient=id;kind=name;visit()})
+}
+function visit(){
+ resetScreen();dots(0,3);patientScene();paintLink(patient,kind);
+ promptText(kind+'의 가방을 열어 줘!','안녕! 나는 '+kind+'야. 의사 가방을 톡 눌러 줘!');
+ button('가방 열기',pic('bag')+'가방 열기',listen)
+}
+function listen(){
+ resetScreen();dots(1,3);patientScene();promptText('콩닥콩닥, 들어 볼까?','청진기를 눌러서 콩닥콩닥 소리를 들어 봐!');
+ button('청진기',pic('scope')+'청진기',()=>{
+   resetScreen();patientScene('<div class="scope">'+pic('scope')+'</div>');$('prompt').textContent='콩닥, 콩닥!';dots(2,3);
+   tone(110,.22);for(const t of [170,740,910,1480,1650])after(()=>tone(t%740===0?110:85,.24),t);
+   after(stickers,2050)
+ })
+}
+function stickers(){
+ resetScreen();patientScene();dots(2,3);promptText('어떤 반창고가 좋을까?','마음에 드는 반창고를 골라 줘!');
+ for(const [code,label] of [['pyqyyyyyyyy','분홍 별'],['emywwwwwwww','노란 별']]){
+  button(label,pic('band',code)+label,()=>{
+   resetScreen();band=code;patientScene('<span class="hug">💗</span>');$('patient').classList.add('bounce');dots(3,3);
+   promptText('고마워, 꼬마 의사 선생님!','우와, 별이 반짝반짝! 고마워, 꼬마 의사 선생님!');
+   button('다른 친구 만나기',pic(patient==='mong'?'pupu':'mong')+'다른 친구 만나기',()=>{patient=patient==='mong'?'pupu':'mong';kind=patient==='mong'?'몽이':'푸푸';band='';visit()});
+   button('다시 붙이기',pic('band',band)+'다시 붙이기',()=>{band='';stickers()})
+  })
+ }
+}
+$('reset').onclick=clinic;clinic();
+</script></html>
