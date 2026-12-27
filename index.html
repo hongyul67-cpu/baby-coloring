@@ -16,6 +16,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .art .r{fill:#fff;stroke:var(--line);stroke-width:6;stroke-linejoin:round;stroke-linecap:round;transition:fill .15s}
 .art .l{fill:none;stroke:var(--line);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .art .d{fill:var(--line);stroke:none;pointer-events:none}
+.art .base .d{stroke:#fff;stroke-width:1.8;paint-order:stroke}
 .art .w{fill:#fff;stroke:none;pointer-events:none}
 /* 펜으로 그린 선은 색 위·검은 테두리 아래 (테두리가 늘 또렷하게) */
 .art .ink{pointer-events:none}
@@ -66,16 +67,29 @@ button{font-family:inherit;cursor:pointer;border:none}
 .canvas{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:24px;border:3px solid #f3e2c4;position:relative;overflow:hidden}
 .canvas .holder{width:100%;height:100%;max-width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
 .canvas svg{width:auto;height:100%;max-width:100%;max-height:100%;aspect-ratio:1;cursor:pointer}
-.pal{display:grid;grid-template-columns:repeat(2,70px);gap:14px;align-content:center;padding:14px;background:#fff;border-radius:24px;border:3px solid #f3e2c4}
-.sw{width:70px;height:70px;border-radius:50%;border:4px solid rgba(0,0,0,.12);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);transition:transform .1s;position:relative;font-size:30px}
-.sw.sel{transform:scale(1.12);border:5px solid #222;box-shadow:0 0 0 4px #fff,0 0 0 7px #222}
-.sw.eraser{background:#fff;border:4px dashed #bbb}
-@media (max-width:760px),(max-aspect-ratio:1/1){
-  .stage{flex-direction:column}
-  /* 폰 : 옆으로 밀 필요 없이 두 줄로 다 보이게 */
-  .pal{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 8px;padding:12px;justify-items:center}
-  .sw{width:min(52px,13vw);height:min(52px,13vw);font-size:22px}
-  .top .ttl{font-size:22px}
+/* 한 화면에서 직접 고르는 35색과 지우개 */
+.pal{display:grid;background:white;border-radius:22px;border:2px solid #f0dfc6;align-content:center;justify-items:center;gap:10px;padding:12px;grid-template-columns:repeat(6,1fr)}
+.sw{position:relative;width:min(5.45vw,calc((100dvh - 185px)/6),72px);aspect-ratio:1;padding:0;border:2px solid #0001;box-shadow:inset 0 -4px #0001;border-radius:50%;font-size:clamp(15px,2.6vw,32px)}
+.sw.eraser{border:2px dashed #a79a87}
+.sw[data-c="#fff"]{border:2px solid #8996ad;box-shadow:inset 0 -4px #e6ecf2}
+.sw.sel{outline:3px solid #152f47;outline-offset:2px;z-index:1}
+.sw.sel:not(.eraser):after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:clamp(15px,3vw,29px);font-weight:bold;text-shadow:0 1px 3px #000,0 0 2px #000}
+@media(max-aspect-ratio:1/1){
+ .stage{flex-direction:column}
+ .pal{grid-template-columns:repeat(9,1fr);gap:9px 6px;padding:10px;flex-shrink:0}
+ .sw{width:min(calc((100vw - 98px)/9),8dvh,72px);font-size:clamp(15px,4vw,30px)}
+ .top .ttl{font-size:22px}
+}
+@media(max-width:540px) and (orientation:portrait){
+ .pal{grid-template-columns:repeat(6,1fr);gap:7px;padding:9px}
+ .sw{width:min(12vw,6.1dvh);font-size:19px}
+ .sw.sel{outline-offset:1px;outline-width:2px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .top{padding:4px 8px;gap:5px}.top .ib{height:44px;width:46px;font-size:22px}
+ .pal{gap:6px;padding:8px;grid-template-columns:repeat(9,1fr)}
+ .sw{width:min(5vw,calc((100dvh - 110px)/4));font-size:17px}
+ .sw.sel{outline-offset:1px;outline-width:2px}
 }
 @media (max-width:560px){.folders{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}.fd{font-size:16px;padding:6px 2px 6px;min-width:0;white-space:nowrap}.fd .e{display:block;font-size:24px;line-height:1.2}.grid{grid-template-columns:repeat(2,1fr)}.ib{width:56px;height:56px;font-size:28px}.top{gap:6px}.top .ttl{font-size:17px}}
 @media (max-width:430px){.top .ttl{visibility:hidden}}
@@ -134,7 +148,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <section id="gallery">
   <h1><span>🖍️</span> 아기 색칠놀이 <span>🎨</span></h1>
   <p class="sub">그림을 눌러서 색칠해 보아요!</p>
-  <div class="games"><a class="big blue" href="match.html">🃏 짝 맞추기 놀이</a><a class="big pink" href="shadow.html">👤 그림자 맞추기</a></div>
+  <div class="games"><a class="big blue" href="match.html?v=forest27">🃏 짝 맞추기 놀이</a><a class="big pink" href="shadow.html?v=forest27">👤 그림자 맞추기</a></div>
   <div class="folders" id="folders"></div>
   <div class="grid" id="grid"></div>
   <p class="adulthint">어른 메뉴(인쇄·지우기·소리)는 오른쪽 아래 ⚙️ 를 1초 꾹 누르세요</p>
@@ -189,9 +203,17 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <script>
 
 /* ================= 색 ================= */
-/* 아기가 고르기 쉽게 또렷한 10색 + 지우개(흰색) */
-const COLORS=['#ff4d4d','#ff9f1c','#ffe14d','#8fd14f','#2e9e4f','#5cc8ff','#2f6fde','#9b5de5','#ff8fc7','#a0643c','#ffffff'];
+/* 직접 고른 흰색은 #fff, 이전 저장본의 지우개 값은 #ffffff로 구분한다. */
 const WHITE='#ffffff';
+const COLORS=[
+ '#ff4d4d','#ff9f1c','#ffe14d','#8fd14f','#2e9e4f','#19c3ae',
+ '#5cc8ff','#2f6fde','#4846bf','#9b5de5','#ff8fc7','#e44688',
+ '#ffacac','#ffc091','#fff299','#d8f69e','#9be2ac','#9ef1df',
+ '#b6e9ff','#a6c5fc','#b5b5f9','#e1bafa','#ffcbe3','#972362',
+ '#b81f39','#d35413','#136b39','#087476','#20285c','#613622',
+ '#a0643c','#ffcfaa','#8996ad','#000000','#fff',WHITE
+];
+const colorNames='빨강 주황 노랑 연두 초록 청록 하늘 파랑 남색 보라 분홍 진분홍 연빨강 복숭아 크림 연연두 연초록 민트 물빛 연파랑 연남색 연보라 연분홍 자주 진빨강 다홍 진초록 진청록 밤하늘 밤색 갈색 살구 회색 검은색 흰색 지우개'.split(' ');
 
 /* ================= 저장 ================= */
 const KEY='baby-coloring-v1';
@@ -257,11 +279,19 @@ function renderGallery(){
 /* ================= 색칠 화면 ================= */
 let cur=0,color=COLORS[0],undoStack=[],soundOn=true,celebrated=false,svgEl=null;
 const pal=document.getElementById('pal');
-COLORS.forEach(c=>{
-  const b=document.createElement('button');b.className='sw'+(c===WHITE?' eraser':'');
-  b.style.background=c;b.dataset.c=c;if(c===WHITE){b.textContent='🧽';b.title='지우개'}
-  b.onclick=()=>{color=c;pal.querySelectorAll('.sw').forEach(x=>x.classList.toggle('sel',x===b));beep(COLORS.indexOf(c),0.05)};
-  pal.appendChild(b);
+COLORS.forEach((c,i)=>{
+  const b=document.createElement('button');
+  b.className='sw'+(c===WHITE?' eraser':'');
+  b.style.background=c;b.dataset.c=c;b.title=colorNames[i];
+  b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',c===color);
+  if(c===WHITE)b.textContent='🧽';
+  b.onclick=()=>{
+    color=c;beep(i%14,.05);
+    for(const x of pal.children){
+      x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);
+    }
+  };
+  pal.append(b);
 });
 pal.firstChild.classList.add('sel');
 
