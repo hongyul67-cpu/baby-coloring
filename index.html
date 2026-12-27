@@ -139,6 +139,9 @@ button{font-family:inherit;cursor:pointer;border:none}
 .games .big:active .iconBox{transform:rotate(-8deg) scale(.95)}
 @media(max-width:730px){.games .big{gap:4px;padding:4px;min-height:56px;font-size:clamp(14px,2.1vw,16px)}}
 @media(max-width:359px){.games .big{font-size:13px}.games .iconBox{width:32px;height:32px}}
+#trace{display:none;position:absolute;z-index:3;top:6px;left:6px;background:#f4edff;color:#533783;border:2px dashed #a984e7;border-radius:16px;min-height:44px;padding:5px 12px;font:inherit;font-weight:800;touch-action:manipulation}
+#paint.pen #trace{display:block}#trace.sel{background:#624599;color:#fff}
+@media print{#paint.pen #trace,.helperDots{display:none!important}}
 /* ---------- 인쇄 ---------- */
 #printArea{display:none}
 .pg{width:186mm;height:268mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;break-after:page;page-break-after:always;overflow:hidden;background:#fff}
@@ -212,7 +215,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
     <button class="ib" id="undo" title="되돌리기">↩️</button>
   </div>
   <div class="stage">
-    <div class="canvas"><div class="holder" id="holder"></div></div>
+    <div class="canvas"><button type="button" id="trace" aria-label="점선 따라 그리기" aria-pressed="false">〰️ 점선</button><div class="holder" id="holder"></div></div>
     <div class="pal" id="pal"></div>
   </div>
 </section>
@@ -362,7 +365,66 @@ function responseToMark(){
    paintSay(phrase('marks-'+mode,lines.concat(mode==='pen'?['손이 춤을 추네!','동그라미도 그려 볼까?']:['네가 고른 색이구나!','톡, 여기도 칠했네!'])));lastPraise=now;
  }
 }
+const dotsButton=document.getElementById('trace');
+let dotPath=null,dotNumber=0;
+const trails=[
+ ['물결','M5 56Q26 4 51 52T97 48'],
+ ['동그라미','M50 7A43 43 0 1 1 49.9 7'],
+ ['하트','M50 88C-24 44 8 -14 50 28C92 -14 124 44 50 88Z'],
+ ['산','M5 83L49 14L96 83'],
+ ['별','M50 5L63 35L96 40L70 62L78 94L50 77L21 94L29 62L4 40L37 35Z'],
+ ['웃는 입','M9 36Q49 106 92 36']
+];
+function closeDots(){
+ if(dotPath)dotPath.group.remove();
+ dotPath=null;dotsButton.classList.remove('sel');dotsButton.setAttribute('aria-pressed','false')
+}
+function showDots(){
+ if(dotPath){closeDots();return}
+ const [name,path]=trails[dotNumber++%trails.length];
+ const ns='http://www.w3.org/2000/svg',group=document.createElementNS(ns,'g');
+ group.style.pointerEvents='none';group.classList.add('helperDots');
+ svgEl.append(group);
+ const svgPoint=(x,y)=>new DOMPoint(x,y).matrixTransform(svgEl.getScreenCTM());
+ const corners=[[268,20],[12,84],[268,254],[12,258]];
+ // 도안에 빈 곳이 많은 모서리를 고른다.
+ const score=([x,y])=>{
+  let n=0;
+  for(let a=10;a<=110;a+=25)for(let b=10;b<=110;b+=25){
+   const q=svgPoint(x+a,y+b);
+   if(document.elementFromPoint(q.x,q.y)!==svgEl)n++
+  }
+  return n
+ };
+ const [left,top]=corners.map(p=>[p,score(p)]).sort((a,b)=>a[1]-b[1])[0][0];
+ group.setAttribute('transform','translate('+left+' '+top+') scale(1.2)');
+ group.innerHTML='<path d="'+path+'" fill="none" stroke="#fff" stroke-width="7"/><path d="'+path+'" fill="none" stroke="#725aad" stroke-width="2.8" stroke-dasharray="4 5"/>';
+ const shape=group.firstChild,len=shape.getTotalLength(),points=[];
+ const count=Math.max(5,Math.round(len/23));
+ for(let i=0;i<count+(path.endsWith('Z')||name==='동그라미'?0:1);i++){
+  const {x,y}=shape.getPointAtLength(i*len/count);
+  const dot=document.createElementNS(ns,'circle');
+  dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r',5.6);
+  dot.setAttribute('stroke','#fff');dot.setAttribute('stroke-width','2');
+  dot.setAttribute('fill',i?'#764ad2':'#f45857');group.append(dot);
+  points.push([left+1.2*x,top+1.2*y,dot])
+ }
+ svgEl.insertBefore(group,svgEl.querySelector('.ink'));
+ dotPath={points,group,name};
+ dotsButton.classList.add('sel');dotsButton.setAttribute('aria-pressed','true');
+ paintSay(name+'! 점을 따라 쓱쓱!')
+}
+function traceMark([x,y]){
+ if(!dotPath)return;
+ for(const [a,b,dot] of dotPath.points)if(dot.isConnected&&Math.hypot(x-a,y-b)<19)dot.remove();
+ if(!dotPath.points.some(([, ,dot])=>dot.isConnected)){
+  if(stroke)stroke.finished=dotPath.name;
+  closeDots()
+ }
+}
+dotsButton.onclick=showDots;
 function openPaint(k){
+  closeDots();dotNumber=0;
   marks=0;praise.textContent='';
   cur=(k+D.length)%D.length;const d=D[cur];
   document.getElementById('gallery').style.display='none';
@@ -394,7 +456,7 @@ function onTap(e){
 /* ---- 칠하기(🪣) / 펜(✏️) ---- */
 let mode='fill',stroke=null;
 function setMode(m){
-  mode=m;ui.mode=m;saveUi();
+  mode=m;ui.mode=m;saveUi();if(m!=='pen')closeDots();
   document.getElementById('mFill').classList.toggle('sel',m==='fill');
   document.getElementById('mPen').classList.toggle('sel',m==='pen');
   document.getElementById('paint').classList.toggle('pen',m==='pen');
@@ -410,7 +472,7 @@ function onDown(e){
   const p=svgPt(e),el=document.createElementNS('http://www.w3.org/2000/svg','path');
   el.setAttribute('stroke',color);el.setAttribute('stroke-width',PEN_W);el.setAttribute('fill','none');
   el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');
-  stroke={id:e.pointerId,pts:[p],el,c:color};
+  stroke={id:e.pointerId,pts:[p],el,c:color};traceMark(p);
   el.setAttribute('d',`M${p[0]} ${p[1]} L${p[0]+.1} ${p[1]}`);
   svgEl.querySelector('.ink').appendChild(el);
   beep(COLORS.indexOf(color),0.05);
@@ -421,7 +483,7 @@ function onMove(e){
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
   for(const ev of (evs.length?evs:[e])){
     const p=svgPt(ev),q=stroke.pts[stroke.pts.length-1];
-    if(Math.hypot(p[0]-q[0],p[1]-q[1])>=2)stroke.pts.push(p);
+    if(Math.hypot(p[0]-q[0],p[1]-q[1])>=2){stroke.pts.push(p);traceMark(p)}
   }
   stroke.el.setAttribute('d',pathOf(stroke.pts));
 }
@@ -429,7 +491,10 @@ function pathOf(pts){return pts.length<2?`M${pts[0][0]} ${pts[0][1]} L${pts[0][0
 function onUp(e){
   if(!stroke||e.pointerId!==stroke.id)return;
   const id=D[cur].id;(pen[id]||(pen[id]=[])).push([stroke.c,PEN_W,pathOf(stroke.pts)]);
-  savePen();undoStack.push(['pen']);responseToMark();stroke=null;
+  savePen();undoStack.push(['pen']);
+  if(stroke.finished){paintSay(stroke.finished+' 완성! '+phrase('dotHappy',['야호!','쓱쓱, 멋지다!','점을 따라 다 왔네!']));beep(6,.18)}
+  else if(!dotPath)responseToMark();
+  stroke=null;
 }
 document.getElementById('undo').onclick=()=>{
   const u=undoStack.pop();if(!u)return;
