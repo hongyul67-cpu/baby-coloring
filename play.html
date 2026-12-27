@@ -258,8 +258,11 @@ body.hospital{background:#fff7e7}
 .listenClue span{position:absolute;right:-6%;bottom:-5%;font-size:17px;background:#fff;border-radius:50%}
 .rustle .cover{animation:rustle .42s 3;transform-origin:50% 100%}
 @keyframes rustle{25%{rotate:-4deg}75%{rotate:4deg}}
-body.hospital{min-height:100vh;min-height:100dvh}
-.hospital.readyToGo{cursor:pointer}
+body.hospital,body.hunt{min-height:100vh;min-height:100dvh}
+body.readyToGo{cursor:pointer}
+/* 정답이 나온 뒤에는 비활성 그림에 닿아도 배경과 똑같이 터치한다. */
+.hunt.readyToGo .map .spot,.hunt.readyToGo .map .spot *{pointer-events:none}
+.hunt #steps .primary:disabled{background:#d8e4e2;color:#44645f;box-shadow:none}
 #screenHint{display:inline-flex;align-items:center;justify-content:center;font-size:clamp(13px,2vw,20px);padding:5px 11px;margin:1px 4px;border-radius:18px;background:#f1f2ed;color:#68716e;min-width:min(52vw,256px)}
 .readyToGo #screenHint{background:#ffebad;color:#72400a;animation:arrive .32s}
 .hospital #options .nextCare{max-width:440px}
@@ -311,7 +314,7 @@ function button(label,html,action){
  b.onclick=()=>{if(!b.disabled&&b.isConnected)action(b)};options.append(b);return b
 }
 function dots(n,max){$('steps').innerHTML=Array.from({length:max},(_,i)=>'<i class="'+(i<n?'yes':'')+'"></i>').join('')}
-function resetScreen(){clearTimers();if(game==='sound'||game==='hide'){stopBeats();replay=null;}options.replaceChildren();view.replaceChildren();$('steps').replaceChildren()}
+function resetScreen(){cancelAdvance();clearTimers();if(game==='sound'||game==='hide'){stopBeats();replay=null;}options.replaceChildren();view.replaceChildren();$('steps').replaceChildren()}
 // 역할놀이 전용 이야기. 실제 약 이름이나 용량은 다루지 않는다.
 const patients={mong:['몽이','괴물'],pupu:['푸푸','괴물'],dog:['두리','강아지'],panda:['포포','판다']};
 const places={
@@ -455,7 +458,6 @@ let patient='mong',story=0,step=0,sequence=[],stickers=[],replay=null,beats=[],a
 try{album=JSON.parse(localStorage.getItem('clinic-badges-1')||'[]');if(!Array.isArray(album))album=[]}catch{}
 function stopBeats(){for(const o of beats)try{o.stop()}catch{}beats=[]}
 function clearWard(){
- cancelAdvance();
  resetScreen();replay=null;stopBeats();options.className='';view.className='';view.removeAttribute('style');
 }
 function wardGrid(){options.className='gridTools'}
@@ -1096,11 +1098,10 @@ function mapPlay(q){
   b.classList.remove('hint');b.classList.add('found');tone(780,.2);
   dots(++round,5);rewards.push(q.answer);
   promptText((q.hide?'까꿍! ':'찾았다! ')+target.name+'!',variety('found',['와, 찾았다! ','짜잔! ','여기 있었네! '])+kidLine(target));
-  const next=button(round===5?'모두 보기':'다음',round===5?'⭐ 모두 보기':'다음 →',round===5?finish:question);
-   next.classList.add('primary');$('steps').append(' ',next);
-   if(q.hide){
-    after(()=>{b.disabled=false;b.setAttribute('aria-label','친구와 다시 놀기');b.onclick=()=>next.click()},550)
-   }
+  const last=round===5,go=last?finish:question;
+  const next=button(last?'모두 보기':'다음',last?'⭐ 모두 보기':'다음 →',go);
+  next.classList.add('primary');$('steps').append(' ',next);
+  enableAdvance(go,550,last?'모두 보기':'다음',next);
  }
 }
 games.find={
