@@ -46,12 +46,13 @@ const D=[
 <ellipse class="d" cx="232" cy="145" rx="11" ry="15"/><circle class="w" cx="236" cy="139" r="4.5"/>
 <path class="r" d="M188 172 L212 172 L200 186 Z"/>
 <path class="l" d="M200 186 Q194 202 180 196 M200 186 Q206 202 220 196"/>
-<path class="l" d="M134 176 L92 168 M134 192 L92 198 M266 176 L308 168 M266 192 L308 198"/>`},
+<path class="l" d="M134 176 L92 168 M134 192 L92 198 M266 176 L308 168 M266 192 L308 198"/>
+<path class="l" d="M126 280Q114 325 137 326Q155 325 150 282 M274 280Q286 325 263 326Q245 325 250 282 M152 375v6m12-6v6m72-6v6m12-6v6 M184 81l3 13M200 76v20M216 81l-3 13" style="stroke-width:4.3"/>`},
 
 {id:'dog',name:'강아지',emo:'🐶',svg:`
 <path class="r" d="M280 300 Q345 290 340 230 Q338 215 325 222 Q325 270 275 275 Z"/>
 <ellipse class="r" cx="200" cy="300" rx="88" ry="70"/>
-<ellipse class="r" cx="200" cy="318" rx="45" ry="40"/>
+<ellipse class="r" cx="200" cy="315" rx="40" ry="35"/>
 <ellipse class="r" cx="155" cy="362" rx="30" ry="18"/><ellipse class="r" cx="245" cy="362" rx="30" ry="18"/>
 <circle class="r" cx="200" cy="160" r="80"/>
 <path class="r" d="M140 225 Q200 255 260 225 L262 242 Q200 274 138 242 Z"/>
@@ -63,7 +64,8 @@ ${eye(172,145,10)}${eye(230,145,10)}
 <ellipse class="r" cx="200" cy="194" rx="42" ry="30"/>
 <path class="r" d="M191 206 Q200 236 211 206 Z"/>
 <ellipse class="d" cx="200" cy="180" rx="15" ry="10"/>
-<path class="l" d="M200 189 L200 201 M200 201 Q188 212 176 205 M200 201 Q212 212 224 205"/>`},
+<path class="l" d="M200 189 L200 201 M200 201 Q188 212 176 205 M200 201 Q212 212 224 205"/>
+<path class="l" d="M125 283Q112 313 136 321Q155 319 153 283 M275 283Q288 313 264 321Q245 319 247 283 M149 369v9M161 369v9M239 369v9M251 369v9" style="stroke-width:4.3"/>`},
 
 {id:'fish',name:'물고기',emo:'🐟',svg:`
 <path class="r" d="M40 400 Q20 350 45 320 Q65 290 45 262 Q78 290 62 322 Q45 355 70 400 Z"/>
@@ -95,7 +97,8 @@ ${eye(176,170,9)}${eye(224,170,9)}
 <path class="l" d="M200 199 L200 207 M200 207 Q190 214 181 209 M200 207 Q210 214 219 209"/>
 <path class="r" d="M318 244 Q298 205 310 198 Q322 218 323 238 Q330 202 346 203 Q340 228 331 242 Z"/>
 <polygon class="r" points="296,250 346,238 334,356"/>
-<path class="l" d="M306 272 L320 269 M314 302 L328 299 M322 330 L332 328"/>`},
+<path class="l" d="M306 272 L320 269 M314 302 L328 299 M322 330 L332 328"/>
+<path class="l" d="M132 284Q126 331 142 327Q160 326 153 288 M268 284Q274 331 258 327Q240 326 247 288 M143 379v6M158 379v6M242 379v6M257 379v6" style="stroke-width:4.3"/>`},
 
 {id:'bear',name:'곰',emo:'🐻',svg:`
 <circle class="r" cx="135" cy="95" r="32"/><circle class="r" cx="265" cy="95" r="32"/>
@@ -121,11 +124,12 @@ ${eye(166,145,10)}${eye(234,145,10)}`},
 <ellipse class="r" cx="205" cy="275" rx="120" ry="62"/>
 <path class="r" d="M190 258 Q255 218 300 258 Q265 308 190 258 Z"/>
 <circle class="r" cx="145" cy="172" r="55"/>
-<path class="r" d="M96 172 Q55 175 60 192 Q80 205 112 191 Z"/>
+<path class="r" d="M96 167Q76 176 56 171Q38 186 67 195Q89 205 111 190Z"/>
 <circle class="r" cx="162" cy="192" r="10"/>
 ${eye(140,158,9)}
 <path class="r" d="M0 322 Q25 307 50 322 T100 322 T150 322 T200 322 T250 322 T300 322 T350 322 T400 322 L400 400 L0 400 Z"/>
-<path class="l" d="M40 360 Q55 352 70 360 M170 372 Q185 364 200 372 M300 358 Q315 350 330 358"/>`},
+<path class="l" d="M40 360 Q55 352 70 360 M170 372 Q185 364 200 372 M300 358 Q315 350 330 358"/>
+<path class="l" d="M53 184Q70 190 94 183 M257 264Q271 261 281 253" style="stroke-width:4.3"/>`},
 
 {id:'butterfly',name:'나비',emo:'🦋',svg:`
 <path class="r" d="M200 190 Q120 50 55 105 Q25 190 200 202 Z"/>
@@ -230,12 +234,12 @@ ${eye(364,212,8)}
 <ellipse class="r" cx="200" cy="298" rx="92" ry="68"/>
 <rect class="r" x="128" y="318" width="50" height="64" rx="14"/><rect class="r" x="222" y="318" width="50" height="64" rx="14"/>
 <path class="l" d="M140 372 L140 382 M153 372 L153 382 M166 372 L166 382 M234 372 L234 382 M247 372 L247 382 M260 372 L260 382" style="stroke-width:4"/>
-<path class="l" d="M290 285 Q315 290 318 312"/>
+<path class="l" d="M292 290Q333 291 317 327Q310 331 312 317"/>
 <circle class="r" cx="200" cy="160" r="75"/>
 <circle class="r" cx="158" cy="190" r="11"/><circle class="r" cx="242" cy="190" r="11"/>
 ${eye(172,150,9)}${eye(228,150,9)}
-<path class="r" d="M182 195 Q174 290 205 318 Q228 336 242 312 Q216 300 220 195 Z"/>
-<path class="l" d="M183 245 L218 243 M186 272 L216 272" style="stroke-width:4"/>`},
+<path class="r" d="M180 191C179 162 221 162 221 191Q212 270 245 264Q260 264 260 243C263 227 290 229 291 247Q294 304 240 305Q175 307 180 191Z"/>
+<path class="l" d="M182 221Q194 228 217 222 M186 248Q199 253 221 247 M259 247Q274 256 291 247" style="stroke-width:4"/>`},
 
 {id:'chick',name:'병아리',emo:'🐥',svg:`
 ${star(60,70,20)}${star(340,80,16)}
@@ -260,7 +264,8 @@ ${eye(170,198,10)}${eye(230,198,10)}
 ${eye(165,145,10)}${eye(235,145,10)}
 <ellipse class="r" cx="200" cy="195" rx="40" ry="28"/>
 <ellipse class="d" cx="186" cy="195" rx="6" ry="9"/><ellipse class="d" cx="214" cy="195" rx="6" ry="9"/>
-<path class="l" d="M185 232 Q200 242 215 232" style="stroke-width:4"/>`},
+<path class="l" d="M185 232 Q200 242 215 232" style="stroke-width:4"/>
+<path class="l" d="M130 269Q105 305 139 312Q157 312 157 278 M270 269Q295 305 261 312Q243 312 243 278 M150 373v8M250 373v8" style="stroke-width:4.3"/>`},
 
 {id:'rainbow',name:'무지개',emo:'🌈',svg:`
 <circle class="r" cx="345" cy="60" r="28"/>
@@ -324,7 +329,8 @@ ${scallop(200,165,118,14)}
 ${eye(170,150,10)}${eye(230,150,10)}
 <ellipse class="r" cx="200" cy="208" rx="42" ry="28"/>
 <path class="r" d="M184 186 L216 186 L200 204 Z"/>
-<path class="l" d="M200 204 L200 214 M200 214 Q188 226 176 218 M200 214 Q212 226 224 218"/>`},
+<path class="l" d="M200 204 L200 214 M200 214 Q188 226 176 218 M200 214 Q212 226 224 218"/>
+<path class="l" d="M142 300Q134 331 150 354 M258 300Q266 331 250 354 M181 319Q166 351 174 360 M219 319Q234 351 226 360 M144 378v8m12-8v8m88-8v8m12-8v8" style="stroke-width:4.3"/>`},
 
 {id:'frog',name:'개구리',emo:'🐸',svg:`
 ${cloud(-10,0,0.8)}${cloud(255,5,0.8)}
@@ -702,18 +708,18 @@ ${eye(150,168,14)}${eye(250,168,14)}
 {id:'dogrun',g:'dog',name:'달리는 강아지',emo:'🐕',svg:`
 ${cloud(-10,0,.8)}
 <rect class="r" x="-5" y="340" width="410" height="65"/>
-<circle class="r" cx="345" cy="300" r="36"/><path class="r" d="M309 300 A36 36 0 0 1 381 300 Z"/>
+<circle class="r" cx="357" cy="306" r="31"/><path class="r" d="M326 306 A31 31 0 0 1 388 306 Z"/>
 <path class="l" d="M30 230 L64 230 M22 256 L60 256 M36 282 L70 282"/>
-<path class="r" d="M95 205 Q60 160 72 130 Q88 150 110 195 Z"/>
+<path class="r" d="M98 226Q42 207 49 155C49 139 68 142 72 160Q79 186 114 196Z"/>
 <ellipse class="r" cx="110" cy="275" rx="17" ry="48" transform="rotate(40 110 275)"/><ellipse class="r" cx="140" cy="282" rx="17" ry="48" transform="rotate(20 140 282)"/>
 <ellipse class="r" cx="245" cy="280" rx="17" ry="48" transform="rotate(-35 245 280)"/><ellipse class="r" cx="268" cy="272" rx="17" ry="48" transform="rotate(-58 268 272)"/>
 <ellipse class="r" cx="190" cy="230" rx="100" ry="55"/>
 <ellipse class="r" cx="172" cy="214" rx="30" ry="22"/>
-<circle class="r" cx="295" cy="165" r="58"/>
+<circle class="r" cx="286" cy="167" r="64"/>
 <ellipse class="r" cx="345" cy="185" rx="32" ry="24"/><ellipse class="d" cx="372" cy="178" rx="9" ry="7"/>
 <path class="r" d="M340 203 Q344 236 358 230 Q362 214 354 205 Z"/>
 <path class="l" d="M334 200 Q348 210 364 200"/>
-<ellipse class="r" cx="268" cy="160" rx="22" ry="48" transform="rotate(25 268 160)"/>
+<ellipse class="r" cx="236" cy="161" rx="24" ry="48" transform="rotate(46 236 161)"/>
 ${eye(312,150,9)}`},
 
 {id:'dogsleep',g:'dog',name:'잠자는 강아지',emo:'💤',svg:`
@@ -820,7 +826,7 @@ ${eye(174,195,10)}${eye(226,195,10)}
 {id:'penguinfish',g:'penguin',name:'물고기 펭귄',emo:'🐟',svg:`
 ${cloud(-10,0,.8)}
 ${waves(330)}
-<path class="r" d="M40 322 L330 322 L300 372 L70 372 Z"/>
+<path class="r" d="M23 327 Q162 305 347 327L316 369Q185 381 56 369Z"/>
 <ellipse class="r" cx="268" cy="168" rx="20" ry="58" transform="rotate(40 268 168)"/>
 <ellipse class="r" cx="90" cy="245" rx="20" ry="58" transform="rotate(20 90 245)"/>
 <ellipse class="r" cx="180" cy="215" rx="95" ry="122"/>
@@ -882,12 +888,12 @@ const FOLDERS=[{k:'fav',name:'즐겨찾기',emo:'⭐'},{k:'animal',name:'동물'
   oval(204,117,60,54),face(207,111,21),oval(92,140,72),
   line('M65 206C-6 150 74 62 124 109C175 165 88 199 81 150Q81 130 103 137')]);
  add('dino','공룡','🦕','animal',[
-  path('M204 60Q239 56 233 79L217 95Q251 108 226 124L209 137L171 125L123 158Q77 153 84 131Q89 119 110 125Q105 86 143 112L184 121'),
+  path('M64 152Q55 119 85 126Q74 90 107 105Q115 72 143 107Q155 81 178 96L199 142Z'),
   rect(121,177,30,51,10),rect(164,183,29,47,10),
-  path('M167 127Q165 87 176 59L218 54Q216 100 229 161Q236 190 211 211L212 229Q209 239 182 235L175 210L121 208L120 229Q112 241 90 235L84 206Q24 201 9 151Q6 138 20 145Q43 167 74 146Q113 95 167 127'),
-  line('M202 103Q199 119 206 161Q210 192 179 210'),
+  path('M158 122Q168 91 168 56L220 59Q210 107 224 157Q235 192 210 209L210 224Q210 238 185 234L175 207L121 207L120 227Q114 241 87 233L80 208Q28 201 9 151Q6 138 20 145Q49 173 74 144Q110 100 158 122'),
+  line('M201 103Q194 125 201 159Q207 187 179 208M96 226v9M107 226v9M192 226v8M201 226v8'),
   path('M162 74C139 8 219-10 237 43Q275 44 271 81Q258 113 190 103Q169 96 162 74'),
-  oval(235,79,36,23),eye(202,51,7),oval(185,70,10,7),line('M214 81Q224 95 243 87'),eye(253,73,4),
+  oval(234,79,36,23),eye(197,48,8),oval(181,67,10,7),line('M211 80Q224 97 243 85'),eye(250,72,3),
   oval(100,157,11),oval(132,143,9),oval(129,175,8)]);
  add('bee','꿀벌','🐝','animal',[
   path('M128 110C-38 25 104-60 128 110'),path('M128 110C105-48 252 12 128 110'),
@@ -934,8 +940,8 @@ const FOLDERS=[{k:'fav',name:'즐겨찾기',emo:'⭐'},{k:'animal',name:'동물'
   rect(178,108,70,48,7),rect(28,100,115,53,6),line('M41 118h88M41 135h88'),
   rect(15,169,246,21,7),oval(66,202,31),oval(66,202,13),oval(210,202,31),oval(210,202,13)]);
  add('banana','바나나','🍌','food',[
-  path('M198 52L188 19L213 12L223 45Q263 85 233 141Q170 263 24 194L20 171Q181 198 198 52'),
-  line('M197 52L224 45M39 177L35 199M61 194Q191 215 222 88'),eye(142,181,7),eye(182,157,7),line('M159 185Q174 193 180 174')]);
+  path('M188 48L181 13L211 9L225 46C260 83 252 165 187 205Q127 246 22 203L16 171Q157 176 188 48'),
+  line('M188 48L225 46M36 171L41 210M59 205Q193 239 233 97'),eye(144,164,7),eye(187,139,7),line('M159 171Q175 184 186 159')]);
  add('pop','막대사탕','🍭','food',[
   rect(128,152,24,86,12),oval(140,95,85),oval(140,95,59),oval(140,95,34),oval(140,95,12),
   path('M139 191Q66 135 81 218Q102 233 139 191'),path('M139 191Q214 135 199 218Q178 233 139 191'),oval(140,191,15)]);

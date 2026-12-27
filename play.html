@@ -249,7 +249,7 @@ body.hospital{background:#fff7e7}
 <div id="options"></div>
 <footer><button id="repeat">🔊 다시 듣기</button><a id="paint" href="index.html?paint=doc">🖍️ 라라 색칠하기</a><button id="reset">처음부터</button></footer>
 </main>
-<script src="designs.js?v=88b"></script>
+<script src="designs.js?v=88c"></script>
 <script src="shadow-art.js?v=88b"></script>
 <script>
 const $=id=>document.getElementById(id),view=$('show'),options=$('options'),game=new URLSearchParams(location.search).get('game')||'clinic';
@@ -477,7 +477,6 @@ function choosePatient(){
 }
 function room(){
  view.innerHTML='<div id="guide">'+pic('doc')+'</div><div id="patient">'+pic(patient)+'</div>';
- if(patient==='dog')$('patient').querySelector('svg').insertAdjacentHTML('beforeend','<g fill="#a5694d" stroke="#352733" stroke-width="6"><ellipse cx="128" cy="285" rx="20" ry="32" transform="rotate(24 128 285)"/><ellipse cx="272" cy="285" rx="20" ry="32" transform="rotate(-24 272 285)"/></g>');
 }
 function depart(){
  clearWard();room();paintLink(patient,patients[patient][0]);
