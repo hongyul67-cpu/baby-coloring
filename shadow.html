@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>그림자 맞추기</title>
+<link rel="preload" as="script" href="designs.js?v=1">
+<link rel="preload" as="script" href="shadow-art.js?v=forest27">
 <style>
 :root{--bg:#f3efff;--ink:#2b2b2b;--line:#222;--sh:#2d3561}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -202,7 +204,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
   </div>
   <div id="preview"></div><h1>그림자 맞추기</h1>
   <p class="sub">이건 누구 그림자일까? 주인을 찾아 주세요!</p>
-  <button id="quick">숲속 친구들 만나기 →</button>
+  <button id="quick" disabled>그림을 불러오는 중…</button>
   <h2 class="pick">① 어떤 그림으로 할까?</h2>
   <div class="folders" id="folders"></div>
   <h2 class="pick" style="margin-top:18px">② 몇 개 중에서 고를까? 누르면 시작!</h2>
@@ -481,6 +483,8 @@ adult.addEventListener('click',e=>{if(e.target===adult)closeAdult()});
 document.getElementById('resetWins').onclick=()=>{if(confirm('다 맞힌 횟수를 0으로 할까요?')){opt.wins=0;saveOpt();renderStart();closeAdult()}};
 
 renderStart();
+document.getElementById('quick').textContent='숲속 친구들 만나기 →';
+document.getElementById('quick').disabled=false;
 </script>
 <script defer src="https://hongyul67-cpu.github.io/links/play-studio.js?v=1217b"></script>
 </body>
