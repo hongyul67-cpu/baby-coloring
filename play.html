@@ -254,6 +254,10 @@ body.hospital{background:#fff7e7}
 .hospital #show.outdoor:before,.hospital #show.outdoor:after{display:none}
 #options .suggest{outline:5px solid #42bba4;background:#eafff3}
 #options .suggest .tool{animation:beat .85s 3}
+.listenClue{padding:0 4px;position:relative;background:#fff5ce;border:2px solid #ffd965;box-shadow:none}
+.listenClue span{position:absolute;right:-6%;bottom:-5%;font-size:17px;background:#fff;border-radius:50%}
+.rustle .cover{animation:rustle .42s 3;transform-origin:50% 100%}
+@keyframes rustle{25%{rotate:-4deg}75%{rotate:4deg}}
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -300,7 +304,7 @@ function button(label,html,action){
  b.onclick=()=>{if(!b.disabled&&b.isConnected)action(b)};options.append(b);return b
 }
 function dots(n,max){$('steps').innerHTML=Array.from({length:max},(_,i)=>'<i class="'+(i<n?'yes':'')+'"></i>').join('')}
-function resetScreen(){clearTimers();if(game==="sound"){stopBeats();replay=null;}options.replaceChildren();view.replaceChildren();$('steps').replaceChildren()}
+function resetScreen(){clearTimers();if(game==='sound'||game==='hide'){stopBeats();replay=null;}options.replaceChildren();view.replaceChildren();$('steps').replaceChildren()}
 // 역할놀이 전용 이야기. 실제 약 이름이나 용량은 다루지 않는다.
 const patients={mong:['몽이','괴물'],pupu:['푸푸','괴물'],dog:['두리','강아지'],panda:['포포','판다']};
 const places={
@@ -1008,6 +1012,16 @@ function sceneryPic(id){
  if(id==='duck')tmp.querySelector('circle').remove();
  return tmp.innerHTML
 }
+const clues={
+ rabbit:['깡충깡충, 긴 귀가 쫑긋!', 'chick'],cat:['야옹! 뾰족한 귀가 보일까?', 'cat'],
+ mong:['둥둥! 커다란 눈이 하나야.', 'truck'],pupu:['뿌뿌! 보라색 뿔을 찾아봐.', 'elephant'],
+ fox:['살금살금, 주황색 귀가 쫑긋!', 'pig'],bear:['어흥, 동그란 귀가 두 개야.', 'lion'],
+ dog:['멍멍! 축 처진 귀가 보여?', 'dog'],koko:['꼬옥! 커다란 귀가 양옆에 있어.', 'owl'],
+ bongi:['윙윙! 머리 위에 꽃이 있어.', 'bee'],doc:['토끼 선생님은 어디 숨었을까?', 'chick'],
+ koala:['동그란 귀에 까만 코가 있어.', 'owl'],pig:['꿀꿀! 분홍색이 보여?', 'pig'],
+ owl:['부엉부엉! 눈이 동그랗지?', 'owl'],penguin:['뒤뚱뒤뚱, 까만 머리를 찾아봐.', 'duck'],
+ dino:['쿵쿵, 목이 긴 친구야.', 'truck']
+};
 function mapPlay(q){
  document.body.classList.add('hunt');q.render();dots(round,5);
  const target=deck[q.answer],goal=q.hide?'어디 숨었지?':'어디 있을까?';
@@ -1016,22 +1030,42 @@ function mapPlay(q){
  const map=view.querySelector('.map'),all=[...map.querySelectorAll('.spot')];
  const right=all.find(b=>b.dataset.id===q.answer);
  let tries=0;
- const assist=()=>{right.classList.add('hint');speak(q.hide?'살짝 움직이는 곳을 볼까?':'반짝이는 곳에 있어!')};
+ if(q.hide){
+  const [voice,fx]=clues[q.answer];
+  const clue=()=>{
+   clearTimers();cue(fx);speak(voice);
+   right.classList.remove('rustle');void right.offsetWidth;right.classList.add('rustle')
+  };
+  const listen=document.createElement('button');listen.type='button';listen.className='listenClue';
+  listen.setAttribute('aria-label','친구 목소리 듣기');listen.append($('prompt').querySelector('.pic'));listen.insertAdjacentHTML('beforeend','<span>🔊</span>');
+  $('prompt').prepend(listen);listen.onclick=clue;replay=clue;
+  after(clue,2300)
+ }
+ const assist=()=>{right.classList.add('hint');if(q.hide)replay?.();else speak('반짝이는 곳에 있어!')};
  const help=document.createElement('button');help.textContent='💡 힌트';help.onclick=assist;$('steps').append(' ',help);
  for(const b of all)b.onclick=()=>{
   if(b.disabled)return;
   if(b!==right){
    b.classList.add('again');b.disabled=true;
-   speak(q.hide?variety('missHide',['까꿍! 다른 친구네.','여기도 친구가 있네!','저쪽도 살펴보자!']):variety('missFind',['그건 '+deck[b.dataset.id].name+'!','다른 그림도 볼까?','천천히 살펴보자!']));
+   if(q.hide){
+    clearTimers();const name=deck[b.dataset.id].name;
+    speak('까꿍! '+name+' 여기 있었네. '+target.name+'도 찾아볼까?');
+    if(++tries===2)after(assist,2300);
+    return
+   }
+   speak(variety('missFind',['그건 '+deck[b.dataset.id].name+'!','다른 그림도 볼까?','천천히 살펴보자!']));
    if(++tries===2)after(assist,1400);
    return
   }
-  clearTimers();for(const a of all)a.disabled=true;
+  clearTimers();stopBeats();replay=null;for(const a of all)a.disabled=true;
   b.classList.remove('hint');b.classList.add('found');tone(780,.2);
   dots(++round,5);rewards.push(q.answer);
   promptText((q.hide?'까꿍! ':'찾았다! ')+target.name+'!',variety('found',['와, 찾았다! ','짜잔! ','여기 있었네! '])+kidLine(target));
   const next=button(round===5?'모두 보기':'다음',round===5?'⭐ 모두 보기':'다음 →',round===5?finish:question);
-   next.classList.add('primary');$('steps').append(' ',next)
+   next.classList.add('primary');$('steps').append(' ',next);
+   if(q.hide){
+    after(()=>{b.disabled=false;b.setAttribute('aria-label','친구와 다시 놀기');b.onclick=()=>next.click()},550)
+   }
  }
 }
 games.find={
