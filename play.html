@@ -247,7 +247,7 @@ body.hospital{background:#fff7e7}
 .colorBall{width:min(90%,360px);height:100%;background:none;box-shadow:none;padding:0}
 .paintDot{margin:5px;width:clamp(70px,14vmin,119px);aspect-ratio:1;border-radius:50%;border:4px solid #425469;box-shadow:inset 0 -7px #0001}
 .flyBall{animation:flyBall 2.2s ease-in-out forwards}
-@keyframes flyBall{50%{translate:15% -10%;rotate:12deg}to{translate:-10% -120%;rotate:-10deg}}
+@keyframes flyBall{50%{translate:15% -10%;rotate:12deg}to{translate:-6% -4%;rotate:-7deg}}
 .hospital .taleProp{position:absolute;z-index:3;right:3%;bottom:8%;padding:2px;width:clamp(58px,13vw,115px);aspect-ratio:1;background:#fffaf0;border:3px solid #ffc352;border-radius:32%;box-shadow:0 5px #da9f4f}
 .taleProp span{font-size:clamp(31px,7.2vw,66px);animation:wave 2.4s ease-in-out infinite}
 .taleProp b{position:absolute;right:-4%;bottom:-6%;font-size:clamp(14px,2.8vw,23px);background:#fff;border-radius:50%;padding:3px}
@@ -258,16 +258,20 @@ body.hospital{background:#fff7e7}
 .listenClue span{position:absolute;right:-6%;bottom:-5%;font-size:17px;background:#fff;border-radius:50%}
 .rustle .cover{animation:rustle .42s 3;transform-origin:50% 100%}
 @keyframes rustle{25%{rotate:-4deg}75%{rotate:4deg}}
-body.hospital,body.hunt{min-height:100vh;min-height:100dvh}
+body{min-height:100vh;min-height:100dvh}
 body.readyToGo{cursor:pointer}
 /* 정답이 나온 뒤에는 비활성 그림에 닿아도 배경과 똑같이 터치한다. */
-.hunt.readyToGo .map .spot,.hunt.readyToGo .map .spot *{pointer-events:none}
-.hunt #steps .primary:disabled{background:#d8e4e2;color:#44645f;box-shadow:none}
+body.readyToGo:not(.hospital) :is(#options .answer,#show button),body.readyToGo:not(.hospital) :is(#options .answer,#show button) *{pointer-events:none}
+#steps .primary:disabled{background:#d8e4e2;color:#44645f;box-shadow:none}
 #screenHint{display:inline-flex;align-items:center;justify-content:center;font-size:clamp(13px,2vw,20px);padding:5px 11px;margin:1px 4px;border-radius:18px;background:#f1f2ed;color:#68716e;min-width:min(52vw,256px)}
 .readyToGo #screenHint{background:#ffebad;color:#72400a;animation:arrive .32s}
 .hospital #options .nextCare{max-width:440px}
 .hospital #options .nextCare:disabled{background:#baced0;border-color:#baced0;box-shadow:0 4px #a9bdbe;color:#527071}
 @media(max-width:500px){#screenHint{display:flex;margin:5px auto 0;max-width:92%}}
+@media(min-height:561px) and (max-height:900px) and (orientation:landscape){
+ body:not(.hospital):not(.hunt) #show{height:33dvh}
+ body:not(.hospital):not(.hunt) #scene,body:not(.hospital):not(.hunt) #options{margin:12px auto}
+}
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -955,7 +959,10 @@ function question(){
    q.done?.();const star=document.createElement('div');star.className='stamp';star.textContent=variety('stamp',['⭐','🌟','💕','✨']);view.append(star);
    promptText(q.success,q.say||q.success);
    rewards.push(q.reward);round++;
-   after(round===rounds.length?finish:question,2400)
+   const last=round===rounds.length,go=last?finish:question;
+   const next=button(last?'모두 보기':'다음',last?'⭐ 모두 보기':'다음 →',go);
+   next.classList.add('primary');$('steps').append(' ',next);
+   enableAdvance(go,550,last?'모두 보기':'다음',next)
   });b.classList.add('answer')
  }
 }
@@ -1205,7 +1212,7 @@ games.color={
     render(){view.innerHTML='<button aria-label="풍선" class="colorBall">'+pic('balloon',id+id+(id==='w'?'u':'w')+'pp')+'</button>';if(id==='d')view.querySelector('.pic .l:last-child')?.style.setProperty('stroke','#fff');view.firstChild.onclick=()=>speak(voice)},
     choices:[id,opposite].map(k=>({value:k,label:colors[k],html:'<span class="paintDot" style="background:'+swatch[k]+'"></span>'+colors[k]})),
     success:shade+' 풍선이 둥실!',say:colors[id]+'! '+variety('niceColor',['알록달록 예뻐!','풍선이 올라가네!','색이 똑같아!']),
-    done(){view.firstChild.classList.add('flyBall')}
+    done(){view.firstChild.disabled=true;view.firstChild.classList.add('flyBall')}
    }
   })
  }

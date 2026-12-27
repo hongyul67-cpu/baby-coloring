@@ -105,6 +105,11 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
   .lv b{font-size:19px}
   .ib{width:56px;height:54px;font-size:27px}
 }
+#game.readyToGo{cursor:pointer}
+#tapNext{position:fixed;z-index:24;bottom:max(9px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:10px 16px;background:#ffebad;color:#71440d;font-size:clamp(15px,2.5vw,21px);font-weight:800;white-space:nowrap;box-shadow:0 3px #e4b565;border:2px solid white;border-radius:22px}
+#tapNext[hidden]{display:none}
+#board{margin-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+@media(max-height:500px){#tapNext{padding:5px 12px;font-size:14px}#board{margin-bottom:calc(46px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -112,7 +117,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 <!-- ===== 처음 화면 ===== -->
 <section id="start">
   <div class="toprow">
-    <a class="ib" href="index.html?v=parts88c" title="놀이 홈">🏠</a>
+    <a class="ib" href="index.html?v=tap4" title="놀이 홈">🏠</a>
     <span class="medal" id="medal"></span>
   </div>
   <h1>🃏 짝 맞추기</h1>
@@ -127,7 +132,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 <!-- ===== 게임 화면 ===== -->
 <section id="game">
   <div class="gtop">
-    <a class="ib" href="index.html?v=parts88c" title="놀이 홈">🏠</a><button class="ib" id="back" title="단계 고르기" style="font-size:15px;font-weight:bold;width:49px">단계</button>
+    <a class="ib" href="index.html?v=tap4" title="놀이 홈">🏠</a><button class="ib" id="back" title="단계 고르기" style="font-size:15px;font-weight:bold;width:49px">단계</button>
     <div class="stars" id="stars"></div>
     <button class="ib" id="again" title="새로 섞기">🔀</button>
   </div>
@@ -140,7 +145,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
   <div class="btns">
     <button class="big" id="winAgain">🔁 또 하기</button>
     <button class="big blue" id="winNext">⬆️ 카드 더 많이</button>
-    <a class="big pink" href="index.html?v=parts88c">🏠 놀이 홈</a><button class="big" id="winHome">단계 고르기</button>
+    <a class="big pink" href="index.html?v=tap4">🏠 놀이 홈</a><button class="big" id="winHome">단계 고르기</button>
   </div>
 </div></div>
 
@@ -164,6 +169,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 
 <script src="designs.js?v=88c"></script>
 <script src="parts.js?v=2"></script>
+<script src="tap-next.js?v=1"></script>
 <script>
 /* ================= 저장 ================= */
 const MKEY='baby-match-v1';
@@ -255,6 +261,7 @@ function pickDesigns(n){
   return out;
 }
 function newGame(){
+  tapNext.clear();peekEl.classList.remove('on');
   timers.forEach(clearTimeout);timers=[];
   const L=LEVELS[opt.level]||LEVELS[0];
   pairs=L.n/2;found=0;openC=[];busy=false;tries=0;
@@ -266,7 +273,7 @@ function newGame(){
     c.style.setProperty('--pc',PAIRC[i%PAIRC.length]);
     c.innerHTML='<div class="in"><div class="bk"></div><div class="fc"></div></div>';
     drawCard(c.querySelector('.fc'),d,PAIRC[i%PAIRC.length]);
-    c.d=d;c.addEventListener('pointerdown',e=>{e.preventDefault();tap(c)});
+    c.d=d;c.addEventListener('click',()=>tap(c));
     board.appendChild(c);return c;
   });
   document.getElementById('start').style.display='none';
@@ -316,8 +323,13 @@ function tap(c){
     later(()=>{
       a.classList.add('got');b.classList.add('got');a.classList.remove('open');b.classList.remove('open');openC=[];
       found++;renderStars();[0,2,4].forEach((k,j)=>later(()=>beep(k+4,.15),j*110));
-      busy=false;
-      if(found===pairs)later(win,1500);
+      // 카드 위를 눌렀다면 그 카드를 다음 짝의 첫 장으로 연다.
+      tapNext.offer(found===pairs?'모두 보기':'다음 짝',target=>{
+        if(found===pairs)return win();
+        busy=false;
+        const next=target.closest('.card');
+        if(next)tap(next)
+      });
     },450);
   }else{
     later(()=>{a.classList.add('no');b.classList.add('no')},700);
@@ -339,6 +351,7 @@ function win(){
     document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}
 }
 function goStart(){
+  tapNext.clear();
   timers.forEach(clearTimeout);timers=[];
   document.getElementById('win').classList.remove('on');
   document.getElementById('game').classList.remove('on');
