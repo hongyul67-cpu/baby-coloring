@@ -201,6 +201,31 @@ body.hospital{background:#fff7e7}
 .readCard b{color:#cc3459}
 #options .wholeWord{font-size:clamp(25px,5.6vmin,55px)}
 
+.hunt #show{height:clamp(320px,61dvh,675px);padding:0;isolation:isolate}
+.hunt #scene{background:#fffef7;border-color:#fff;box-shadow:0 5px #e2ca9f;margin:12px 0}
+.hunt #steps{padding-bottom:7px}
+.hunt #options:empty{display:none}
+.hunt #prompt{display:flex;align-items:center;justify-content:center;gap:12px;margin:5px;font-size:clamp(19px,3.5vw,31px)}
+.hunt #prompt .pic{width:clamp(54px,9vmin,96px);height:clamp(54px,9vmin,96px)}
+.map{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#a9e4fe 5%,#e6f9ff 47%,#b6e593 48%,#75c984 100%)}
+.map>svg{width:100%;height:100%;position:absolute;inset:0}
+.map.room{background:linear-gradient(#ffdfa4,#fff2c6 57%,#edb38d 57%,#f3cd9e)}
+.map.sea{background:linear-gradient(#b2f3fa,#73dbf1 46%,#5ebddc 100%)}
+.map .spot{position:absolute;display:grid;grid-template:100% / 100%;place-items:center;padding:0;background:none;box-shadow:none;min-width:58px;min-height:58px;transform:translate(-50%,-50%);border-radius:40%}
+.map .spot>.pic{width:100%;height:100%;min-width:0;min-height:0;filter:drop-shadow(1px 5px 1px #28535420)}
+.map .spot:active>.pic{scale:.94}
+.map .prop{position:absolute;pointer-events:none;transform:translate(-50%,-50%)}
+.map .spot.found{background:#fff8aa88;box-shadow:0 0 0 5px #fff597;z-index:5}
+.map .spot.found>.pic{animation:beat .56s 2}
+.map .spot.again>.pic{opacity:.47}
+.map .hint>.pic{animation:beat 1s infinite}
+.map .hint{outline:5px dashed #fff9d8}
+.hunt #show .stamp{pointer-events:none;z-index:8}
+.hunt #show .mascot,.hunt #show .medals{position:relative}
+.hunt #show .medals{background:#fff;padding:8px;border-radius:25px}
+.hunt #show:has(.mascot),.hunt #show:has(.medals){height:34dvh}
+@media(max-width:540px){.hunt #show{height:55dvh}.hunt #prompt{gap:3px}}
+@media(orientation:landscape) and (max-height:540px){.hunt #show{height:53dvh;min-height:170px}}
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -752,7 +777,7 @@ function variety(key,list){
  const fresh=list.filter(x=>x!==picks[key]);return picks[key]=mix(fresh.length?fresh:list)[0]
 }
 function menu(){
- resetScreen();
+ document.body.classList.remove('hunt');resetScreen();
  const config=games[game];document.title=$('heading').textContent=config.title;
  view.innerHTML='<div class="mascot">'+pic(config.guide)+'</div>';
  $('prompt').textContent=config.invite;last=config.invite;
@@ -767,6 +792,7 @@ function begin(i){
 function question(){
  resetScreen();dots(round,rounds.length);active=rounds[round];
  const q=active;
+ if(game==='find'||game==='hide')return mapPlay(q);
  q.render();promptText(q.text,q.voice||q.text);
  for(const item of mix(q.choices)){
   const b=button(item.label,item.html,()=>{
@@ -845,6 +871,77 @@ games.ko={
     success:level?name+'!':answer+' · '+name,say:level?kidLine(deck[id]):answer+'! '+name+'!',
     done(){view.firstChild.classList.add('bounce');view.firstChild.disabled=true}
    }
+  })
+ }
+};
+function foreground(place,x,y){
+ const shapes=place==='forest'?'<path fill="#59ad67" d="M4 50Q-5 17 33 27Q34 3 54 29Q78 4 76 33Q101 19 99 50Z"/><path fill="#95ce65" d="M9 50Q5 33 28 43Q50 27 66 50Z"/>':place==='sea'?'<path fill="#5ac8dd" d="M0 50V30q13-10 25 0t25 0t25 0t25 0v20Z"/><path stroke="#fff" fill="none" stroke-width="3" d="M0 30q13-10 25 0t25 0t25 0t25 0"/>':'<rect x="6" y="33" width="88" height="15" rx="6" fill="#de8867"/><path stroke="#ffd687" stroke-width="5" d="M8 36H92"/>';
+ return '<svg class="prop" style="left:'+x+'%;top:'+(y+7)+'%;width:22%;height:12%" viewBox="0 0 100 50" preserveAspectRatio="none">'+shapes+'</svg>'
+}
+function backdrop(place){
+ const clouds='<g fill="#fff" opacity=".92"><path d="M39 103q-14-45 43-40c9-54 91-52 97 0q57-2 43 40Z"/><path d="M588 129q-11-37 27-34c9-38 68-38 76 0q44-2 36 34Z"/></g><circle cx="872" cy="97" r="59" fill="#fff29a"/>';
+ const hill='<path fill="#7fcaaa" d="M0 329Q229 76 522 336Q813 136 1000 225V410H0Z"/><path fill="#bde993" d="M0 303Q216 245 500 365Q770 298 1000 290V600H0Z"/><path fill="#f9dfab" d="M404 326Q236 395 472 482L651 600H379C383 522 28 409 404 326"/>';
+ const sea='<path fill="#e4fcff" opacity=".25" d="M280 0H416L200 600H64ZM440 0H481L321 470H263ZM800 0H853L650 520H598Z"/><g stroke="#e9fffc" stroke-width="4" fill="#fbffff44">'+[[47,185,14],[65,137,21],[187,350,18],[200,305,9],[554,400,10],[945,124,13],[927,73,22],[751,278,22]].map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>').join('')+'</g><path fill="#ffdf9b" d="M0 541Q200 524 402 553T815 534L1000 519V600H0Z"/><path fill="#36a59b" d="M0 577Q64 465 19 393Q81 430 58 524Q142 435 69 564ZM899 548Q864 480 898 456Q893 502 925 519Q932 413 974 388Q944 484 979 539Z"/>';
+ const inside='<g stroke="#fff9e8" stroke-width="18"><rect x="345" y="28" width="293" height="249" rx="33" fill="#a7e9f7"/><path d="M490 32V274M350 152H631"/></g><path fill="#fa9288" d="M260 8H415Q390 102 334 154L373 276H260ZM731 8H582Q611 106 658 154L624 276H731Z"/><path fill="#dc976d" d="M0 349H1000V367H0Z"/><ellipse cx="490" cy="493" rx="355" ry="77" fill="#fff1ae" stroke="#fff9d3" stroke-width="12"/>';
+ const garden=Array.from({length:7},(_,i)=>'<path transform="translate('+(54+148*i)+' '+(i%2?535:420)+')" fill="#60bd77" d="M0 22Q-26 11-20-9Q-2-4 2 12Q1-17 18-21Q24 9 0 22"/>').join('');
+ return '<svg aria-hidden="true" viewBox="0 0 1000 600" preserveAspectRatio="none">'+(place==='room'?inside:place==='sea'?sea:clouds+hill+garden)+'</svg>'
+}
+const scenes=[
+ ['forest',['bee','apple','butterfly','mushroom','chick','ladybug','snail','fox','rabbit','dino','dog','koala','flower','pig']],
+ ['room',['balloon','pop','bag','band','scope','bear','banana','bongi','koko','doc','apple','mushroom','mong','pupu']],
+ ['sea',['fish','starfish','crab','shell','whale','dolphin','octopus','ray','puffer','seahorse','duck','jellyfish']]
+];
+function sceneryPic(id){
+ const tmp=document.createElement('div');tmp.innerHTML=pic(id);
+ for(const el of tmp.querySelectorAll('path,rect')){
+  const d=el.getAttribute('d')||'';
+  if(d.includes('400 400 L0 400')||d.startsWith('M30 75 Q28')||d.startsWith('M40 372')||d.startsWith('M40 360')||d.startsWith('M345 18')||id==='fish'&&d.startsWith('M40 400'))el.remove()
+ }
+ if(id==='duck')tmp.querySelector('circle').remove();
+ return tmp.innerHTML
+}
+function mapPlay(q){
+ document.body.classList.add('hunt');q.render();dots(round,5);
+ const target=deck[q.answer],goal=q.hide?'어디 숨었지?':'어디 있을까?';
+ const hint=()=>{const title=target.name+' '+goal;promptText(title,title);$('prompt').insertAdjacentHTML('afterbegin',pic(q.answer))};
+ hint();
+ const map=view.querySelector('.map'),all=[...map.querySelectorAll('.spot')];
+ const right=all.find(b=>b.dataset.id===q.answer);
+ let tries=0;
+ const assist=()=>{right.classList.add('hint');speak(q.hide?'살짝 움직이는 곳을 볼까?':'반짝이는 곳에 있어!')};
+ const help=document.createElement('button');help.textContent='💡 힌트';help.onclick=assist;$('steps').append(' ',help);
+ for(const b of all)b.onclick=()=>{
+  if(b.disabled)return;
+  if(b!==right){
+   b.classList.add('again');b.disabled=true;
+   speak(q.hide?variety('missHide',['까꿍! 다른 친구네.','여기도 친구가 있네!','저쪽도 살펴보자!']):variety('missFind',['그건 '+deck[b.dataset.id].name+'!','다른 그림도 볼까?','천천히 살펴보자!']));
+   if(++tries===2)after(assist,1400);
+   return
+  }
+  clearTimers();for(const a of all)a.disabled=true;
+  b.classList.remove('hint');b.classList.add('found');tone(780,.2);
+  dots(++round,5);rewards.push(q.answer);
+  promptText((q.hide?'까꿍! ':'찾았다! ')+target.name+'!',variety('found',['와, 찾았다! ','짜잔! ','여기 있었네! '])+kidLine(target));
+  const next=button(round===5?'모두 보기':'다음',round===5?'⭐ 모두 보기':'다음 →',round===5?finish:question);
+   next.classList.add('primary');$('steps').append(' ',next)
+ }
+}
+games.find={
+ title:'숨은그림찾기',guide:'koko',name:'코코',invite:'같은 그림을 찾아서 톡!',levels:[['🌼','쉬운 찾기'],['🔎','꼼꼼 찾기']],
+ make(level){
+  const spots=level?[[13,23],[46,24],[75,20],[29,51],[62,49],[87,57],[12,79],[48,80],[79,83]]:[[21,26],[73,25],[47,55],[18,79],[79,78]];
+  const order=mix([0,1,2]),used=[];
+  return Array.from({length:5},(_,i)=>{
+   const [place,pool]=scenes[order[i%3]];
+   const ids=mix(pool.filter(k=>deck[k])).slice(0,spots.length);
+   const answer=mix(ids.filter(k=>!used.includes(k)))[0];used.push(answer);
+   return {answer,render(){
+    const size=level?22:30;
+    view.innerHTML='<div class="map '+place+'">'+backdrop(place)+spots.map(([x,y],j)=>{
+     const id=ids[j],w=size-(level&&j%3===0?3:0);
+     return '<button class="spot" data-id="'+id+'" aria-label="'+deck[id].name+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+w+'%">'+sceneryPic(id)+'</button>'+((place==='room'||(level&&j%2===0))?foreground(place,x,level?y:y+5):'')
+    }).join('')+'</div>'
+   }}
   })
  }
 };
