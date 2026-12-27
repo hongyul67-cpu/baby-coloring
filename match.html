@@ -112,7 +112,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 <!-- ===== 처음 화면 ===== -->
 <section id="start">
   <div class="toprow">
-    <a class="ib" href="index.html?v=friends88" title="놀이 홈">🏠</a>
+    <a class="ib" href="index.html?v=parts88" title="놀이 홈">🏠</a>
     <span class="medal" id="medal"></span>
   </div>
   <h1>🃏 짝 맞추기</h1>
@@ -127,7 +127,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 <!-- ===== 게임 화면 ===== -->
 <section id="game">
   <div class="gtop">
-    <a class="ib" href="index.html?v=friends88" title="놀이 홈">🏠</a><button class="ib" id="back" title="단계 고르기" style="font-size:15px;font-weight:bold;width:49px">단계</button>
+    <a class="ib" href="index.html?v=parts88" title="놀이 홈">🏠</a><button class="ib" id="back" title="단계 고르기" style="font-size:15px;font-weight:bold;width:49px">단계</button>
     <div class="stars" id="stars"></div>
     <button class="ib" id="again" title="새로 섞기">🔀</button>
   </div>
@@ -140,7 +140,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
   <div class="btns">
     <button class="big" id="winAgain">🔁 또 하기</button>
     <button class="big blue" id="winNext">⬆️ 카드 더 많이</button>
-    <a class="big pink" href="index.html?v=friends88">🏠 놀이 홈</a><button class="big" id="winHome">단계 고르기</button>
+    <a class="big pink" href="index.html?v=parts88">🏠 놀이 홈</a><button class="big" id="winHome">단계 고르기</button>
   </div>
 </div></div>
 
@@ -163,6 +163,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 </div>
 
 <script src="designs.js?v=88b"></script>
+<script src="parts.js?v=1"></script>
 <script>
 /* ================= 저장 ================= */
 const MKEY='baby-match-v1';
@@ -173,7 +174,7 @@ function saveOpt(){try{localStorage.setItem(MKEY,JSON.stringify(opt))}catch(e){}
 /* 색칠놀이에서 칠한 색·펜 선·즐겨찾기 (같은 주소라 그대로 읽힘) */
 function readJSON(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}}
 const colored=readJSON('baby-coloring-v1'),pens=readJSON('baby-coloring-pen-v1'),cui=readJSON('baby-coloring-ui-v1');
-splitMonsterColors(colored);
+splitMonsterColors(colored);inheritParts(colored);
 const favs=Array.isArray(cui.favs)?cui.favs:[];
 
 /* 난이도 : 카드 장수 */
@@ -204,13 +205,14 @@ if(window.speechSynthesis)try{speechSynthesis.getVoices()}catch(e){}
 let maskN=0;
 function drawCard(holder,d,pc){
   /* 아이가 절반 넘게 칠한 그림은 아이 색 그대로, 아니면 짝 색으로 */
-  const cols=colored[d.id]||[],n=(d.svg.match(/class="r"/g)||[]).length,own=cols.filter(c=>c&&c!=='#ffffff').length*2>=n,st=own?(pens[d.id]||[]):[];
+  const cols=colored[d.id]||[],n=partCount(d),own=cols.filter(c=>c&&c!=='#ffffff').length*2>=n,st=own?(pens[d.id]||[]):[];
   const mid='mm'+(++maskN);
   const mask=st.length?`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="420"><rect x="-10" y="-10" width="420" height="420" fill="#fff"/><g class="mk">${d.svg}</g></mask>`:'';
   const ink=st.map(s=>`<path d="${s[2]}" stroke="${s[0]}" stroke-width="${s[1]}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
   holder.innerHTML=`<svg class="art" viewBox="0 0 400 400">${mask}<g class="base">${d.svg}</g>${ink?`<g mask="url(#${mid})">${ink}</g>`:''}</svg>`;
   const a=tint(pc,.45),b=tint(pc,.75);
   holder.querySelectorAll('.base .r').forEach((el,i)=>{el.style.fill=own?(cols[i]||'#fff'):(i%2?b:a)});
+  if(own)divideArt(holder.firstElementChild,d,cols);
 }
 
 /* ================= 처음 화면 ================= */

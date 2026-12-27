@@ -159,7 +159,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <section id="gallery">
   <h1><span>🖍️</span> 아기 놀이 <span>🎨</span></h1>
   <p class="sub">그림 88장 · 색깔 35개 · 마음껏 칠해 봐요!</p>
-  <div class="games"><a class="big blue" href="match.html?v=friends88">🃏 짝 맞추기</a><a class="big pink" href="shadow.html?v=friends88">👤 그림자 맞추기</a><a class="big clinic" href="play.html?game=clinic&amp;v=24">🩺 꼬마 괴물 병원</a><a class="big numbers" href="play.html?game=num">🔢 숫자 놀이</a></div>
+  <div class="games"><a class="big blue" href="match.html?v=parts88">🃏 짝 맞추기</a><a class="big pink" href="shadow.html?v=parts88">👤 그림자 맞추기</a><a class="big clinic" href="play.html?game=clinic&amp;v=24">🩺 꼬마 괴물 병원</a><a class="big numbers" href="play.html?game=num">🔢 숫자 놀이</a></div>
   <h2 style="text-align:center;margin:20px auto 12px;font-size:20px">🎨 색칠놀이</h2><div class="folders" id="folders"></div>
   <div class="grid" id="grid"></div>
   <p class="adulthint">어른 메뉴(인쇄·지우기·소리)는 오른쪽 아래 ⚙️ 를 1초 꾹 누르세요</p>
@@ -211,6 +211,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <div id="printArea"></div>
 
 <script src="designs.js?v=88b"></script>
+<script src="parts.js?v=1"></script>
 <script>
 
 /* ================= 색 ================= */
@@ -230,7 +231,7 @@ const colorNames='빨강 주황 노랑 연두 초록 청록 하늘 파랑 남색
 const KEY='baby-coloring-v1';
 let store={};
 try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
-splitMonsterColors(store);
+splitMonsterColors(store);inheritParts(store);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
 /* 펜으로 그린 선 : {그림id:[[색,굵기,경로],...]} */
 const PKEY='baby-coloring-pen-v1';
@@ -255,10 +256,10 @@ function draw(holder,d,colors,strokes,live){
   const mask=(ink||live)?`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="420"><rect x="-10" y="-10" width="420" height="420" fill="#fff"/><g class="mk">${d.svg}</g></mask>`:'';
   holder.innerHTML=`<svg class="art" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${mask}<g class="base">${d.svg}</g><g class="ink"${mask?` mask="url(#${mid})"`:''}>${ink?strokes.map(inkPath).join(''):''}</g></svg>`;
   holder.querySelectorAll('.base .r').forEach((el,i)=>{el.dataset.i=i;const c=colors&&colors[i];if(c)el.style.fill=c});
+  divideArt(holder.firstElementChild,d,colors);
   return holder.firstElementChild;
 }
-function regionCount(d){const t=document.createElement('div');t.innerHTML=`<svg>${d.svg}</svg>`;return t.querySelectorAll('.r').length}
-
+function regionCount(d){return partCount(d)}
 /* ================= 고르기 화면 ================= */
 const grid=document.getElementById('grid'),folders=document.getElementById('folders');
 function inFolder(d,k){return k==='all'||(k==='new'&&d.fresh)||(k==='fav'?ui.favs.includes(d.id):d.cat===k)}
@@ -480,7 +481,7 @@ document.getElementById('printFav').onclick=()=>{
   if(!l.length){alert('즐겨찾기(⭐)한 그림이 아직 없어요. 그림 오른쪽 위 ☆ 를 누르세요.');return}
   doPrint(l,false);
 };
-document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 색을 지울까요? (펜 그림 포함)')){store={__monsterParts:2};pen={};save();savePen();closeAdult();goHome()}};
+document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 색을 지울까요? (펜 그림 포함)')){store={__monsterParts:2,__parts88:true};pen={};save();savePen();closeAdult();goHome()}};
 
 /* 태블릿(삼성 노트)용 파일 : 폴더별 PDF + 그림(PNG) 묶음 */
 (()=>{
@@ -488,11 +489,11 @@ document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 �
   FOLDERS.filter(f=>f.k!=='fav').forEach(f=>{
     const n=D.filter(d=>inFolder(d,f.k)).length,a=document.createElement('a');
     a.className='big'+(f.k==='all'?' blue':'');a.style.textDecoration='none';a.style.textAlign='center';
-    a.href=encodeURI(`도안파일/${f.name}.pdf?v=88b`);a.download=`색칠도안_${f.name}.pdf`;
+    a.href=encodeURI(`도안파일/${f.name}.pdf?v=parts88`);a.download=`색칠도안_${f.name}.pdf`;
     a.textContent=`${f.emo} ${f.name} PDF (${n}장)`;box.appendChild(a);
   });
   const z=document.createElement('a');z.className='big pink';z.style.textDecoration='none';z.style.textAlign='center';
-  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=88b');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
+  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=parts88');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
 })();
 
 /* ?print=all | animal | ride | food | nature → 도안을 인쇄 모양으로 바로 보기 (PDF 만들 때 사용) */

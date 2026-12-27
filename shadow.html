@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>그림자 맞추기</title>
 <link rel="preload" as="script" href="designs.js?v=88b">
-<link rel="preload" as="script" href="shadow-art.js?v=friends88">
+<link rel="preload" as="script" href="shadow-art.js?v=parts88">
 <style>
 :root{--bg:#f3efff;--ink:#2b2b2b;--line:#222;--sh:#2d3561}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -199,7 +199,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 <!-- ===== 처음 화면 ===== -->
 <section id="start">
   <div class="toprow">
-    <a class="ib" href="index.html?v=friends88" title="놀이 홈">🏠</a>
+    <a class="ib" href="index.html?v=parts88" title="놀이 홈">🏠</a>
     <span class="medal" id="medal"></span>
   </div>
   <div id="preview"></div><h1>그림자 맞추기</h1>
@@ -215,7 +215,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 <!-- ===== 게임 화면 ===== -->
 <section id="game">
   <div class="gtop">
-    <a class="ib" href="index.html?v=friends88" title="놀이 홈">🏠</a><button class="ib" id="back" title="단계 고르기" style="font-size:15px;font-weight:bold;width:49px">단계</button>
+    <a class="ib" href="index.html?v=parts88" title="놀이 홈">🏠</a><button class="ib" id="back" title="단계 고르기" style="font-size:15px;font-weight:bold;width:49px">단계</button>
     <div class="stars" id="stars"></div>
     
   </div>
@@ -229,7 +229,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
   <div class="btns">
     <button class="big" id="winAgain">🔁 또 하기</button>
     <button class="big blue" id="winNext">⬆️ 그림 더 많이</button>
-    <a class="big pink" href="index.html?v=friends88">🏠 놀이 홈</a><button class="big" id="winHome">단계 고르기</button>
+    <a class="big pink" href="index.html?v=parts88">🏠 놀이 홈</a><button class="big" id="winHome">단계 고르기</button>
   </div>
 </div></div>
 
@@ -251,7 +251,8 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 </div>
 
 <script src="designs.js?v=88b"></script>
-<script src="shadow-art.js?v=friends88"></script>
+<script src="parts.js?v=1"></script>
+<script src="shadow-art.js?v=parts88"></script>
 <script>
 /* ================= 저장 ================= */
 const SKEY='baby-shadow-v1';
@@ -261,7 +262,7 @@ opt=Object.assign({sound:true,say:true,wins:0,folder:'all',level:0},opt);
 function saveOpt(){try{localStorage.setItem(SKEY,JSON.stringify(opt))}catch(e){}}
 function readJSON(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}}
 const colored=readJSON('baby-coloring-v1'),pens=readJSON('baby-coloring-pen-v1'),cui=readJSON('baby-coloring-ui-v1');
-splitMonsterColors(colored);
+splitMonsterColors(colored);inheritParts(colored);
 const favs=Array.isArray(cui.favs)?cui.favs:[];
 
 /* 난이도 : 고를 그림 개수 / 한 판 = 그림자 5개 */
@@ -312,7 +313,7 @@ let maskN=0;
 function picSvg(d){
 
   /* 아이가 절반 넘게 칠한 그림은 아이 색 그대로, 아니면 정해 둔 색으로 */
-  const cols=colored[d.id]||[],n=(d.svg.match(/class="r"/g)||[]).length,own=cols.filter(c=>c&&c!=='#ffffff').length*2>=n,st=own?(pens[d.id]||[]):[];
+  const cols=colored[d.id]||[],n=partCount(d),own=cols.filter(c=>c&&c!=='#ffffff').length*2>=n,st=own?(pens[d.id]||[]):[];
   if(d.art&&!own)return portrait(d);
   const mid='sm'+(++maskN);
   const mask=st.length?`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="420"><rect x="-10" y="-10" width="420" height="420" fill="#fff"/><g class="mk">${d.svg}</g></mask>`:'';
@@ -321,10 +322,11 @@ function picSvg(d){
   t.innerHTML=`<svg class="art" viewBox="0 0 400 400">${mask}<g class="base">${d.svg}</g>${ink?`<g mask="url(#${mid})">${ink}</g>`:''}</svg>`;
   const colors=paints[d.id];
   t.querySelectorAll('.base .r').forEach((el,i)=>{el.style.fill=own?(cols[i]||'#fff'):(swatch[colors?.[i]]||'#ffe2a0')});
+  if(own)divideArt(t.firstElementChild,d,cols);
   return t.innerHTML;
 }
 function usePaint(d){
- const n=(d.svg.match(/class="r"/g)||[]).length;
+ const n=partCount(d);
  return (colored[d.id]||[]).filter(c=>c&&c!=='#ffffff').length*2>=n;
 }
 const silSvg=d=>d.art&&!usePaint(d)?portrait(d,true):`<svg class="art sil" viewBox="0 0 400 400">${d.svg}</svg>`;
