@@ -258,6 +258,13 @@ body.hospital{background:#fff7e7}
 .listenClue span{position:absolute;right:-6%;bottom:-5%;font-size:17px;background:#fff;border-radius:50%}
 .rustle .cover{animation:rustle .42s 3;transform-origin:50% 100%}
 @keyframes rustle{25%{rotate:-4deg}75%{rotate:4deg}}
+body.hospital{min-height:100vh;min-height:100dvh}
+.hospital.readyToGo{cursor:pointer}
+#screenHint{display:inline-flex;align-items:center;justify-content:center;font-size:clamp(13px,2vw,20px);padding:5px 11px;margin:1px 4px;border-radius:18px;background:#f1f2ed;color:#68716e;min-width:min(52vw,256px)}
+.readyToGo #screenHint{background:#ffebad;color:#72400a;animation:arrive .32s}
+.hospital #options .nextCare{max-width:440px}
+.hospital #options .nextCare:disabled{background:#baced0;border-color:#baced0;box-shadow:0 4px #a9bdbe;color:#527071}
+@media(max-width:500px){#screenHint{display:flex;margin:5px auto 0;max-width:92%}}
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -448,6 +455,7 @@ let patient='mong',story=0,step=0,sequence=[],stickers=[],replay=null,beats=[],a
 try{album=JSON.parse(localStorage.getItem('clinic-badges-1')||'[]');if(!Array.isArray(album))album=[]}catch{}
 function stopBeats(){for(const o of beats)try{o.stop()}catch{}beats=[]}
 function clearWard(){
+ cancelAdvance();
  resetScreen();replay=null;stopBeats();options.className='';view.className='';view.removeAttribute('style');
 }
 function wardGrid(){options.className='gridTools'}
@@ -722,7 +730,36 @@ function aim(k,part,code){
  options.innerHTML='<span class="touchHint">👆 '+patients[patient][0]+'의 '+part+'에 '+t+' 톡!</span>';
 }
 function nextStep(){step++;sceneStep()}
-function nextButton(){button('다음',step+1===sequence.length?'다 돌봤어요!':'다음 →',nextStep).classList.add('primary')}
+// 동작을 끝낸 화면에서만 한 번 이동한다. 도구를 누른 클릭이 새 장면으로 전달되지 않도록 캡처 단계에서 확인한다.
+let screenAdvance=null;
+function cancelAdvance(){
+ screenAdvance=null;
+ document.body.classList.remove('readyToGo');
+ $('screenHint')?.remove()
+}
+function enableAdvance(go,wait,caption,control){
+ cancelAdvance();
+ if(control)control.disabled=true;
+ const hint=document.createElement('span');hint.id='screenHint';hint.textContent='잠깐만요…';
+ $('steps').append(hint);
+ after(()=>{
+  if(!hint.isConnected)return;
+  screenAdvance=go;
+  if(control)control.disabled=false;
+  hint.textContent='👆 화면 어디든 톡!  '+caption;
+  document.body.classList.add('readyToGo')
+ },wait)
+}
+document.addEventListener('click',e=>{
+ if(!screenAdvance||e.defaultPrevented||e.target.closest('button,a,input,select,textarea,[role="button"]'))return;
+ const go=screenAdvance;cancelAdvance();e.preventDefault();e.stopPropagation();go()
+},true);
+function nextButton(wait=480){
+ const last=step+1===sequence.length;
+ const next=button('다음',last?'다 돌봤어요!':'다음 →',nextStep);
+ next.classList.add('primary','nextCare');
+ enableAdvance(nextStep,wait,last?'다 돌봤어요':'다음',next)
+}
 function reading(html){
  let out=$('reading');if(!out){out=document.createElement('div');out.id='reading';view.append(out)}out.innerHTML=html
 }
@@ -773,7 +810,7 @@ function perform(k,part,code){
   if(k==='nap')view.className='night';
   if(k==='lamp')view.className='lit';
  }
- nextButton()
+ nextButton(k==='temp'?1920:k==='chest'||k==='belly'?1600:k==='balloon'?1260:k==='nap'?940:620)
 }
 function model(html){
  view.innerHTML='<div class="bigModel">'+html+'</div>';return view.firstChild
@@ -854,12 +891,9 @@ function ending(){
  for(const i of [1,4])button(line[i+1],'<span class="caseIcon">'+line[i]+'</span>'+line[i+1],()=>{
   options.replaceChildren();promptText(line[i+2]);
   outdoor(['🌙','🚀'].includes(line[i])?'night':['🧸','🥁','💕','🎈','💗','🖐️'].includes(line[i])?'room':line[i]==='🐳'?'sea':'forest');
-  $('steps').textContent=patients[patient][0]+'를 톡!';
-  const repeat=()=>{
-   el.className='';void el.offsetWidth;el.className='bounce';speak(line[i+2]);
-   for(const a of el.querySelectorAll('.farewell,.inflate')){a.style.animation='none';void a.getBoundingClientRect();a.style.removeProperty('animation')}
-  };
-  el.className='bounce';el.onclick=repeat;el.style.cursor='pointer';
+  $('steps').replaceChildren();
+  el.className='bounce';
+  enableAdvance(()=>arrive(),1100,'다음 친구');
   if(line[i]==='🎈'){
    if(!el.querySelector('.balloon'))el.insertAdjacentHTML('beforeend',propArt('balloon','손'))
   }else for(let j=0;j<4;j++)el.insertAdjacentHTML('beforeend','<span class="floating farewell" style="left:'+(7+24*j)+'%;animation-delay:'+j*.35+'s">'+line[i]+'</span>');
@@ -872,6 +906,7 @@ function completed(){
  if(!album.includes(story)){album.push(story);try{localStorage.setItem('clinic-badges-1',JSON.stringify(album))}catch{}}
  $('steps').textContent='⭐ '+album.length+' / '+cases.length;
  memoryCard(true);
+ enableAdvance(()=>arrive(),1100,'다음 친구');
  const result=visitLines[story][2];
  promptText(result,result+' '+phrase('thanks',['선생님, 고마워요!','또 놀러 올게요!','정말 다정해요!','다음에 또 만나요!']));
  button('이야기 계속','📖 이야기 계속',ending).classList.add('primary');
