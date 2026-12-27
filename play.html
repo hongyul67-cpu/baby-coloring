@@ -101,7 +101,7 @@ body.hospital{background:#fff7e7}
 .miniProp .emo,.place .emo{font-size:clamp(28px,5dvh,58px)}
 .miniProp.listening{animation:beat .72s 4}
 #patient .hot{border-radius:50%;box-shadow:0 0 0 8px #ffffff9e;background:#ff9d79;opacity:.78;width:11%;aspect-ratio:1}
-#patient .hat{width:36%;position:absolute;top:0;left:32%;height:25%;font-size:clamp(32px,8dvh,68px)}
+
 #patient .bandaid{width:34%;height:34%;rotate:0deg}
 #reading{position:absolute;right:4%;bottom:6%;background:#fff;border:4px solid #7cd1bd;padding:.34em .75em;border-radius:19px;font-size:clamp(17px,3vw,30px);z-index:4;box-shadow:0 4px #329888}
 #reading em{color:#db485d;display:inline-block;animation:beat .72s infinite}
@@ -176,6 +176,25 @@ body.hospital{background:#fff7e7}
 @keyframes inflate{0%{scale:.1}45%{scale:.7}60%{scale:.65}90%{scale:1.06}}
 @keyframes thud{0%,28%{scale:1.24}16%,50%,100%{scale:1}}
 .touchHint{background:#fffdf4;color:#155f59;padding:14px 24px;border-radius:20px;pointer-events:none}
+#book{display:grid;grid-template-columns:repeat(8,1fr);gap:2px 12px;max-height:98%;padding:6px}
+#book span{font-size:clamp(16px,3.6dvh,33px);line-height:1.24}
+#patient .shiny{position:absolute;right:6%;top:4%;font-size:clamp(36px,8dvh,76px);animation:arrive .5s}
+#patient .speck{font-size:clamp(19px,3.5dvh,38px)}
+#patient .wearSpecs{width:39%;height:auto}
+#patient .wearSpecs svg{width:100%}
+#patient .wingsArt{position:absolute;top:37%;left:69%;font-size:clamp(44px,10dvh,112px);animation:wave 1.5s infinite}
+#patient .expression{pointer-events:none}
+#patient .headWear{width:48%;height:auto}#patient .headWear svg{width:100%}
+#patient .hat,#patient .cap,#patient .shade{width:51%;height:33%}
+#patient :is(.hat,.cap,.shade) .emo{font-size:clamp(65px,13dvh,144px)}
+#patient .mask .emo{font-size:0}
+#patient .mask .emo:after{content:"";display:block;width:clamp(48px,10vh,105px);height:clamp(23px,5vh,52px);border:3px solid #308495;border-radius:6px 6px 26px 26px;background:repeating-linear-gradient(#adedef 0 20%,#85d2e0 20% 30%)}
+#show.lit{background:radial-gradient(#fff4b1,transparent)}
+.breathFlower{position:absolute;right:10%;top:28%;font-size:clamp(45px,10vmin,102px);z-index:3}
+.breathFlower span{display:block}
+@media(max-width:500px){#book{gap:3px}#book span{font-size:5.2vw}}
+@media(min-width:700px){#options.groups{grid-template-columns:repeat(4,1fr)}}
+.miniProp.worn:not(.balloon),.miniProp.worn .inflate{animation:none}
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -226,9 +245,14 @@ function resetScreen(){clearTimers();options.replaceChildren();view.replaceChild
 // 역할놀이 전용 이야기. 실제 약 이름이나 용량은 다루지 않는다.
 const patients={mong:['몽이','괴물'],pupu:['푸푸','괴물'],dog:['두리','강아지'],panda:['포포','판다']};
 const places={
- 목:[50,65],머리:[50,23],이마:[50,28],코:[50,50],입:[50,58],눈:[39,39],귀:[22,33],손:[20,63],팔:[24,64],다리:[65,83],발:[34,86],가슴:[50,62],배:[50,72],등:[72,65],몸:[50,59],볼:[68,48],무릎:[36,81]
+ 모자:[50,18],안경:[50,42],목:[50,65],머리:[50,23],이마:[50,28],코:[50,50],입:[50,58],눈:[39,39],귀:[22,33],손:[20,63],팔:[24,64],다리:[65,83],발:[34,86],가슴:[50,62],배:[50,72],등:[72,65],몸:[50,59],볼:[68,48],무릎:[36,81]
 };
 const toolData={
+ mitten:['벙어리장갑','🧤','손','손가락이 쏙! 손이 포근해졌어.'],
+ sock:['보송 양말','🧦','발','축축했던 발이 보송보송!'],
+ lamp:['무드등','🏮','손','어둡던 방에 노란 불이 켜졌어.'],
+ feather:['깃털 빗','🪶','등','사르르, 날개가 활짝 펴졌어!'],
+ faceMirror:['손거울','🪞','볼','어머, 말끔해진 내 얼굴이야!'],
  temp:['체온계','🌡️','이마','삑! 체온을 쟀어요.'],
  towel:['시원한 수건','🧊','이마','보송보송, 이마가 시원해요.'],
  cup:['물컵','🥤','입','꿀꺽꿀꺽, 물을 마셔요.'],
@@ -302,10 +326,46 @@ const departments=[
   ['🌜','잠이 안 와요','sleep','bear breathe nap'],
   ['😢','병원이 무서워요','sad','bear chest hug star'],
   ['🌟','튼튼 검진을 받아요','happy','temp chest eyeTest soundTest balloon']
+ ]],
+ ['🛝','놀이터에서',[
+  ['⚽','공을 차다 발을 콩 했어요','bump','lens:발 ice:발 cushion boot'],
+  ['🪁','연을 날리다 손이 까졌어요','scratch','wash:손 dry:손 cream:손 band:손'],
+  ['🛴','씽씽 달리니 숨이 차요','heart','chest breathe cup hat'],
+  ['🪣','모래성이 무너져 팔에 묻었어요','sand','wash:팔 dry:팔 star']
+ ]],
+ ['🌦️','비와 눈',[
+  ['☔','비를 맞아 머리가 젖었어요','rain','dry:머리 comb cap'],
+  ['⛄','눈사람을 만드니 손이 시려요','cold','dry:손 mitten hug'],
+  ['🥾','물웅덩이에 발이 젖었어요','rain','dry:발 sock boot'],
+  ['🌬️','찬바람에 귀가 시려요','cold','cap scarf hug']
+ ]],
+ ['🌳','숲속 소풍',[
+  ['🍂','머리에 낙엽이 붙었어요','leaves','pluck comb shade'],
+  ['🌱','화분을 심다 볼에 흙이 튀었어요','mud','wash:볼 dry:볼 faceMirror'],
+  ['🌞','소풍 왔는데 땀이 송골송골!','sun','fan towel cup shade'],
+  ['🐜','숲길에서 팔이 간질간질해요','itch','lens:팔 wash:팔 ice:팔']
+ ]],
+ ['🍚','냠냠 식탁',[
+  ['🍓','볼에 딸기잼이 묻었어요','jam','tissue:볼 wash:볼 dry:볼'],
+  ['🍪','이에 과자 부스러기가 끼었어요','tooth','mirror teeth brush cup'],
+  ['🥪','소풍 가기 전에 배가 고파요','tummy','belly hands snack cup'],
+  ['🥛','우유가 손에 쏟아졌어요','milk','soap hands wash dry']
+ ]],
+ ['🧸','마음 돌봄',[
+  ['⛈️','천둥 소리에 깜짝 놀랐어요','storm','bear breathe hug'],
+  ['🧩','퍼즐이 안 맞아 속상해요','sad','hug breathe star'],
+  ['💭','무서운 꿈을 꿨어요','dream','lamp bear hug nap'],
+  ['🚪','처음 와서 조금 떨려요','shy','bear chest star balloon']
+ ]],
+ ['✨','상상 진료실',[
+  ['⭐','잠자던 별이 털에 붙었어요','stars','pluck comb nap'],
+  ['🌈','무지개 물감이 튀었어요','paint','soap:볼 bubbles wash:볼 dry:볼'],
+  ['🫧','말할 때마다 거품이 나와요','foam','bubbles cup breathe'],
+  ['🪽','날개가 간질간질해요','wings','lens:등 feather:등 fan balloon']
  ]]
 ];
 const cases=departments.flatMap(g=>g[2]);
-const specialSteps=['hands','toes','teeth','bubbles','eyeTest','soundTest','breathe','snack'];
+const specialSteps=['pluck','hands','toes','teeth','bubbles','eyeTest','soundTest','breathe','snack'];
 const toolArt={
  temp:'<g transform="rotate(32 60 60)"><rect x="45" y="7" width="30" height="96" rx="15" fill="#d5f7ff"/><circle cx="60" cy="92" r="21" fill="#ff7066"/><path d="M60 92V42" stroke="#ff7066" stroke-width="11"/><path d="M68 28h6M68 45h6M68 62h6"/></g>',
  cream:'<path fill="#f9f6ed" d="M24 10H96L80 88H40Z"/><rect x="42" y="87" width="36" height="23" rx="5" fill="#5ccccc"/><path fill="#5ccccc" d="M29 26H91L85 64H35Z"/><path fill="#fff" d="M60 57C30 37 56 28 60 41C70 27 89 42 60 57" stroke="none"/>',
@@ -342,7 +402,7 @@ function arrive(first=false){
   const pick=eligible[0];waiting.splice(waiting.indexOf(pick),1);waiting.unshift(pick)
  }
  patient=waiting.shift();
- const optionsForVisit=cases.map((_,i)=>i).filter(i=>i!==lastCase&&(!first||[0,1,2,3,4,5,6,7,8,9,11,14,17].includes(i)));
+ const optionsForVisit=cases.map((_,i)=>i).filter(i=>i!==lastCase&&(!first||[0,1,2,3,4,5,6,7,8,9,11,14,17,24,25,28,29,30,31,35,37].includes(i)));
  if(optionsForVisit.every(i=>visits.includes(i)))visits=[];
  const pool=optionsForVisit.filter(i=>!visits.includes(i));
  const unplayed=pool.filter(i=>!album.includes(i));
@@ -366,10 +426,11 @@ function choosePatient(){
  view.innerHTML='<div id="patient">'+pic('doc')+'</div>';wardGrid();
  promptText('누구를 돌봐 줄까?',phrase('intro',['라라 선생님이야. 친구를 골라 줘!','어서 와! 오늘은 누가 찾아왔을까?']));
  for(const [id,[name,kind]] of Object.entries(patients))button(kind+' '+name,pic(id)+kind+' '+name,()=>{patient=id;depart()});
- $('steps').innerHTML='<span class="tiny">인형 역할놀이 · 모은 별 '+album.length+' / 24</span>'
+ $('steps').innerHTML='<span class="tiny">인형 역할놀이 · 모은 별 '+album.length+' / '+cases.length+'</span>'
 }
 function room(){
  view.innerHTML='<div id="guide">'+pic('doc')+'</div><div id="patient">'+pic(patient)+'</div>';
+ if(patient==='dog')$('patient').querySelector('svg').insertAdjacentHTML('beforeend','<g fill="#a5694d" stroke="#352733" stroke-width="6"><ellipse cx="128" cy="285" rx="20" ry="32" transform="rotate(24 128 285)"/><ellipse cx="272" cy="285" rx="20" ry="32" transform="rotate(-24 272 285)"/></g>');
 }
 function depart(){
  clearWard();room();paintLink(patient,patients[patient][0]);
@@ -404,21 +465,71 @@ function current(){
  return [key,loc||toolData[key]?.[2]]
 }
 function placement(where){
- const custom={dog:{목:[50,61],이마:[50,21],눈:[39,37],코:[50,47],입:[50,54],손:[29,74],다리:[61,89],발:[39,90]},panda:{목:[50,55],이마:[50,22],눈:[41,35],코:[50,42],입:[50,48],손:[30,69],팔:[30,65],다리:[65,87]},mong:{눈:[50,41],입:[50,56],이마:[50,26]},pupu:{입:[50,56]}};
+ const custom={dog:{모자:[50,17],팔:[30,70],안경:[50,36],목:[50,61],이마:[50,21],눈:[39,37],코:[50,47],입:[50,54],손:[29,74],다리:[61,89],발:[39,90]},panda:{모자:[50,13],안경:[50,35],목:[50,55],이마:[50,22],눈:[41,35],코:[50,42],입:[50,48],손:[30,69],팔:[30,65],다리:[65,87]},mong:{눈:[50,41],입:[50,56],이마:[50,26]},pupu:{입:[50,56]}};
  return custom[patient]?.[where]||places[where]
 }
 function sticker(where,contents,cls='mark'){
  const [x,y]=placement(where);return '<span class="'+cls+'" style="left:'+x+'%;top:'+y+'%">'+contents+'</span>'
 }
-function illustrate(){
- room();const el=$('patient');el.insertAdjacentHTML('beforeend',stickers.join(''));
- if(step>0)return;
- const mood=cases[story][2];el.className='feel '+mood;
- const sign={heat:'💧',sun:'☀️',sneeze:'💨',cough:'💨',cold:'❄️',scratch:'💢',bump:'💥',tummy:'🌀',heart:'❤️',hiccup:'💭',tooth:'🦷',blur:'❔',ear:'🎵',mud:'🟤',itch:'🦟',messy:'🫧',sand:'🟠',sleep:'🌙',sad:'💧',happy:'✨'}[mood];
- const spot={scratch:story===5?'손':'다리',bump:story===7?'팔':'무릎',tummy:'배',heart:'가슴',tooth:'입',mud:'손',itch:'다리',sand:'발',ear:'귀',sneeze:'코',cough:'입',sad:'눈',heat:'이마'}[mood]||'머리';
- el.insertAdjacentHTML('beforeend',sticker(spot,sign,'mark symptom'))
+// 각 장면은 같은 순서로 다시 그려도 이미 끝난 처치의 효과가 남는다.
+const relief=[2,1,4,3,4,5,3,2,3,2,2,2,3,2,2,3,2,3,3,2,2,2,3,3,2,4,2,2,1,2,2,2,1,2,2,3,3,3,3,2,2,2,3,2,1,3,2,2];
+const marks=['이마','코','입','볼','다리','손','무릎','팔','배','배','가슴','입','입','눈','귀','입','손','다리','머리','발','이마','눈','눈','가슴','발','손','가슴','팔','머리','손','발','귀','머리','볼','이마','팔','볼','입','배','손','눈','눈','눈','가슴','머리','볼','입','등'];
+function faceState(el,phase){
+ const svg=el.querySelector('.pic'),mood=cases[story][2],done=relief[story];
+ const recovered=phase>=done;
+ if(mood==='wings')el.insertAdjacentHTML('afterbegin','<span class="wingsArt">🪽</span>');
+ el.dataset.stage=phase;el.dataset.condition=recovered?'better':phase?'care':'arrival';
+ if(story===42&&phase<1)view.className='night';
+ if(recovered){
+  if(phase===done)el.insertAdjacentHTML('beforeend','<span class="shiny">✨</span>');
+  return
+ }
+ const eyes={dog:[[172,145],[230,145]],panda:[[168,140],[232,140]],mong:[[200,163]],pupu:[[156,175],[244,175]]}[patient];
+ const mouth={dog:207,panda:201,mong:231,pupu:219}[patient];
+ const severe=phase===0,scared=['shy','storm','dream','sad','cold','scratch','heat','bump','tummy','cough','hiccup'].includes(mood);
+ const [x,y]=placement(marks[story]);
+ const blush=mood==='heat'||mood==='sun',chilly=mood==='cold'||mood==='rain';
+ const color=blush?'#ff555b':chilly?'#79c9ff':'#ff8c99';
+ const svgParts=[];
+ if(scared||blush||chilly||['sleep','itch','sneeze'].includes(mood)){
+  const mouthEl=patient==='pupu'?svg.querySelector('path[d^="M113 133"]'):svg.querySelector('path.l');
+  if(mouthEl)mouthEl.style.visibility='hidden';
+  if(patient==='dog')svg.querySelector('path[d^="M191 206"]').style.visibility='hidden';
+  svgParts.push('<path d="M181 '+(mouth+3)+'q19 '+(severe?-21:-6)+' 38 0" fill="none" stroke="#302637" stroke-width="7" stroke-linecap="round"/>');
+  for(const [u,v] of eyes){
+   const r=patient==='mong'?48:21;
+   svgParts.push('<path d="M'+(u-14)+' '+(v-r+(u<200?1:-8))+'q15 1 28 '+(u<200?-10:10)+'" stroke="#332537" fill="none" stroke-width="7" stroke-linecap="round"/>')
+  }
+  for(const cx of patient==='dog'?[151,249]:patient==='panda'?[146,254]:[115,285])svgParts.push('<ellipse fill="'+color+'" opacity="'+(severe?.72:.43)+'" cx="'+cx+'" cy="'+(mouth-17)+'" rx="23" ry="13"/>');
+ }
+ const dirt=['milk','paint','jam','sand','mud','scratch','bump','itch'].includes(mood);
+ if(dirt){
+  const c={milk:'#fffefa',paint:'#cb60ed',jam:'#fa4069',mud:'#895634',sand:'#e4ae56',scratch:'#fa7169',bump:'#bb86da',itch:'#ff8d85'}[mood];
+  if(mood==='scratch'){
+   svgParts.push('<path d="M-18 8L-4 -10M-1 13L14 -6" stroke="'+(phase>=done-1?'#fff0d4':c)+'" stroke-width="10" stroke-linecap="round"/>');
+  }else [[-13,7,16],[10,-10,12],[17,12,8],[-14,-18,7]].slice(0,Math.max(1,4-phase)).forEach(([cx,cy,r],i)=>svgParts.push('<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+(mood==='paint'?['#ff638b','#9371ee','#27bad8','#fbce4f'][i]:c)+'" stroke="#684f532b" stroke-width="3"/>'));
+  const n=mood==='scratch'?1:Math.max(1,4-phase);
+  const patches=svgParts.splice(-n);
+  svgParts.push('<g transform="translate('+x*4+' '+y*4+')">'+patches.join('')+'</g>')
+ }
+ svg.insertAdjacentHTML('beforeend','<g class="expression">'+svgParts.join('')+'</g>');
+ el.classList.add('feel',mood);
+
+ const signs={heat:'💧',sun:'☀️',sneeze:'💧',cough:'💨',cold:'❄️',tummy:'🌀',heart:'❤️',hiccup:'💭',tooth:'🦷',blur:'❔',ear:'🎵',messy:'🫧',sleep:'🌙',sad:'💧',happy:'✨',rain:'💧',leaves:'🍂',storm:'🌩️',dream:'🌙',shy:'💭',stars:'⭐',foam:'🫧',wings:'✨'};
+ if(signs[mood]){
+  const offset=['sleep','dream','storm','tooth','cough','blur','cold','hiccup'].includes(mood);
+  const count=['rain','leaves','stars','messy','foam','heat'].includes(mood)?3:1;
+  for(let i=0;i<count;i++){
+   const left=offset?82:count===3?x+(i-1)*14:x;
+   const top=offset?28:Math.max(10,y-(i%2)*7);
+   el.insertAdjacentHTML('beforeend','<span class="mark symptom'+(count===3?' speck':'')+'" style="left:'+left+'%;top:'+top+'%;animation-delay:'+i*.25+'s">'+signs[mood]+'</span>')
+  }
+ }
 }
-// 아이패드의 작은 스피커에서도 들리도록 저음과 중간음을 함께 재생한다.
+function illustrate(){
+ room();const el=$('patient');
+ faceState(el,step);el.insertAdjacentHTML('beforeend',stickers.join(''))
+}
 let pulseMeter;
 function heartbeat(belly){
  if(muted)return;
@@ -480,6 +591,12 @@ function reading(html){
  let out=$('reading');if(!out){out=document.createElement('div');out.id='reading';view.append(out)}out.innerHTML=html
 }
 function propArt(k,part,code){
+ if(['hat','cap','shade'].includes(k)){
+  const colors={hat:'#ff8369',cap:'#7fcaff',shade:'#ffda7e'},fill=colors[k];
+  const top=k==='cap'?'<circle cx="110" cy="16" r="13" fill="#ffda7e"/>':'';
+  return sticker('모자','<svg viewBox="0 0 220 110" stroke="#413749" stroke-width="6" stroke-linejoin="round">'+top+'<path fill="'+fill+'" d="M32 86C32 -12 188 -12 188 86Z"/><rect x="'+(k==='shade'?5:21)+'" y="76" width="'+(k==='shade'?210:178)+'" height="22" rx="11" fill="'+fill+'"/><path d="M99 33h21v12h12v18h-12v9H99v-9H88V45h11Z" fill="#fff" stroke-width="3"/></svg>','miniProp headWear')
+ }
+ if(k==='glasses')return sticker('안경','<svg viewBox="0 0 190 85" stroke="#394879" stroke-width="9" fill="#ddfaff55"><path d="M80 37Q95 25 110 37" fill="none"/><circle cx="46" cy="42" r="35"/><circle cx="144" cy="42" r="35"/></svg>','miniProp wearSpecs');
  const [x,y]=placement(part);
  const place=' style="left:'+x+'%;top:'+y+'%"';
  if(k==='scarf')return '<svg class="miniProp scarf"'+place+' viewBox="0 0 240 140" stroke="#6f3043" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path fill="#ff6276" d="M165 34Q184 68 218 100L181 122Q149 83 139 49Z"/><path d="M180 122l6 10m7-18 6 10m6-17 7 10" /><path fill="#ff7485" d="M15 10Q119 41 225 10Q238 32 219 47Q118 76 21 47Q3 34 15 10Z"/><path stroke="#ffe6a3" stroke-width="13" d="M52 25L50 47M82 32L81 52M191 27L194 47M177 89L197 77"/><circle cx="157" cy="43" r="22" fill="#ff5168"/></svg>';
@@ -490,8 +607,9 @@ function propArt(k,part,code){
 function perform(k,part,code){
  clearWard();dots(step+1,sequence.length);room();
  const el=$('patient'),props=propArt(k,part,code);
+ faceState(el,step+1);
  el.insertAdjacentHTML('beforeend',stickers.join('')+props);
- if(['band','wrap','scarf','mask','cap','star','glasses','boot','hat','balloon','shade'].includes(k))stickers.push(props);
+ if(['band','wrap','scarf','mask','cap','star','glasses','boot','hat','balloon','shade','mitten'].includes(k))stickers.push(props.replace('miniProp ','miniProp worn '));
  if(k==='chest'||k==='belly'){
   replay=()=>{
    const belly=k==='belly';
@@ -517,25 +635,39 @@ function perform(k,part,code){
    for(let i=0;i<4;i++){const spark=document.createElement('span');spark.className='floating';spark.textContent=icon;spark.style.cssText='left:'+(14+21*i)+'%;animation-delay:'+i*.25+'s';el.append(spark)}
   }
   if(k==='nap')view.className='night';
+  if(k==='lamp')view.className='lit';
  }
  nextButton()
 }
 function model(html){
  view.innerHTML='<div class="bigModel">'+html+'</div>';return view.firstChild
 }
+function illustrateAfter(){
+ room();const el=$('patient');faceState(el,step+1);el.insertAdjacentHTML('beforeend',stickers.join(''))
+}
 function activity(key){
+ if(key==='pluck'){
+  const el=$('patient');el.querySelectorAll('.speck').forEach(n=>n.remove());
+  promptText(story===32?'낙엽을 하나씩 떼어 줘!':'반짝이는 별을 톡톡 눌러 줘!');
+  let left=3;
+  for(const x of [23,50,77]){
+   const b=document.createElement('button');b.className='mess';b.style.left=x+'%';b.style.top=x===50?'14%':'29%';
+   b.textContent=story===32?'🍂':'⭐';el.append(b);
+   b.onclick=()=>{b.remove();tone(670+left*70);if(!--left){illustrateAfter();promptText('다 뗐어. 가벼워졌어!');nextButton()}}
+  }return
+ }
  if(key==='breathe'){
-  const m=model('<span class="giant">🌼</span>');let count=0;
+  const m=document.createElement('div');m.className='breathFlower';m.innerHTML='<span>🌼</span>';view.append(m);let count=0;
   promptText('꽃이 피고, 바람이 후!','꽃향기를 맡고, 바람을 후!');
   button('후 불기','🌬️ 후 불기',b=>{
    count++;m.firstChild.classList.remove('blow');void m.offsetWidth;m.firstChild.classList.add('blow');
    promptText(count===1?'살랑살랑! 한 번 더!':'편안해졌어!',count===1?'살랑살랑, 한 번 더!':'후우, 잘했어!');
-   if(count===2){b.remove();nextButton()}
+   if(count===2){b.remove();illustrateAfter();nextButton()}
   });return
  }
  if(key==='snack'){
   promptText('간식을 골라 줘!');for(const id of ['banana','apple'])button(deck[id].name,pic(id)+deck[id].name,()=>{
-   options.replaceChildren();$('patient').insertAdjacentHTML('beforeend',sticker('입',pic(id),'miniProp snack'));
+   options.replaceChildren();illustrateAfter();$('patient').insertAdjacentHTML('beforeend',sticker('입',pic(id),'miniProp snack'));
    promptText('냠냠! '+deck[id].name+'!');nextButton()
   });return
  }
@@ -551,14 +683,15 @@ function activity(key){
   });return
  }
  const item={hands:['🖐️','손에 묻은 흙을 닦아 줘!'],toes:['🦶','모래를 톡톡 털어 줘!'],teeth:['🦷','칫솔로 쓱싹쓱싹!'],bubbles:['🫧','거품을 톡톡 터뜨려 줘!']}[key];
- const m=model('<span class="giant">'+item[0]+'</span>');
+ const m=(key==='bubbles')?$('patient'):model('<span class="giant">'+item[0]+'</span>');
+ if(key==='bubbles')m.querySelectorAll('.symptom').forEach(e=>e.remove());
  promptText(item[1]);let cleared=0;
- for(const [x,y] of [[34,40],[63,42],[50,70]]){
+ for(const [x,y] of (key==='bubbles'?[[22,26],[50,16],[78,26]]:[[34,40],[63,42],[50,70]])){
   const b=document.createElement('button');b.className='mess';b.setAttribute('aria-label','닦기 '+(m.children.length));b.textContent=key==='bubbles'?'🫧':key==='teeth'?'🟡':'🟤';
   b.style.left=x+'%';b.style.top=y+'%';m.append(b);
   b.onclick=()=>{
    b.disabled=true;b.classList.add('clean');b.textContent='✨';tone(490+cleared*140);
-   if(++cleared===3){promptText(phrase('clean',['반짝반짝!','깨끗해졌어!','우와, 말끔해!']));nextButton()}
+   if(++cleared===3){illustrateAfter();promptText(phrase('clean',['반짝반짝!','깨끗해졌어!','우와, 말끔해!']));nextButton()}
   }
  }
 }
@@ -569,7 +702,13 @@ const goodbyes=[
  ['배에서 무슨 소리가 날까?','🐸','개구리','개굴개굴! 배 속에 개구리가 있나 봐!','🥁','작은 북','둥둥, 두두둥! 배가 북처럼 울려!'],
  ['어떤 동화가 듣고 싶어?','🦋','나비','팔랑팔랑 나비가 내 코에 앉았어!','🐳','고래','고래가 물을 뿜었더니 무지개가 떴어!'],
  ['깨끗해졌어! 뭐 하고 놀까?','🫧','비눗방울','후우, 커다란 거품이 하늘로 퐁!','🐥','오리 놀이','꽥꽥, 아기 오리가 졸졸 따라오네!'],
- ['같이 있으니 안심이 돼. 뭘 해 볼까?','💕','꼭 안기','꼬옥! 따뜻해. 네 마음이 느껴져!','🎈','풍선 주기','둥실둥실! 내 손에 풍선이 생겼어!']
+ ['같이 있으니 안심이 돼. 뭘 해 볼까?','💕','꼭 안기','꼬옥! 따뜻해. 네 마음이 느껴져!','🎈','풍선 주기','둥실둥실! 내 손에 풍선이 생겼어!'],
+ ['다음에 무얼 타 볼까?','🚲','자전거','따르릉, 바퀴가 빙글빙글!','🛝','미끄럼틀','슈우웅, 내 차례야!'],
+ ['창밖에 뭐가 보일까?','🌈','무지개','비가 그치고 알록달록 무지개가 떴네!','❄️','눈송이','손바닥 위에 눈송이가 사르르!'],
+ ['어떤 소리를 내 볼까?','🐦','참새','짹짹, 참새야 안녕!','🍂','나뭇잎','바스락바스락, 같이 걸어 볼까?'],
+ ['우리 같이 소풍 갈까?','🍙','도시락','도시락을 열었더니 동글동글 주먹밥!','🌳','나무 그늘','살랑살랑, 그늘에서 쉬자!'],
+ ['어떤 인사를 할까?','🖐️','손뼉 짝','짝! 우리 둘이 해냈네!','💗','하트 보내기','네 마음이 나한테 퐁! 날아왔어!'],
+ ['우리 어디까지 날아갈까?','🚀','우주','셋, 둘, 하나, 발사! 별이 보여!','☁️','구름','폭신폭신! 구름 침대에 퐁당!']
 ];
 function ending(){
  clearWard();room();
@@ -590,7 +729,7 @@ function ending(){
 function completed(){
  room();const el=$('patient');el.insertAdjacentHTML('beforeend',stickers.join('')+'<span class="hug">💗</span>');el.className='bounce';
  if(!album.includes(story)){album.push(story);try{localStorage.setItem('clinic-badges-1',JSON.stringify(album))}catch{}}
- $('steps').textContent='⭐ '+album.length+' / 24';
+ $('steps').textContent='⭐ '+album.length+' / '+cases.length;
  promptText('고마워, 꼬마 의사 선생님!',phrase('thanks',['친절한 꼬마 의사 선생님, 고마워!','나랑 놀아 줘서 고마워!','정말 다정하구나! 별을 줄게!','와, 별이 반짝! 다음에 또 만나!']));
  button('이야기 계속','📖 이야기 계속',ending).classList.add('primary');
  button('다음 친구','🐾 다음 친구',()=>arrive());button('별 모음','⭐ 별 모음',book)
