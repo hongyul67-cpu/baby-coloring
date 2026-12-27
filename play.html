@@ -162,6 +162,20 @@ body.hospital{background:#fff7e7}
 @keyframes blow{50%{rotate:40deg;scale:1.14}}
 @keyframes xray{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#patient.aiming,#patient.visitor{cursor:pointer;touch-action:manipulation}
+#patient .hello{position:absolute;right:-13%;top:5%;font-size:clamp(16px,3vmin,24px);padding:.5em .7em;border-radius:22px 22px 22px 3px;border:3px solid #ffce72;background:#fff9e8;box-shadow:0 4px #eed48e;animation:arrive .45s}
+#patient.visitor>.pic{animation:walkIn .68s ease-out}
+@keyframes walkIn{0%{translate:58% 0;rotate:5deg}35%{translate:33% -6%;rotate:-5deg}70%{translate:12% 0;rotate:4deg}}
+#patient .scarf{width:55%;height:auto;transform:translate(-50%,-23%)}
+#patient .balloon{width:49%;height:auto;transform:translate(-91%,-98%);transform-origin:91% 98%;animation:floatBall 2.2s ease-in-out infinite alternate;overflow:visible}
+#patient .inflate{transform-origin:76px 150px;animation:inflate 1.25s ease-out}
+#patient .bigScope{width:78%;height:auto;transform:translate(-81%,-34.6%);overflow:visible;animation:arrive .38s}
+#patient .bigScope.listening .pad{transform-origin:259px 90px;animation:thud .77s 4}
+#patient .farewell{font-size:clamp(32px,6vh,59px);animation-iteration-count:3}
+@keyframes floatBall{from{rotate:-4deg}to{rotate:5deg}}
+@keyframes inflate{0%{scale:.1}45%{scale:.7}60%{scale:.65}90%{scale:1.06}}
+@keyframes thud{0%,28%{scale:1.24}16%,50%,100%{scale:1}}
+.touchHint{background:#fffdf4;color:#155f59;padding:14px 24px;border-radius:20px;pointer-events:none}
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -212,7 +226,7 @@ function resetScreen(){clearTimers();options.replaceChildren();view.replaceChild
 // 역할놀이 전용 이야기. 실제 약 이름이나 용량은 다루지 않는다.
 const patients={mong:['몽이','괴물'],pupu:['푸푸','괴물'],dog:['두리','강아지'],panda:['포포','판다']};
 const places={
- 머리:[50,23],이마:[50,28],코:[50,50],입:[50,58],눈:[39,39],귀:[22,33],손:[20,63],팔:[24,64],다리:[65,83],발:[34,86],가슴:[50,62],배:[50,72],등:[72,65],몸:[50,59],볼:[68,48],무릎:[36,81]
+ 목:[50,65],머리:[50,23],이마:[50,28],코:[50,50],입:[50,58],눈:[39,39],귀:[22,33],손:[20,63],팔:[24,64],다리:[65,83],발:[34,86],가슴:[50,62],배:[50,72],등:[72,65],몸:[50,59],볼:[68,48],무릎:[36,81]
 };
 const toolData={
  temp:['체온계','🌡️','이마','삑! 체온을 쟀어요.'],
@@ -229,7 +243,7 @@ const toolData={
  hug:['따뜻한 하트','💕','가슴','토닥토닥, 마음이 포근해!'],
  tissue:['휴지','🧻','코','팽! 코를 닦았어요.'],
  mask:['마스크','😷','입','코랑 입을 폭 감싸요.'],
- scarf:['목도리','🧣','가슴','목이 따뜻해졌어요.'],
+ scarf:['목도리','🧣','목','목이 따뜻해졌어요.'],
  light:['작은 손전등','🔦','입','반짝, 안을 들여다봐요.'],
  mirror:['치과 거울','🪞','입','이를 하나씩 살펴봐요.'],
  brush:['칫솔','🪥','입','쓱싹쓱싹! 반짝이는 이!'],
@@ -302,6 +316,7 @@ const toolArt={
  mask:'<path d="M25 41C0 29 6 84 31 77M95 41C120 29 114 84 89 77" fill="none"/><path d="M23 36Q60 16 97 36V77Q60 102 23 77Z" fill="#76d7e7"/><path d="M34 47H86M34 60H86M34 73H86" stroke="#fff"/>'
 };
 function toolIcon(k,code){
+ if(k==='balloon')return '<span class="tool">'+pic('balloon')+'</span>';
  if(k==='band'||k==='chest'||k==='belly')return '<span class="tool">'+pic(k==='band'?'band':'scope',code)+'</span>';
  const body=toolArt[k]?'<svg viewBox="0 0 120 120" stroke="#263d52" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+toolArt[k]+'</svg>':'<span class="emo">'+toolData[k][1]+'</span>';
  return '<span class="tool">'+body+'</span>'
@@ -313,7 +328,40 @@ function clearWard(){
  resetScreen();replay=null;stopBeats();options.className='';view.className='';view.removeAttribute('style');
 }
 function wardGrid(){options.className='gridTools'}
+// 첫 손님은 아픈 동물, 이후에는 네 친구가 돌아가며 찾아온다.
+let lastGuest='',lastCase=-1,waiting=[],visits=[];
+try{[lastGuest,lastCase]=JSON.parse(sessionStorage.getItem('lastVisit')||'["",-1]')}catch{}
 function clinic(){
+ document.body.classList.add('hospital');arrive(true)
+}
+function arrive(first=false){
+ clearWard();
+ if(first||!waiting.length){
+  waiting=mix(Object.keys(patients));
+  const eligible=waiting.filter(id=>id!==lastGuest&&(!first||['dog','panda'].includes(id)));
+  const pick=eligible[0];waiting.splice(waiting.indexOf(pick),1);waiting.unshift(pick)
+ }
+ patient=waiting.shift();
+ const optionsForVisit=cases.map((_,i)=>i).filter(i=>i!==lastCase&&(!first||[0,1,2,3,4,5,6,7,8,9,11,14,17].includes(i)));
+ if(optionsForVisit.every(i=>visits.includes(i)))visits=[];
+ const pool=optionsForVisit.filter(i=>!visits.includes(i));
+ const unplayed=pool.filter(i=>!album.includes(i));
+ story=mix(unplayed.length?unplayed:pool)[0];visits.push(story);
+ lastCase=story;lastGuest=patient;
+ try{sessionStorage.setItem('lastVisit',JSON.stringify([patient,story]))}catch{}
+ step=0;stickers=[];illustrate();
+ const [name,kind]=patients[patient],issue=cases[story][1];
+ paintLink(patient,name);
+ const intro=phrase('knock',['똑똑!','딩동!','선생님!','안녕하세요!']);
+ promptText(name+'예요. '+issue+'!',intro+' '+kind+' '+name+'예요. '+issue+'.');
+ const friend=$('patient');friend.classList.add('visitor');friend.onclick=()=>startCase(story);
+ const bubble=document.createElement('span');bubble.className='hello';bubble.textContent=intro;friend.append(bubble);
+ $('steps').innerHTML='<span class="tiny">'+kind+' '+name+'를 톡 눌러 줘!</span>';
+ button('진료 시작','🩺 진료 시작',()=>startCase(story)).classList.add('primary');
+ button('다음 친구','🐾 다음 친구',()=>arrive());
+ button('직접 고르기','📖 직접 고르기',choosePatient)
+}
+function choosePatient(){
  clearWard();document.body.classList.add('hospital');paintLink('doc','라라');
  view.innerHTML='<div id="patient">'+pic('doc')+'</div>';wardGrid();
  promptText('누구를 돌봐 줄까?',phrase('intro',['라라 선생님이야. 친구를 골라 줘!','어서 와! 오늘은 누가 찾아왔을까?']));
@@ -356,7 +404,7 @@ function current(){
  return [key,loc||toolData[key]?.[2]]
 }
 function placement(where){
- const custom={dog:{이마:[50,21],눈:[39,37],코:[50,47],입:[50,54],손:[29,74],다리:[61,89],발:[39,90]},panda:{이마:[50,22],눈:[41,35],코:[50,42],입:[50,48],손:[30,69],팔:[30,65],다리:[65,87]},mong:{눈:[50,41],입:[50,56],이마:[50,26]},pupu:{입:[50,56]}};
+ const custom={dog:{목:[50,61],이마:[50,21],눈:[39,37],코:[50,47],입:[50,54],손:[29,74],다리:[61,89],발:[39,90]},panda:{목:[50,55],이마:[50,22],눈:[41,35],코:[50,42],입:[50,48],손:[30,69],팔:[30,65],다리:[65,87]},mong:{눈:[50,41],입:[50,56],이마:[50,26]},pupu:{입:[50,56]}};
  return custom[patient]?.[where]||places[where]
 }
 function sticker(where,contents,cls='mark'){
@@ -423,17 +471,25 @@ function aim(k,part,code){
  const [x,y]=placement(part);ring.style.left=x+'%';ring.style.top=y+'%';ring.innerHTML=toolIcon(k,code);
  $('patient').append(ring);
  const use=()=>perform(k,part,code);
- ring.onclick=use;
- button('도와주기',toolIcon(k,code)+t+' 사용하기',use);
+ $('patient').onclick=use;
+ options.innerHTML='<span class="touchHint">👆 '+patients[patient][0]+'의 '+part+'에 '+t+' 톡!</span>';
 }
 function nextStep(){step++;sceneStep()}
 function nextButton(){button('다음',step+1===sequence.length?'다 돌봤어요!':'다음 →',nextStep).classList.add('primary')}
 function reading(html){
  let out=$('reading');if(!out){out=document.createElement('div');out.id='reading';view.append(out)}out.innerHTML=html
 }
+function propArt(k,part,code){
+ const [x,y]=placement(part);
+ const place=' style="left:'+x+'%;top:'+y+'%"';
+ if(k==='scarf')return '<svg class="miniProp scarf"'+place+' viewBox="0 0 240 140" stroke="#6f3043" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path fill="#ff6276" d="M165 34Q184 68 218 100L181 122Q149 83 139 49Z"/><path d="M180 122l6 10m7-18 6 10m6-17 7 10" /><path fill="#ff7485" d="M15 10Q119 41 225 10Q238 32 219 47Q118 76 21 47Q3 34 15 10Z"/><path stroke="#ffe6a3" stroke-width="13" d="M52 25L50 47M82 32L81 52M191 27L194 47M177 89L197 77"/><circle cx="157" cy="43" r="22" fill="#ff5168"/></svg>';
+ if(k==='balloon')return '<svg class="miniProp balloon"'+place+' viewBox="0 0 200 300" stroke="#57344a" stroke-width="6" stroke-linejoin="round"><path d="M76 145C44 218 177 216 181 293" fill="none"/><g class="inflate"><path fill="#ed526d" d="M76 131L61 162H92Z"/><ellipse cx="76" cy="78" rx="66" ry="73" fill="#ff6780"/><ellipse cx="47" cy="41" rx="12" ry="18" fill="#fff4ed" stroke="none"/><path d="M50 81v6m50-6v6M64 96q11 14 23 0" stroke-linecap="round" fill="none"/></g></svg>';
+ if(k==='belly'||k==='chest')return '<svg class="miniProp bigScope"'+place+' viewBox="0 0 320 260" stroke="#244458" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M80 124C80 264 259 266 259 131" fill="none" stroke-width="27"/><path d="M80 124C80 264 259 266 259 131" fill="none" stroke="#35cabb" stroke-width="14"/><path fill="#c8f0ff" d="M15 19V72a65 65 0 0 0 130 0V19h-20V72a45 45 0 0 1-90 0V19Z"/><g fill="#65ced8"><rect x="6" y="5" width="46" height="30" rx="14"/><rect x="109" y="5" width="46" height="30" rx="14"/></g><g class="pad"><circle cx="259" cy="90" r="54" fill="#70dbda"/><circle cx="259" cy="90" r="39" fill="#fffefa"/><path fill="#ff7487" stroke-width="4" d="M259 111C213 80 248 59 259 81C271 59 305 80 259 111Z"/></g></svg>';
+ return sticker(part,toolIcon(k,code),'miniProp '+k+(k==='band'?' bandaid':''))
+}
 function perform(k,part,code){
  clearWard();dots(step+1,sequence.length);room();
- const el=$('patient'),props=sticker(part,toolIcon(k,code),'miniProp '+k+(k==='band'?' bandaid':''));
+ const el=$('patient'),props=propArt(k,part,code);
  el.insertAdjacentHTML('beforeend',stickers.join('')+props);
  if(['band','wrap','scarf','mask','cap','star','glasses','boot','hat','balloon','shade'].includes(k))stickers.push(props);
  if(k==='chest'||k==='belly'){
@@ -506,13 +562,38 @@ function activity(key){
   }
  }
 }
+// 일상으로 돌아온 친구와 두 가지 결말 중 하나를 함께 고른다.
+const goodbyes=[
+ ['이제 편안해. 뭐 하고 쉴까?','🌙','달 보기','동그란 달이 방긋 웃어. 잘 자!','🧸','곰 안기','보들보들 곰이랑 꼭 안았어!'],
+ ['다음엔 어디에 가 볼까?','🌷','꽃밭','사뿐사뿐, 꽃향기가 솔솔!','🚂','기차','칙칙폭폭! 창밖에 나무가 보여!'],
+ ['배에서 무슨 소리가 날까?','🐸','개구리','개굴개굴! 배 속에 개구리가 있나 봐!','🥁','작은 북','둥둥, 두두둥! 배가 북처럼 울려!'],
+ ['어떤 동화가 듣고 싶어?','🦋','나비','팔랑팔랑 나비가 내 코에 앉았어!','🐳','고래','고래가 물을 뿜었더니 무지개가 떴어!'],
+ ['깨끗해졌어! 뭐 하고 놀까?','🫧','비눗방울','후우, 커다란 거품이 하늘로 퐁!','🐥','오리 놀이','꽥꽥, 아기 오리가 졸졸 따라오네!'],
+ ['같이 있으니 안심이 돼. 뭘 해 볼까?','💕','꼭 안기','꼬옥! 따뜻해. 네 마음이 느껴져!','🎈','풍선 주기','둥실둥실! 내 손에 풍선이 생겼어!']
+];
+function ending(){
+ clearWard();room();
+ const line=goodbyes[story===10||story===11?5:Math.floor(story/4)],el=$('patient');
+ el.insertAdjacentHTML('beforeend',stickers.join(''));
+ promptText(line[0],line[0]+' '+line[2]+', 아니면 '+line[5]+'?');
+ for(const i of [1,4])button(line[i+1],'<span class="caseIcon">'+line[i]+'</span>'+line[i+1],()=>{
+  options.replaceChildren();promptText(line[i+2]);
+  const repeat=()=>{el.className='';void el.offsetWidth;el.className='bounce';speak(line[i+2])};
+  el.className='bounce';el.onclick=repeat;el.style.cursor='pointer';
+  if(line[i]==='🎈'){
+   if(!el.querySelector('.balloon'))el.insertAdjacentHTML('beforeend',propArt('balloon','손'))
+  }else for(let j=0;j<4;j++)el.insertAdjacentHTML('beforeend','<span class="floating farewell" style="left:'+(7+24*j)+'%;animation-delay:'+j*.35+'s">'+line[i]+'</span>');
+  button('다음 친구','🐾 다음 친구',()=>arrive()).classList.add('primary');
+  button('다른 결말','📖 다른 결말',ending);button('별 모음','⭐ 별 모음',book)
+ })
+}
 function completed(){
  room();const el=$('patient');el.insertAdjacentHTML('beforeend',stickers.join('')+'<span class="hug">💗</span>');el.className='bounce';
  if(!album.includes(story)){album.push(story);try{localStorage.setItem('clinic-badges-1',JSON.stringify(album))}catch{}}
  $('steps').textContent='⭐ '+album.length+' / 24';
  promptText('고마워, 꼬마 의사 선생님!',phrase('thanks',['친절한 꼬마 의사 선생님, 고마워!','나랑 놀아 줘서 고마워!','정말 다정하구나! 별을 줄게!','와, 별이 반짝! 다음에 또 만나!']));
- button('다음 이야기','다음 이야기',()=>startCase(nextCase())).classList.add('primary');
- button('다른 친구','다른 친구',clinic);button('별 모음','⭐ 별 모음',book)
+ button('이야기 계속','📖 이야기 계속',ending).classList.add('primary');
+ button('다음 친구','🐾 다음 친구',()=>arrive());button('별 모음','⭐ 별 모음',book)
 }
 // 한 판은 다섯 번. 듣기·그림·말을 다시 살펴볼 수 있게 한다.
 function mix(a){
