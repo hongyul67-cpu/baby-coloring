@@ -1,0 +1,34 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#fff7e9;color:#234256;margin:0;user-select:none;-webkit-user-select:none;touch-action:manipulation;text-align:center;font:800 clamp(17px,2.6vmin,25px)/1.3 'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+main{max-width:1024px;margin:0 auto;padding:clamp(8px,1.5vmin,16px)}
+button,a{font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:inherit;padding:.45em .78em;border-radius:21px;border:none;box-shadow:0 5px #ead9c4;min-height:46px;text-decoration:none;touch-action:manipulation}
+button:active,a:active{translate:0 3px;box-shadow:none}
+nav,footer,#actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav a,nav button,footer button{font-size:.88em}
+section{margin:1.8vmin 0;background:#fff;border:6px solid #fff;border-radius:31px;overflow:hidden;box-shadow:0 6px #b6dace}
+h1{font-size:clamp(21px,3.7vmin,35px);margin:8px 0 2px;word-break:keep-all;letter-spacing:-.04em}
+#dots{display:flex;align-items:center;justify-content:center;gap:8px;height:31px;margin:0 0 4px}
+i{width:15px;height:15px;border-radius:50%;border:2px solid #5b9995}.full{background:#228b7e}.now{background:#ffc249}
+#touch{display:block;width:100%;border-radius:22px;padding:0;background:#c9eeeb;box-shadow:none;overflow:hidden;translate:none}
+#picture{width:100%;height:min(53dvh,59vw,610px);display:block}
+#actions{justify-content:center;margin:2.4vmin auto;gap:clamp(7px,1.8vmin,20px)}
+#actions button{flex:1;max-width:230px;flex-direction:column;border:3px solid white;padding:.35em .15em;min-height:68px;word-break:keep-all}
+#actions button span{font-size:clamp(34px,6vmin,67px);line-height:1.24}
+#actions .selected{background:#ffebaf;border-color:#efae44}
+#actions .next{background:#13726b;color:white;box-shadow:0 5px #0e4844;flex-direction:row;max-width:450px;gap:10px}
+#actions .next:disabled{opacity:.6}
+footer{justify-content:center;gap:18px;margin:15px auto}
+.actor .r,.actor .l{stroke:#34304b;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.actor .l{fill:none}.actor .d{fill:#292236}.actor .w{fill:white}
+.float,.glint,.hop,.wobble,.turn,.scrub,.drop,.sweep,.spin,.pop{transform-box:fill-box;transform-origin:center}
+.float{animation:drift 2s ease-in-out infinite alternate}.wobble{animation:rock 1.1s infinite alternate}.hop{transform-origin:bottom;animation:jump .65s 3}.glint{animation:flash .8s infinite alternate}.scrub{animation:rub .39s 4 alternate}.drop{animation:drop 1s infinite}.sweep{animation:glide 1.1s}.turn{animation:rock .17s 6 alternate}.spin{animation:roll .85s infinite linear}.pop{animation:grow .55s}
+@keyframes drift{to{translate:0 -10px}}@keyframes rock{from{rotate:-6deg}to{rotate:6deg}}
+@keyframes jump{20%{scale:1.05 .95}55%{translate:0 -22px;rotate:5deg}}
+@keyframes flash{from{scale:.45;opacity:.5}to{scale:1.14;rotate:22deg}}
+@keyframes rub{from{translate:-36px 12px}to{translate:39px -10px}}
+@keyframes drop{from{translate:0 -50px;opacity:0}40%{opacity:1}to{translate:0 90px;opacity:0}}
+@keyframes glide{from{translate:-160px 0;opacity:.3}}
+@keyframes roll{to{rotate:360deg}}@keyframes grow{from{scale:.1}65%{scale:1.13}}
+@media(orientation:portrait){#picture{height:min(47dvh,78vw)}main{padding-top:3dvh}nav{margin-bottom:3dvh}#actions{margin:4dvh auto}#actions button{padding:.62em 0}#title{font-size:clamp(15px,4vw,25px)}}
+@media(max-height:580px){main{padding:5px}#picture{height:45dvh}section{margin:7px 0}h1{margin:0;font-size:19px}#dots{height:17px}#actions{margin:10px auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
