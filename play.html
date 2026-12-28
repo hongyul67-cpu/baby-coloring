@@ -288,6 +288,8 @@ body.readyToGo:not(.hospital) :is(#options .answer,#show button),body.readyToGo:
 .duvet{position:absolute;inset:2% -2% -18%;background:repeating-linear-gradient(45deg,#ffffff36 0 25px,transparent 25px 55px),repeating-linear-gradient(-45deg,#ffffff36 0 25px,transparent 25px 55px),#9879cf;border-top:23px solid #ffdf92;border-radius:15%;box-shadow:0 -5px #654c95;transition:translate .45s ease}
 .duvet b{display:block;margin-top:16%;color:#fff4b4;font-size:clamp(40px,8vmin,80px);animation:wave 1s infinite}
 .peek .duvet{translate:0 36%}.openBed .duvet{translate:0 77%}.openBed .pic{translate:0 -6%;animation:wave 1s infinite}
+.map.beam:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse 35% 38% at var(--beamX) var(--beamY),#fff2a623 30%,#fff9be40 55%,#14194199 100%)}
+.map .spot.found:after{content:'✓';position:absolute;right:0;top:0;background:#176554;color:white;font-size:clamp(16px,3vw,29px);border:3px solid white;width:1.35em;border-radius:50%}
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -1103,11 +1105,11 @@ const clues={
 };
 function mapPlay(q){
  document.body.classList.add('hunt');q.render();dots(round,5);
- const target=deck[q.answer],goal=q.hide?'어디 숨었지?':'어디 있을까?';
+ let target=deck[q.answer],goal=q.hide?'어디 숨었지?':'어디 있을까?';
  const hint=()=>{const title=target.name+' '+goal;promptText(title,title);$('prompt').insertAdjacentHTML('afterbegin',pic(q.answer))};
  hint();
  const map=view.querySelector('.map'),all=[...map.querySelectorAll('.spot')];
- const right=all.find(b=>b.dataset.id===q.answer);
+ let right=all.find(b=>b.dataset.id===q.answer),remaining=q.second,lit=false;
  let tries=0;
  if(q.hide){
   const [voice,fx]=clues[q.answer];
@@ -1120,7 +1122,14 @@ function mapPlay(q){
   $('prompt').prepend(listen);listen.onclick=clue;replay=clue;
   after(clue,2300)
  }
- const assist=()=>{right.classList.add('hint');if(q.hide)replay?.();else speak('반짝이는 곳에 있어!')};
+ const assist=()=>{
+  if(!q.hide&&!lit){
+   lit=true;
+   const x=parseFloat(right.style.left),y=parseFloat(right.style.top);
+   map.style.setProperty('--beamX',(x<35?23:x>65?77:50)+'%');map.style.setProperty('--beamY',(y<37?27:y>63?74:50)+'%');
+   map.classList.add('beam');speak((x<35?'왼쪽':x>65?'오른쪽':'가운데')+(y<37?' 위':y>63?' 아래':'')+'를 살펴봐!');return
+  }
+  right.classList.add('hint');if(q.hide)replay?.();else speak('반짝이는 곳에 있어!')};
  const help=document.createElement('button');help.textContent='💡 힌트';help.onclick=assist;$('steps').append(' ',help);
  for(const b of all)b.onclick=()=>{
   if(b.disabled)return;
@@ -1136,14 +1145,22 @@ function mapPlay(q){
    if(++tries===2)after(assist,1400);
    return
   }
-  clearTimers();stopBeats();replay=null;for(const a of all)a.disabled=true;
+  clearTimers();stopBeats();replay=null;map.classList.remove('beam');
+  if(remaining){
+   b.classList.remove('hint');b.classList.add('found');b.disabled=true;tone();
+   target=deck[remaining];right=all.find(b=>b.dataset.id===remaining);
+   remaining=null;tries=0;lit=false;
+   for(const a of all)if(a!==b){a.disabled=false;a.classList.remove('again')}
+   hint();speak('하나 찾았어! 이번엔 '+target.name+' 어디 있을까?');return
+  }
+  for(const a of all)a.disabled=true;
   b.classList.remove('hint');b.classList.add('found');tone(780,.2);
   promptText((q.hide?'까꿍! ':'찾았다! ')+target.name+'!',variety('found',['와, 찾았다! ','짜잔! ','여기 있었네! '])+kidLine(target));
   offerNextQuestion()
  }
 }
 games.find={
- title:'숨은그림찾기',guide:'koko',name:'코코',invite:'같은 그림을 찾아서 톡!',levels:[['🌼','쉬운 찾기'],['🔎','꼼꼼 찾기']],
+ title:'숨은그림찾기',guide:'koko',name:'코코',invite:'같은 그림을 찾아서 톡!',levels:[['🌼','쉬운 찾기'],['🔎','꼼꼼 찾기'],['🔦','두 개 찾기']],
  make(level){
   const spots=level?[[13,23],[46,24],[75,20],[29,51],[62,49],[87,57],[12,79],[48,80],[79,83]]:[[21,26],[73,25],[47,55],[18,79],[79,78]];
   const order=mix([0,1,2]),used=[];
@@ -1152,7 +1169,7 @@ games.find={
    const possible=mix(pool.filter(k=>deck[k]));
    const answer=freshFirst(possible.filter(k=>!used.includes(k)))[0];used.push(answer);
    const ids=mix([answer,...possible.filter(k=>k!==answer).slice(0,spots.length-1)]);
-   return {answer,render(){
+   return {answer,second:level===2?ids.find(x=>x!==answer):null,render(){
     const size=level?22:30;
     view.innerHTML='<div class="map '+place+'">'+backdrop(place)+spots.map(([x,y],j)=>{
      const id=ids[j],w=size-(level&&j%3===0?3:0);
