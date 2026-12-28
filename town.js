@@ -29,6 +29,18 @@ function imageOf(id,x,y,w,cls=''){
  const tmp=document.createElement('div');
  tmp.innerHTML='<svg><g>'+d.svg+'</g></svg>';
  tmp.querySelectorAll('.r').forEach((r,i)=>r.setAttribute('fill',swatch[paints[id]?.[i]]||'#ffcd70'));
+ if(['mong','pupu'].includes(id)&&/worried|smile|hungry/.test(cls)){
+  const mood=cls.includes('worried')?'sad':cls.includes('smile')?'glad':'hungry';
+  const mouth=tmp.querySelector('svg>g>g').lastElementChild;
+  if(mouth.tagName.toLowerCase()==='path')mouth.remove();
+  let change='';
+  if(mood==='sad'){
+   change='<path d="M173 234Q200 204 226 234" fill="none" stroke="#412945" stroke-width="7" stroke-linecap="round"/><path class="float" d="M281 107Q247 161 283 161Q313 157 281 107" fill="#92deff" stroke="#fff" stroke-width="4"/>'
+  }else if(mood==='glad'){
+   change='<path d="M152 211Q200 218 248 211Q205 267 152 211Z" fill="white" stroke="#3e314e" stroke-width="6" stroke-linejoin="round"/><path d="M180 214v13m20-13v18m20-18v13" stroke="#b4cee4" stroke-width="3"/>'+twinkleAt(253,213,.53);
+  }else change='<ellipse class="eager" cx="200" cy="223" rx="21" ry="16" fill="#792348" stroke="#362d41" stroke-width="5"/>';
+  tmp.querySelector('svg').insertAdjacentHTML('beforeend',change)
+ }
  return '<g transform="translate('+x+' '+y+') scale('+w/400+')"><g class="actor '+cls+'">'+tmp.querySelector('svg').innerHTML+'</g></g>'
 }
 const group=(x,y,art,css='')=>'<g transform="translate('+x+' '+y+')"><g class="'+css+'">'+art+'</g></g>';

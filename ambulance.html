@@ -1,14 +1,14 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>출동! 구급차</title><link rel="stylesheet" href="town.css?v=1"></head>
+<title>출동! 구급차</title><link rel="stylesheet" href="town.css?v=2"></head>
 <body><main>
-<nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="title"></strong><button id="sound">🔊 소리</button></nav>
+<nav><a href="index.html?v=town48" aria-label="놀이 홈">🏠 홈</a><strong id="title"></strong><button id="sound">🔊 소리</button></nav>
 <section><h1 id="prompt" aria-live="polite"></h1><div id="dots"></div>
 <button id="touch"><svg viewBox="0 0 760 472" aria-hidden="true" id="picture"></svg></button></section>
 <div id="actions"></div><footer><button id="again">🔊 다시 듣기</button><button id="restart">처음부터</button></footer>
 </main>
 <script src="designs.js?v=88c"></script><script src="shadow-art.js?v=88b"></script>
-<script src="town.js?v=1"></script>
+<script src="town.js?v=2"></script>
 <script>
 let oldCall;
 play(()=>{
@@ -21,20 +21,21 @@ play(()=>{
   const hospital='<rect x="483" y="74" width="262" height="254" rx="22" fill="#fffaf3" stroke="#39658b" stroke-width="7"/><rect x="551" y="186" width="115" height="141" rx="7" fill="#8bcfec"/><path d="M611 186v141" stroke="#3d5e80" stroke-width="6"/><path d="M609 92v71m-36-36h72" stroke="#ec4666" stroke-width="25"/>';
   let art=field('#b2eafc')+(index>=4?hospital:'<path d="M610 157V309" stroke="#965833" stroke-width="35"/><path d="M610 32Q515 26 533 108C473 137 528 245 596 207Q695 254 718 160Q721 112 684 100Q699 41 610 32" fill="#65bf70" stroke="#358254" stroke-width="6"/>')+
   '<rect y="343" width="760" height="130" fill="#8187a3"/><path d="M0 439H760" stroke="#fffbd2" stroke-width="12" stroke-dasharray="67 39"/>';
-  if(index<=2)art+=imageOf(who,466,122,248,'float');
+  if(index<=2)art+=imageOf(who,466,122,248,'float worried');
   const vx=[32,108,187,225,210,143][index];
-  const car=group(0,0,van+(index===3||index===4?imageOf(who,77,-100,81):'')+(index>0&&index<5?group(118,-153,'<path d="M-37 7l-23-18M0-10v-27M37 7l23-18" stroke="#ff633f" stroke-linecap="round" stroke-width="12"/>','glint'):''),index===1||index===4?'sweep':'');
+  const car=group(0,0,van+(index===3||index===4?imageOf(who,77,-100,81,'worried'):'')+(index>0&&index<5?group(118,-153,'<path d="M-37 7l-23-18M0-10v-27M37 7l23-18" stroke="#ff633f" stroke-linecap="round" stroke-width="12"/>','glint'):''),index===1||index===4?'sweep':'');
   art+=group(vx,381,car);
+  if(index===4)art+=group(vx+83,291,'<path d="M0 0L64 61" stroke="#39436e" stroke-width="12"/><rect x="26" y="21" width="19" height="18" fill="#ff6257" stroke="#fff" stroke-width="4"/>','pop');
   if(index===5)art+=imageOf(who,431,167,238,'hop')+imageOf('doc',279,149,217,'float');
   if(index===0)art+=group(260,100,'<rect x="-105" y="-66" width="213" height="119" rx="34" fill="white"/><text x="0" y="25" text-anchor="middle" font-size="74">☎️</text>','turn');
-  if(index===2)art+=group(370,326,'<path d="M-66 0H64L42-21M64 0L42 21" stroke="#fff" stroke-width="15" fill="none" stroke-linecap="round"/>','wobble');
+  if(index===2)art+=group(458,255,'<path d="M-66 0H64L42-21M64 0L42 21" stroke="#fff" stroke-width="15" fill="none" stroke-linecap="round"/>','wobble');
   return art
  }
  function next(){
   step(index,5);
   if(index===5){
    finish(view(),'병원에 도착했어!',names[who]+'야, 다 왔어! 선생님께 인사하자!');
-   const link=document.createElement('a');link.href='play.html?game=clinic&v=47&rescue='+who+'-'+visit;link.textContent='🩺 직접 진료';actions.append(link);return
+   const link=document.createElement('a');link.href='play.html?game=clinic&v=48&rescue='+who+'-'+visit;link.textContent='🩺 직접 진료';actions.append(link);return
   }
   const msg=['따르릉! '+place+'에서 전화가 왔어!',names[who]+'의 말 “'+complaint+'”',names[who]+'를 찾았어!','안전띠를 찰칵!','병원으로 출발!'][index];
   render(view(),msg);
