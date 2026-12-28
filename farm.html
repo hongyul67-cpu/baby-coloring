@@ -1,0 +1,44 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>꼬마 농장</title><link rel="stylesheet" href="town.css?v=1"></head>
+<body><main>
+<nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="title"></strong><button id="sound">🔊 소리</button></nav>
+<section><h1 id="prompt" aria-live="polite"></h1><div id="dots"></div>
+<button id="touch"><svg viewBox="0 0 760 472" aria-hidden="true" id="picture"></svg></button></section>
+<div id="actions"></div><footer><button id="again">🔊 다시 듣기</button><button id="restart">처음부터</button></footer>
+</main>
+<script src="designs.js?v=88c"></script><script src="shadow-art.js?v=88b"></script>
+<script src="town.js?v=1"></script>
+<script>
+let prevCrop;
+play(()=>{
+ let phase=0;
+ const crops=['딸기','당근','해바라기'];let crop=prevCrop=other([0,1,2],prevCrop);
+ function row(){
+  const sky=field(phase===2?'#c2dfed':'#b7ecfe')+'<path d="M0 330Q362 270 760 320V472H0Z" fill="#b37152"/><path d="M36 406Q395 358 721 405" fill="none" stroke="#884b39" stroke-width="9" stroke-linecap="round"/>';
+  const sun=phase===3?group(632,85,Array.from({length:10},(_,i)=>'<path transform="rotate('+36*i+')" d="M0-60v-23" stroke="#ffb634" stroke-width="12" stroke-linecap="round"/>').join(''),'spin'):'';
+  const harvest=group(350,46,'<path d="M-93 273C-110 64 109 64 93 273" stroke="#844b32" stroke-width="23" fill="none"/><path d="M-186 249H183L143 374H-144Z" fill="#e49841" stroke="#945036" stroke-width="8"/><path fill="none" d="M-164 279H166M-155 316H155M-148 352H148" stroke="#ffcb76" stroke-width="14"/>');
+  function produce(x,y){
+   if(!crop)return imageOf('strawberry',x-70,y-74,140,'pop');
+   if(crop===1)return group(x,y,'<path d="M0-26Q-60-90-29-97L1-56Q18-131 32-91L20-59Q78-95 62-65L16-20" fill="#53b953"/><path d="M-33-29Q-41-68 38-43L0 70Q-25 17-33-29" fill="#ff8e39" stroke="#953c2c" stroke-width="5"/><path d="M-30-14h27M20 12H-3" stroke="#bf5426" stroke-width="6"/>','pop');
+   return group(x,y,Array.from({length:11},(_,i)=>'<ellipse transform="rotate('+32.73*i+')" cx="0" cy="-44" rx="15" ry="29" fill="#ffdd43" stroke="#db912a" stroke-width="3"/>').join('')+'<circle r="39" fill="#995139"/><path d="M-18-10v4m35-4v4M-8 11q8 9 16 0" fill="none" stroke="#fff1bd" stroke-width="6" stroke-linecap="round"/>','pop')
+  }
+  if(phase===5)return sky+harvest+imageOf(friend,504,84,255,'hop')+[250,349,443].map((x,i)=>produce(x,258-i%2*65)).join('');
+  const water=phase===2?group(382,83,'<path d="M-85 8L-190-20L-93 57H39L55-15H-75Z" fill="#5a9cec" stroke="#406486" stroke-width="6"/><circle cx="65" cy="24" r="36" stroke="#406486" stroke-width="13" fill="none"/>'+[0,1,2,3].map(i=>group(-189+i*13,44+i%2*29,'<path d="M0-13Q-19 14 0 14Q19 14 0-13" fill="#3f96f4"/>','drop')).join(''),'wobble'):'';
+  return sky+sun+[181,382,580].map((x,i)=>{
+   const size=[0,0,.35,.75,1][phase];
+   return group(x,343,'<ellipse rx="85" ry="31" fill="#8b5037"/>'+(phase===0?'<ellipse rx="36" ry="16" fill="#663627"/>':phase===1?'<ellipse class="dropSeed" rx="15" ry="23" fill="#fff2c4" transform="rotate(32)"/>':'<g transform="scale('+size+')"><g class="pop"><path stroke="#39824b" stroke-width="15" d="M0 0V-132"/><path fill="#82cb49" stroke="#388b54" stroke-width="6" d="M0-38Q-83-24-82-104Q-13-110 0-38Q14-115 84-91Q59-31 0-38"/></g></g>'))+(phase===4?produce(x,183-19*(i%2)):'')
+  }).join('')+water
+ }
+ function go(){phase++;sound(330+phase*70,950);show()}
+ function show(){
+  if(phase===5)return finish(row(),crops[crop]+' 세 개를 수확했어!',crops[crop]+' 하나, 둘, 셋! 같이 키웠어!');
+  step(phase,5);
+  render(row(),['어떤 씨앗을 심을까?','흙으로 살살 덮어 줘!','새싹에 물을 줘!','햇살을 비춰 줘!',crops[crop]+' 바구니에 쏙!'][phase]);
+  act(go);
+  if(!phase)crops.forEach((c,i)=>choice(['🍓','🥕','🌻'][i],c,()=>{prevCrop=crop=i;go()},crop===i));
+  else choice(['','🪏','💦','☀️','🧺'][phase],['','흙 덮기','물 주기','햇빛 주기','수확하기'][phase],go)
+ }
+ show()
+})
+</script></body></html>
