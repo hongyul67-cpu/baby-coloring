@@ -202,7 +202,7 @@ function drawCard(holder,d,pc){
   const ink=st.map(s=>paintStroke(s,mid)).join('');
   holder.innerHTML=`<svg class="art" viewBox="0 0 400 400">${paintDefs(mid)}${mask}<g class="base">${d.svg}</g>${ink?`<g mask="url(#${mid})">${ink}</g>`:''}</svg>`;
   const a=tint(pc,.45),b=tint(pc,.75);
-  holder.querySelectorAll('.base .r').forEach((el,i)=>{el.style.fill=own?(cols[i]||'#fff'):(i%2?b:a)});
+  holder.querySelectorAll('.base .r').forEach((el,i)=>{el.dataset.i=i;el.style.fill=own?(cols[i]||'#fff'):(i%2?b:a)});
   if(own){divideArt(holder.firstElementChild,d,cols);applyFills(holder.firstElementChild,cols,mid)}
 }
 
@@ -296,6 +296,24 @@ function layout(){
 }
 addEventListener('resize',layout);
 
+function highFive(a,b){
+ const left=a.getBoundingClientRect(),right=b.getBoundingClientRect();
+ const x=left.x+left.width/2,y=left.y+left.height/2,dx=right.x+right.width/2-x,dy=right.y+right.height/2-y;
+ const fx=document.createElement('div');fx.className='highFive';
+ fx.style.cssText='position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden';
+ document.body.append(fx);
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ for(const dir of [-1,1,0]){
+  const el=document.createElement('span');el.textContent=dir?'🖐️':'✨';
+  el.style.cssText='position:absolute;left:'+(x+dx/2)+'px;top:'+(y+dy/2)+'px;font-size:clamp(30px,7vmin,68px);translate:-50% -50%;filter:drop-shadow(0 3px 3px #55364238)';
+  fx.append(el);
+  if(!el.animate||still){if(dir)el.hidden=true;continue}
+  const outward='translate('+dx*dir/2+'px,'+dy*dir/2+'px) scale('+dir+',1)';
+  const clap='translateX('+dir*32+'%) scale('+dir+',1) rotate(16deg)';
+  el.animate(dir?[{transform:outward},{transform:clap,offset:.39},{transform:clap,offset:.62},{transform:outward,opacity:0}]:[{opacity:0},{opacity:0,offset:.3},{opacity:1,scale:1.4,offset:.51},{opacity:0,scale:1.8}],{duration:800,fill:'both'})
+ }
+ setTimeout(()=>fx.remove(),820)
+}
 function tap(c){
   if(busy||c.classList.contains('got')||c.classList.contains('open'))return;
   /* 틀린 두 장이 열려 있을 때 다른 카드를 누르면 바로 덮고 새로 엶 */
@@ -310,7 +328,7 @@ function tap(c){
     busy=true;
     later(()=>{
       a.classList.add('got');b.classList.add('got');a.classList.remove('open');b.classList.remove('open');openC=[];
-      found++;renderStars();[0,2,4].forEach((k,j)=>later(()=>beep(k+4,.15),j*110));
+      highFive(a,b);found++;renderStars();[0,2,4].forEach((k,j)=>later(()=>beep(k+4,.15),j*110));
       // 카드 위를 눌렀다면 그 카드를 다음 짝의 첫 장으로 연다.
       if(found===pairs)celebrateRound();
       tapNext.offer(found===pairs?'새 카드':'다음 짝',target=>{
