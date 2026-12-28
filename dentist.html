@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>괴물 치과</title><link rel="stylesheet" href="town.css?v=1"></head>
+<body><main>
+<nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="title"></strong><button id="sound">🔊 소리</button></nav>
+<section><h1 id="prompt" aria-live="polite"></h1><div id="dots"></div>
+<button id="touch"><svg viewBox="0 0 760 472" aria-hidden="true" id="picture"></svg></button></section>
+<div id="actions"></div><footer><button id="again">🔊 다시 듣기</button><button id="restart">처음부터</button></footer>
+</main>
+<script src="designs.js?v=88c"></script><script src="shadow-art.js?v=88b"></script>
+<script src="town.js?v=1"></script>
+<script>
+let oldTooth;
+play(()=>{
+ let phase=0,flavour='#54cfbf';
+ const bad=oldTooth=other([0,1,2,3],oldTooth);
+ function mouth(){
+  const back='<rect width="760" height="472" fill="#d4f2f9"/><rect x="34" y="24" width="692" height="422" rx="80" fill="#9adfc7"/>';
+  if(!phase||phase===6)return back+imageOf(friend,148,5,456,phase?'hop':'float')+(phase?twinkleAt(439,267)+twinkleAt(311,274,.7):group(495,112,'<path d="M-25 44L-58 78L-46 22" fill="white"/><rect x="-36" y="-61" rx="35" width="175" height="115" fill="#fff"/><text font-size="72" x="10" y="22">🦷</text>','wobble'));
+  let a=back+'<rect x="54" y="50" width="652" height="370" rx="173" fill="#e66d88" stroke="#753951" stroke-width="9"/><rect x="82" y="78" width="596" height="313" rx="142" fill="#682e52"/><ellipse cx="378" cy="318" rx="182" ry="74" fill="#fa7991"/>';
+  for(let i=0;i<8;i++){
+   const x=204+i%4*117,y=i<4?137:329;
+   a+=group(x,y,'<rect x="-54" y="-60" width="108" height="120" rx="34" fill="white" stroke="#743c59" stroke-width="6"/><path d="M-32 33q28 13 60 1" fill="none" stroke="#d9effa" stroke-width="10" stroke-linecap="round"/>'+
+    (i===bad&&phase<=2?'<path fill="#824949" d="M-26-24Q-10-43 5-19C37-25 35 25 3 19Q-20 33-24-6Z"/><path d="M-13-6h4m11 0h4" stroke="white" stroke-width="6" stroke-linecap="round"/>':(i===bad?twinkleAt(0,-2,.78):''))+
+    (i===6&&phase<4?'<path fill="#ffbb3c" d="M-41-21Q14-48 21-12L5 10Q-15 24-41 8Z"/>':''))
+  }
+  const focus=204+bad*117;
+  if(phase===1)a+=group(focus,137,'<path d="M22 54l51 131" stroke="#5f6199" stroke-width="24" stroke-linecap="round"/><circle r="69" fill="#8bdbff33" stroke="#e4faff" stroke-width="13"/><circle r="77" stroke="#7373ab" fill="none" stroke-width="5"/>','float');
+  if(phase===2||phase===3)a+=group(phase===2?focus:438,phase===2?160:328,'<rect x="-54" y="-13" width="108" height="50" rx="9" stroke="#40506c" stroke-width="4" fill="white"/><path stroke="#aecadd" stroke-width="5" d="M-30-12v37M-10-12v37M10-12v37M30-12v37"/><rect x="-59" y="22" width="260" height="30" rx="15" fill="'+flavour+'" stroke="#354768" stroke-width="5"/>','scrub');
+  if(phase===3||phase===4)a+=soapPuffs(206,196,10)+soapPuffs(265,308,6);
+  if(phase===5)a+=twinkleAt(334,134)+twinkleAt(511,293)+twinkleAt(197,312);
+  return a
+ }
+ function go(){sound(580,phase===4?1180:260,.21);phase++;draw()}
+ function draw(){
+  if(phase===6)return finish(mouth(),'반짝반짝, 이가 빛나!','활짝 웃어 봐. 이! 함께 닦으니 신난다!');
+  step(phase,6);
+  const text=[names[friend]+'의 이를 볼까?','까만 점을 찾았어!','윗니를 치카치카!','아랫니도 쓱싹쓱싹!','물을 머금고 우르르, 퉤!','활짝 웃어 볼까?'][phase];
+  render(mouth(),text,phase===1?text+' 칫솔 색을 골라 줘!':text);
+  act(go);
+  if(phase===1)for(const [icon,label,c] of [['🔵','파란 칫솔','#63adfa'],['🟡','노란 칫솔','#ffda49'],['🟣','보라 칫솔','#ae97ee']])choice(icon,label,()=>{flavour=c;go()});
+  else choice(['🪞','','🪥','🪥','🥛','😊'][phase],['입 벌리기','','윗니 닦기','아랫니 닦기','헹구기','미소 짓기'][phase],go)
+ }
+ draw()
+})
+</script></body></html>
