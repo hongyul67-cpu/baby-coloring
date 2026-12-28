@@ -15,5 +15,10 @@ const tapNext=(()=>{
   if(!advance||e.target.closest('.gtop a,.gtop button,#gear'))return;
   const go=advance;clear();e.preventDefault();e.stopPropagation();go(e.target)
  },true);
+ const result=document.getElementById('win');
+ result.addEventListener('click',e=>{
+  if(!result.classList.contains('on')||e.target.closest('.btns button,.btns a'))return;
+  document.getElementById('winAgain').click()
+ });
  return {offer,clear}
 })();

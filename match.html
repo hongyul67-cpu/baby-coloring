@@ -70,7 +70,8 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 
 /* 다 찾았어요 */
 #win{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:50;background:rgba(238,247,255,.6);padding:16px}
-#win.on{display:flex}
+#win.on{display:flex;cursor:pointer}
+#win .replayTip{font-size:clamp(15px,2.7vw,20px);color:#165e54;font-weight:800;margin:6px auto 12px}
 #win .box{background:#fff;border:6px solid #ffd36b;border-radius:30px;padding:20px 24px;text-align:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1);box-shadow:0 10px 30px rgba(0,0,0,.15);max-width:520px;width:100%}
 #win .msg{font-size:clamp(30px,7vw,52px);font-weight:900;margin-bottom:6px}
 #win .got{font-size:18px;color:#6b5435;margin-bottom:14px}
@@ -117,7 +118,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 <!-- ===== 처음 화면 ===== -->
 <section id="start">
   <div class="toprow">
-    <a class="ib" href="index.html?v=tap4" title="놀이 홈">🏠</a>
+    <a class="ib" href="index.html?v=tap5" title="놀이 홈">🏠</a>
     <span class="medal" id="medal"></span>
   </div>
   <h1>🃏 짝 맞추기</h1>
@@ -132,7 +133,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 <!-- ===== 게임 화면 ===== -->
 <section id="game">
   <div class="gtop">
-    <a class="ib" href="index.html?v=tap4" title="놀이 홈">🏠</a><button class="ib" id="back" title="단계 고르기" style="font-size:15px;font-weight:bold;width:49px">단계</button>
+    <a class="ib" href="index.html?v=tap5" title="놀이 홈">🏠</a><button class="ib" id="back" title="단계 고르기" style="font-size:15px;font-weight:bold;width:49px">단계</button>
     <div class="stars" id="stars"></div>
     <button class="ib" id="again" title="새로 섞기">🔀</button>
   </div>
@@ -141,11 +142,12 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 
 <div id="win"><div class="box">
   <div class="msg">다 찾았어요! 🎉</div>
+  <p class="replayTip">👆 화면 어디든 톡! 새로 한 판</p>
   <div class="got" id="winGot"></div>
   <div class="btns">
     <button class="big" id="winAgain">🔁 또 하기</button>
     <button class="big blue" id="winNext">⬆️ 카드 더 많이</button>
-    <a class="big pink" href="index.html?v=tap4">🏠 놀이 홈</a><button class="big" id="winHome">단계 고르기</button>
+    <a class="big pink" href="index.html?v=tap5">🏠 놀이 홈</a><button class="big" id="winHome">단계 고르기</button>
   </div>
 </div></div>
 
@@ -169,7 +171,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 
 <script src="designs.js?v=88c"></script>
 <script src="parts.js?v=2"></script>
-<script src="tap-next.js?v=1"></script>
+<script src="tap-next.js?v=2"></script>
 <script>
 /* ================= 저장 ================= */
 const MKEY='baby-match-v1';
@@ -256,17 +258,21 @@ function pickDesigns(n){
   /* 같은 동물의 다른 모양(강아지·강아지 얼굴)은 한 판에 같이 안 나오게 */
   const fam=d=>d.g||d.id,seen=new Set(),out=[];
   const take=l=>{for(const d of shuffle(l.slice())){if(out.length>=n)break;if(seen.has(fam(d)))continue;seen.add(fam(d));out.push(d)}};
+  const previous=new Set(cards.map(c=>fam(c.d)));
+  take(pool(opt.folder).filter(d=>!previous.has(fam(d))));
   take(pool(opt.folder));
   if(out.length<n)take(D);                          /* 폴더 그림이 모자라면 다른 그림으로 채움 */
   return out;
 }
 function newGame(){
+  document.querySelectorAll('.cf').forEach(el=>el.remove());
   tapNext.clear();peekEl.classList.remove('on');
   timers.forEach(clearTimeout);timers=[];
   const L=LEVELS[opt.level]||LEVELS[0];
   pairs=L.n/2;found=0;openC=[];busy=false;tries=0;
   const picks=pickDesigns(pairs);
   const deck=shuffle(picks.flatMap((d,i)=>[{d,i},{d,i}]));
+  if(cards.length===deck.length&&deck.every((x,i)=>x.d.id===cards[i].d.id))deck.push(deck.shift());
   board.querySelectorAll('.card').forEach(c=>c.remove());
   cards=deck.map(({d,i})=>{
     const c=document.createElement('div');c.className='card';c.dataset.k=i;
