@@ -1,0 +1,43 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>알 깨기</title><link rel="stylesheet" href="town.css?v=1"></head>
+<body><main>
+<nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="title"></strong><button id="sound">🔊 소리</button></nav>
+<section><h1 id="prompt" aria-live="polite"></h1><div id="dots"></div>
+<button id="touch"><svg viewBox="0 0 760 472" aria-hidden="true" id="picture"></svg></button></section>
+<div id="actions"></div><footer><button id="again">🔊 다시 듣기</button><button id="restart">처음부터</button></footer>
+</main>
+<script src="designs.js?v=88c"></script><script src="shadow-art.js?v=88b"></script>
+<script src="town.js?v=1"></script>
+<script>
+let previous;
+play(()=>{
+ const groups=[['chick','duck','penguin'],['dino','frog','turtle'],['pupu','mong','bongi']];
+ const paintsEgg=['#ffe485','#96e0c5','#debcff'];
+ let nest=counter%3,phase=0,baby;
+ const chooseEgg=i=>{nest=i;baby=previous=other(groups[i],previous)};
+ chooseEgg(nest);
+ const shells=()=>{
+  const edge='M-121 11L-89-16L-55 15L-21-24L16 8L52-20L87 17L119-2';
+  const color=paintsEgg[nest];
+  const top='<path d="'+edge+'C106-168-47-244-109-62Q-121-26-121 11Z" fill="'+color+'" stroke="#684760" stroke-width="7"/><ellipse cx="-49" cy="-94" rx="17" ry="27" fill="#fff9" transform="rotate(24 -49 -94)"/><circle cx="57" cy="-52" r="24" fill="#fff8"/>';
+  const base='<path d="'+edge+'C134 189-133 194-121 11Z" fill="'+color+'" stroke="#684760" stroke-width="7"/><g fill="#fff9"><circle cx="-64" cy="53" r="21"/><circle cx="21" cy="92" r="17"/><circle cx="63" cy="49" r="14"/></g>';
+  const cracks='<path fill="none" stroke="#674562" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" d="M-45-121L-9-90L-41-68L-2-33'+(phase>1?'L29-3L-6 38L53 90M29-3L63-23L110 18':'')+'"/>';
+  const whole='<path d="M-121 11C-120-170 31-254 106-58C195 191-133 205-121 11Z" stroke="#674562" stroke-width="7" fill="'+color+'"/><ellipse cx="-46" cy="-92" rx="14" ry="24" fill="#fff9"/><circle cx="56" cy="-50" r="23" fill="#fff7"/><circle cx="-54" cy="58" r="20" fill="#fff9"/><circle cx="47" cy="68" r="19" fill="#fff9"/>';
+  const yard=field('#ffebca','#b8e28f')+'<ellipse cx="380" cy="389" rx="282" ry="62" fill="#866443"/><ellipse cx="380" cy="371" rx="266" ry="56" fill="#c88a49"/>';
+  const grass=Array.from({length:13},(_,i)=>group(136+i*40,390+Math.sin(i*.26)*31,'<path d="M-26-13Q0-7 26 7M-17 8L17-12" fill="none" stroke="'+(i%2?'#ffd087':'#e7ac59')+'" stroke-width="11" stroke-linecap="round"/>')).join('');
+  if(phase<3)return yard+group(380,236,whole+(phase?cracks:''),phase?'turn':'wobble')+grass;
+  return yard+imageOf(baby,phase===3?227:188,phase===3?60:7,phase===3?306:384,phase===3?'pop':'hop')+
+    (phase===3?group(380,198,top)+group(380,270,base):group(146,321,'<g transform="scale(.56) rotate(52)">'+base+'</g>','pop')+group(598,308,'<g transform="scale(.63) rotate(121)">'+top+'</g>','pop'))+grass
+ };
+ function go(){phase++;sound(280+phase*170,272,.09);draw()}
+ function draw(){
+  if(phase===4){const name=D.find(d=>d.id===baby).name;return finish(shells(),'안녕, '+name+'!',random(['반가워! 아기 친구가 나왔어.','까꿍! 안에서 기다렸어.'])+' '+name+'!')}
+  step(phase,4);
+  render(shells(),['어느 알을 깨울까?','톡! 금이 생겼어!','쩌적! 안에서 움직여!','빼꼼, 누구일까?'][phase]);act(go);
+  if(!phase)['🐣','🌿','💫'].forEach((icon,i)=>choice(icon,['햇살 알','숲속 알','별빛 알'][i],()=>{chooseEgg(i);go()},nest===i));
+  else choice('🥚',phase===3?'까꿍!':'톡톡!',go)
+ }
+ draw()
+})
+</script></body></html>
