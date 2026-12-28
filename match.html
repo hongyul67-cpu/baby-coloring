@@ -152,6 +152,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 </div>
 
 <script src="designs.js?v=88c"></script>
+<script src="spark.js?v=35"></script>
 <script src="parts.js?v=2"></script>
 <script src="tap-next.js?v=3"></script>
 <script>
@@ -198,11 +199,11 @@ function drawCard(holder,d,pc){
   const cols=colored[d.id]||[],n=partCount(d),own=cols.filter(c=>c&&c!=='#ffffff').length*2>=n,st=own?(pens[d.id]||[]):[];
   const mid='mm'+(++maskN);
   const mask=st.length?`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="420"><rect x="-10" y="-10" width="420" height="420" fill="#fff"/><g class="mk">${d.svg}</g></mask>`:'';
-  const ink=st.map(s=>`<path d="${s[2]}" stroke="${s[0]}" stroke-width="${s[1]}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
-  holder.innerHTML=`<svg class="art" viewBox="0 0 400 400">${mask}<g class="base">${d.svg}</g>${ink?`<g mask="url(#${mid})">${ink}</g>`:''}</svg>`;
+  const ink=st.map(s=>paintStroke(s,mid)).join('');
+  holder.innerHTML=`<svg class="art" viewBox="0 0 400 400">${paintDefs(mid)}${mask}<g class="base">${d.svg}</g>${ink?`<g mask="url(#${mid})">${ink}</g>`:''}</svg>`;
   const a=tint(pc,.45),b=tint(pc,.75);
   holder.querySelectorAll('.base .r').forEach((el,i)=>{el.style.fill=own?(cols[i]||'#fff'):(i%2?b:a)});
-  if(own)divideArt(holder.firstElementChild,d,cols);
+  if(own){divideArt(holder.firstElementChild,d,cols);applyFills(holder.firstElementChild,cols,mid)}
 }
 
 /* ================= 처음 화면 ================= */

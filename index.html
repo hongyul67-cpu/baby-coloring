@@ -164,6 +164,11 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
   #printArea{display:block!important}
   body.printall .pg{margin:0;padding:0;width:186mm;height:268mm;box-shadow:none}
 }
+.fxbar{display:flex;gap:6px;justify-content:center;align-items:center;padding:0 4px 6px}
+.fxbar button{padding:0;border:2px solid #ead8be;background:white;width:clamp(46px,10vw,70px);height:44px;border-radius:17px;font-size:25px;touch-action:manipulation}
+.fxbar button[aria-pressed=true]{border:3px solid #205461;background:#ffe196}
+@media(orientation:landscape){.sw{width:min(5.45vw,calc((100dvh - 218px)/6),72px)}}
+@media(orientation:landscape) and (max-height:530px){.sw{width:min(5vw,calc((100dvh - 170px)/4))}.fxbar button{height:35px;font-size:20px}}
 </style>
 </head>
 <body>
@@ -172,7 +177,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <section id="gallery">
   <h1><span>🖍️</span> 아기 놀이 <span>🎨</span></h1>
   <p class="sub">그림 88장 · 색깔 35개 · 마음껏 칠해 봐요!</p>
-  <div class="games"><a class="big blue" href="match.html?v=tap6">🃏 짝 맞추기</a><a class="big pink" href="shadow.html?v=tap6">👤 그림자 맞추기</a><a class="big clinic" href="play.html?game=clinic&amp;v=34">🩺 꼬마 괴물 병원</a><a class="big numbers" href="play.html?game=num&amp;v=32">🔢 숫자 놀이</a><a class="big letters" href="play.html?game=ko&amp;v=32">가 한글 놀이</a><a class="big find" href="play.html?game=find&amp;v=32">🔎 숨은그림찾기</a><a class="big hide" href="play.html?game=hide&amp;v=32">🌳 숨바꼭질</a><a class="big sounds" href="play.html?game=sound&amp;v=32">👂 소리 찾기</a><a class="big colors" href="play.html?game=color&amp;v=32">🎨 색깔 찾기</a></div>
+  <div class="games"><a class="big blue" href="match.html?v=35">🃏 짝 맞추기</a><a class="big pink" href="shadow.html?v=35">👤 그림자 맞추기</a><a class="big clinic" href="play.html?game=clinic&amp;v=34">🩺 꼬마 괴물 병원</a><a class="big numbers" href="play.html?game=num&amp;v=32">🔢 숫자 놀이</a><a class="big letters" href="play.html?game=ko&amp;v=32">가 한글 놀이</a><a class="big find" href="play.html?game=find&amp;v=32">🔎 숨은그림찾기</a><a class="big hide" href="play.html?game=hide&amp;v=32">🌳 숨바꼭질</a><a class="big sounds" href="play.html?game=sound&amp;v=32">👂 소리 찾기</a><a class="big colors" href="play.html?game=color&amp;v=32">🎨 색깔 찾기</a></div>
   <h2 style="text-align:center;margin:20px auto 12px;font-size:20px">🎨 색칠놀이</h2><div class="folders" id="folders"></div>
   <div class="grid" id="grid"></div>
   <p class="adulthint">어른 메뉴(인쇄·지우기·소리)는 오른쪽 아래 ⚙️ 를 1초 꾹 누르세요</p>
@@ -214,6 +219,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
     <div class="ttl" id="ttl"></div>
     <button class="ib" id="undo" title="되돌리기">↩️</button>
   </div>
+  <div class="fxbar"><button aria-label="무지개" data-fx="rain">🌈</button><button aria-label="반짝이" data-fx="shine">✨</button><button aria-label="별 도장" data-fx="별">⭐</button><button aria-label="하트 도장" data-fx="하트">💗</button><button aria-label="발바닥 도장" data-fx="발바닥">🐾</button></div>
   <div class="stage">
     <div class="canvas"><button type="button" id="trace" aria-label="점선 따라 그리기" aria-pressed="false">〰️ 점선</button><div class="holder" id="holder"></div></div>
     <div class="pal" id="pal"></div>
@@ -224,6 +230,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <div id="printArea"></div>
 
 <script src="designs.js?v=88c"></script>
+<script src="spark.js?v=35"></script>
 <script src="parts.js?v=2"></script>
 <script src="shadow-art.js?v=parts88"></script>
 <script>
@@ -288,9 +295,9 @@ let maskN=0;
 function draw(holder,d,colors,strokes,live){
   const ink=strokes&&strokes.length,mid='mk'+(++maskN);
   const mask=(ink||live)?`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="420"><rect x="-10" y="-10" width="420" height="420" fill="#fff"/><g class="mk">${d.svg}</g></mask>`:'';
-  holder.innerHTML=`<svg class="art" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${mask}<g class="base">${d.svg}</g><g class="ink"${mask?` mask="url(#${mid})"`:''}>${ink?strokes.map(inkPath).join(''):''}</g></svg>`;
+  holder.innerHTML=`<svg class="art" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${paintDefs(mid)}${mask}<g class="base">${d.svg}</g><g class="ink"${mask?` mask="url(#${mid})"`:''}>${ink?strokes.map(s=>paintStroke(s,mid)).join(''):''}</g></svg>`;
   holder.querySelectorAll('.base .r').forEach((el,i)=>{el.dataset.i=i;const c=colors&&colors[i];if(c)el.style.fill=c});
-  divideArt(holder.firstElementChild,d,colors);
+  divideArt(holder.firstElementChild,d,colors);applyFills(holder.firstElementChild,colors,mid);
   return holder.firstElementChild;
 }
 function regionCount(d){return partCount(d)}
@@ -325,6 +332,21 @@ function renderGallery(){
 }
 
 /* ================= 색칠 화면 ================= */
+let stampType='';
+const fxBtns=document.querySelectorAll('.fxbar button');
+function syncDecor(){
+ for(const b of fxBtns)b.setAttribute('aria-pressed',b.dataset.fx===stampType||b.dataset.fx===color);
+ for(const x of pal.children){x.classList.toggle('sel',x.dataset.c===color);x.setAttribute('aria-pressed',x.dataset.c===color)}
+}
+for(const b of fxBtns)b.onclick=()=>{
+ const key=b.dataset.fx;
+ if(shapes[key]){
+  if(color===WHITE)color=COLORS[0];
+  setMode('fill');stampType=key;
+  document.getElementById('mFill').classList.remove('sel');
+ }else color=color===key?COLORS[0]:key;
+ syncDecor();beep(4,.12)
+};
 let cur=0,color=COLORS[0],undoStack=[],soundOn=true,celebrated=false,svgEl=null;
 const pal=document.getElementById('pal');
 COLORS.forEach((c,i)=>{
@@ -334,7 +356,7 @@ COLORS.forEach((c,i)=>{
   b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',c===color);
   if(c===WHITE)b.textContent='🧽';
   b.onclick=()=>{
-    color=c;beep(i%14,.05);
+    color=c;if(c===WHITE&&stampType)setMode('fill');syncDecor();beep(i%14,.05);
     for(const x of pal.children){
       x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);
     }
@@ -449,14 +471,14 @@ function onTap(e){
   const d=D[cur],i=+el.dataset.i,cols=store[d.id]||(store[d.id]=[]);
   const prev=cols[i]||WHITE;if(prev===color)return;
   undoStack.push([i,prev]);
-  cols[i]=color;el.style.fill=color;save();responseToMark();
-  beep(COLORS.indexOf(color),0.12);
+  cols[i]=color;el.style.fill=paintValue(color,svgEl.dataset.paint);save();responseToMark();
+  beep(Math.max(0,COLORS.indexOf(color)),0.12);
   if(!celebrated&&isDone(d,cols)){celebrated=true;cheer()}
 }
 /* ---- 칠하기(🪣) / 펜(✏️) ---- */
 let mode='fill',stroke=null;
 function setMode(m){
-  mode=m;ui.mode=m;saveUi();if(m!=='pen')closeDots();
+  mode=m;stampType='';syncDecor();ui.mode=m;saveUi();if(m!=='pen')closeDots();
   document.getElementById('mFill').classList.toggle('sel',m==='fill');
   document.getElementById('mPen').classList.toggle('sel',m==='pen');
   document.getElementById('paint').classList.toggle('pen',m==='pen');
@@ -465,17 +487,24 @@ document.getElementById('mFill').onclick=()=>{setMode('fill');beep(0,0.06)};
 document.getElementById('mPen').onclick=()=>{setMode('pen');beep(4,0.06)};
 function svgPt(e){const m=svgEl.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [Math.round(p.x*2)/2,Math.round(p.y*2)/2]}
 function onDown(e){
+  if(stampType){
+    e.preventDefault();
+    const pt=svgPt(e).map(a=>Math.min(373,Math.max(27,a))),s=[color,'stamp',stampType,...pt],id=D[cur].id;
+    if(color===WHITE)return;
+    (pen[id]||(pen[id]=[])).push(s);svgEl.querySelector('.ink').insertAdjacentHTML('beforeend',paintStroke(s,svgEl.dataset.paint));
+    savePen();undoStack.push(['pen']);beep(7,.13);paintSay(stampType+' 도장, 콕!');return
+  }
   if(mode==='fill')return onTap(e);
   e.preventDefault();
   if(stroke)return;                       /* 손가락 두 개면 첫 손가락만 */
   try{svgEl.setPointerCapture(e.pointerId)}catch(_){}
   const p=svgPt(e),el=document.createElementNS('http://www.w3.org/2000/svg','path');
-  el.setAttribute('stroke',color);el.setAttribute('stroke-width',PEN_W);el.setAttribute('fill','none');
+  el.setAttribute('stroke',paintValue(color,svgEl.dataset.paint));el.setAttribute('stroke-width',PEN_W);el.setAttribute('fill','none');
   el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');
   stroke={id:e.pointerId,pts:[p],el,c:color};traceMark(p);
   el.setAttribute('d',`M${p[0]} ${p[1]} L${p[0]+.1} ${p[1]}`);
   svgEl.querySelector('.ink').appendChild(el);
-  beep(COLORS.indexOf(color),0.05);
+  beep(Math.max(0,COLORS.indexOf(color)),0.05);
 }
 function onMove(e){
   if(!stroke||e.pointerId!==stroke.id)return;
@@ -500,7 +529,7 @@ document.getElementById('undo').onclick=()=>{
   const u=undoStack.pop();if(!u)return;
   if(u[0]==='pen'){const a=pen[D[cur].id]||[];a.pop();savePen();const g=svgEl.querySelector('.ink');if(g.lastElementChild)g.lastElementChild.remove();return}
   const d=D[cur],cols=store[d.id]||[];
-  cols[u[0]]=u[1];const el=svgEl.querySelector(`.base .r[data-i="${u[0]}"]`);if(el)el.style.fill=u[1];save();
+  cols[u[0]]=u[1];const el=svgEl.querySelector(`.base .r[data-i="${u[0]}"]`);if(el)el.style.fill=paintValue(u[1],svgEl.dataset.paint);save();
   if(!isDone(d,cols))celebrated=false;
 };
 function goHome(){

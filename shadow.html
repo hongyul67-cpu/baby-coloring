@@ -233,6 +233,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 </div>
 
 <script src="designs.js?v=88c"></script>
+<script src="spark.js?v=35"></script>
 <script src="parts.js?v=2"></script>
 <script src="tap-next.js?v=3"></script>
 <script src="shadow-art.js?v=parts88"></script>
@@ -300,12 +301,12 @@ function picSvg(d){
   if(d.art&&!own)return portrait(d);
   const mid='sm'+(++maskN);
   const mask=st.length?`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="420"><rect x="-10" y="-10" width="420" height="420" fill="#fff"/><g class="mk">${d.svg}</g></mask>`:'';
-  const ink=st.map(s=>`<path d="${s[2]}" stroke="${s[0]}" stroke-width="${s[1]}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  const ink=st.map(s=>paintStroke(s,mid)).join('');
   const t=document.createElement('div');
-  t.innerHTML=`<svg class="art" viewBox="0 0 400 400">${mask}<g class="base">${d.svg}</g>${ink?`<g mask="url(#${mid})">${ink}</g>`:''}</svg>`;
+  t.innerHTML=`<svg class="art" viewBox="0 0 400 400">${paintDefs(mid)}${mask}<g class="base">${d.svg}</g>${ink?`<g mask="url(#${mid})">${ink}</g>`:''}</svg>`;
   const colors=paints[d.id];
   t.querySelectorAll('.base .r').forEach((el,i)=>{el.style.fill=own?(cols[i]||'#fff'):(swatch[colors?.[i]]||'#ffe2a0')});
-  if(own)divideArt(t.firstElementChild,d,cols);
+  if(own){divideArt(t.firstElementChild,d,cols);applyFills(t.firstElementChild,cols,mid)}
   return t.innerHTML;
 }
 function usePaint(d){
