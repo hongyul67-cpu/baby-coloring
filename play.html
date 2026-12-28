@@ -527,7 +527,7 @@ function memoryCard(done){
  card.onclick=()=>{
   card.firstChild.classList.remove('bounce');void card.offsetWidth;card.firstChild.classList.add('bounce');
   const line=done?end:before;
-  promptText(line);
+  promptText(line,done?line+' '+phrase('thanks',['선생님, 고마워요!','또 놀러 올게요!','정말 다정해요!','다음에 또 만나요!']):line);
  };
  view.append(card)
 }
@@ -552,7 +552,7 @@ function arrive(first=false){
  story=mix(unplayed.length?unplayed:pool)[0];visits.push(story);
  lastCase=story;lastGuest=patient;
  try{sessionStorage.setItem('lastVisit',JSON.stringify([patient,story]))}catch{}
- step=0;stickers=[];illustrate();
+ step=0;sequence=[];stickers=[];illustrate();
  const [name,kind]=patients[patient],issue=cases[story][1];
  paintLink(patient,name);
  const intro=phrase('knock',['똑똑!','딩동!','저기요!','안녕!']);
@@ -601,6 +601,11 @@ function caseList(i){
  const a=document.createElement('button');a.textContent='‹ 다른 이야기';a.onclick=depart;$('steps').append(a)
 }
 function startCase(k){
+ // 직접 고른 친구와 증상도 다음 방문 추첨에서 제외한다.
+ waiting=waiting.filter(id=>id!==patient);
+ lastGuest=patient;lastCase=k;
+ if(!visits.includes(k))visits.push(k);
+ try{sessionStorage.setItem('lastVisit',JSON.stringify([patient,k]))}catch{}
  story=k;step=0;sequence=cases[k][3].split(' ');stickers=[];sceneStep()
 }
 function current(){
@@ -696,7 +701,7 @@ function heartbeat(belly){
 $('audio').addEventListener('click',()=>{if(muted)stopBeats();else if(replay)replay()});
 $('repeat').onclick=()=>{if(muted)$('audio').click();else if(replay)replay();else speak(last)};
 function sceneStep(){
- clearWard();if(step>=sequence.length)return completed();
+ clearWard();
  dots(step,sequence.length);illustrate();
  const [key,where]=current();
  if(specialSteps.includes(key))return activity(key);
@@ -758,10 +763,13 @@ document.addEventListener('click',e=>{
  const go=screenAdvance;cancelAdvance();e.preventDefault();e.stopPropagation();go()
 },true);
 function nextButton(wait=480){
- const last=step+1===sequence.length;
- const next=button('다음',last?'다 돌봤어요!':'다음 →',nextStep);
+ if(step+1===sequence.length){
+  completeVisit(wait);
+  return
+ }
+ const next=button('다음','다음 →',nextStep);
  next.classList.add('primary','nextCare');
- enableAdvance(nextStep,wait,last?'다 돌봤어요':'다음',next)
+ enableAdvance(nextStep,wait,'다음',next)
 }
 function reading(html){
  let out=$('reading');if(!out){out=document.createElement('div');out.id='reading';view.append(out)}out.innerHTML=html
@@ -904,16 +912,20 @@ function ending(){
   button('다른 결말','📖 다른 결말',ending);button('별 모음','⭐ 별 모음',book)
  })
 }
-function completed(){
- room();const el=$('patient');el.insertAdjacentHTML('beforeend',stickers.join('')+'<span class="hug">💗</span>');el.className='bounce';
- if(!album.includes(story)){album.push(story);try{localStorage.setItem('clinic-badges-1',JSON.stringify(album))}catch{}}
+function completeVisit(wait){
+ // 마지막 치료 장면은 유지하고 별을 바로 저장한다.
+ if(!album.includes(story)){
+  album.push(story);
+  try{localStorage.setItem('clinic-badges-1',JSON.stringify(album))}catch{}
+ }
  $('steps').textContent='⭐ '+album.length+' / '+cases.length;
+ const nextGuest=()=>arrive();
+ const next=button('다음 친구','🐾 다음 친구',nextGuest);
+ next.classList.add('primary');
+ button('이야기 계속','📖 이야기 계속',ending);
+ button('별 모음','⭐ 별 모음',book);
  memoryCard(true);
- enableAdvance(()=>arrive(),1100,'다음 친구');
- const result=visitLines[story][2];
- promptText(result,result+' '+phrase('thanks',['선생님, 고마워요!','또 놀러 올게요!','정말 다정해요!','다음에 또 만나요!']));
- button('이야기 계속','📖 이야기 계속',ending).classList.add('primary');
- button('다음 친구','🐾 다음 친구',()=>arrive());button('별 모음','⭐ 별 모음',book)
+ enableAdvance(nextGuest,wait,'다음 친구',next)
 }
 // 한 판은 다섯 번. 듣기·그림·말을 다시 살펴볼 수 있게 한다.
 function mix(a){
