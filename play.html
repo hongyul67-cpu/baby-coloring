@@ -65,8 +65,6 @@ footer a{background:#ffe59b}footer button{background:#e7e3ff}
 #show .piece{position:relative;min-width:0;min-height:0;box-shadow:none;background:none;padding:0;border-radius:30%}
 #show .piece.seen{background:#fff9}
 .piece b{position:absolute;bottom:5%;right:8%;background:#1b6158;color:white;border-radius:50%;width:1.65em;height:1.65em;line-height:1.65em;animation:arrive .32s;font-size:clamp(20px,4vmin,35px)}
-#show .medals{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;max-width:98%}
-.medals span{background:white;box-shadow:0 5px #e6d5b8;display:block;width:min(16vw,14vh);height:min(16vw,14vh);border-radius:50%;padding:6px}
 #show .stamp{position:absolute;right:8%;top:4%;font-size:clamp(44px,8vw,78px);animation:arrive .5s}
 @media(max-width:440px){#options button{font-size:15px}#options .level{font-size:27px}}
 
@@ -221,9 +219,8 @@ body.hospital{background:#fff7e7}
 .map .hint>.pic{animation:beat 1s infinite}
 .map .hint{outline:5px dashed #fff9d8}
 .hunt #show .stamp{pointer-events:none;z-index:8}
-.hunt #show .mascot,.hunt #show .medals{position:relative}
-.hunt #show .medals{background:#fff;padding:8px;border-radius:25px}
-.hunt #show:has(.mascot),.hunt #show:has(.medals){height:34dvh}
+.hunt #show .mascot{position:relative}
+.hunt #show:has(.mascot){height:34dvh}
 @media(max-width:540px){.hunt #show{height:55dvh}.hunt #prompt{gap:3px}}
 @media(orientation:landscape) and (max-height:540px){.hunt #show{height:53dvh;min-height:170px}}
 .map{container-type:size}
@@ -924,7 +921,7 @@ function mix(a){
  for(let i=out.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[out[i],out[k]]=[out[k],out[i]]}
  return out
 }
-let rounds=[],round=0,mode=0,rewards=[],active=null;
+let rounds=[],round=0,mode=0,active=null;
 const picks={};
 function variety(key,list){
  const fresh=list.filter(x=>x!==picks[key]);return picks[key]=mix(fresh.length?fresh:list)[0]
@@ -945,7 +942,7 @@ function freshFirst(ids){
  return ids.slice().sort((a,b)=>Number(seen.has(a))-Number(seen.has(b)))
 }
 function begin(i){
- mode=i;round=0;rewards=[];rounds=games[game].make(i);question()
+ mode=i;round=0;rounds=games[game].make(i);question()
 }
 function question(){
  resetScreen();dots(round,rounds.length);active=rounds[round];
@@ -960,29 +957,21 @@ function question(){
     return
    }
    for(const x of options.children)x.disabled=true;
-   b.classList.add('good');tone();dots(round+1,rounds.length);
+   b.classList.add('good');tone();
    q.done?.();const star=document.createElement('div');star.className='stamp';star.textContent=variety('stamp',['⭐','🌟','💕','✨']);view.append(star);
    promptText(q.success,q.say||q.success);
-   rewards.push(q.reward);round++;
-   const last=round===rounds.length,go=last?finish:question;
-   const next=button(last?'모두 보기':'다음',last?'⭐ 모두 보기':'다음 →',go);
-   next.classList.add('primary');$('steps').append(' ',next);
-   enableAdvance(go,550,last?'모두 보기':'다음',next)
+   offerNextQuestion()
   });b.classList.add('answer')
  }
 }
-function finish(){
- resetScreen();promptText('친구 다섯을 만났어!',variety('end',['우와, 다섯 번이나 해냈네!','다 찾았어요. 짝짝짝!','친구들이 모두 모였네!']));
- const row=document.createElement('div');row.className='medals';view.append(row);
- const replayRound=()=>begin(mode);
- for(const id of rewards){
-  const medal=document.createElement('span');medal.setAttribute('role','img');
-  medal.setAttribute('aria-label',deck[id].name);medal.innerHTML=pic(id);row.append(medal)
- }
- const again=button('한 번 더','한 번 더',replayRound);
- again.classList.add('primary');
- enableAdvance(replayRound,500,'새로 한 판');
- button('다른 단계','다른 단계',menu)
+function offerNextQuestion(){
+ dots(++round,rounds.length);
+ const last=round===rounds.length;
+ const go=last?()=>begin(mode):question;
+ const label=last?'새 문제':'다음';
+ const next=button(label,label+' →',go);
+ next.classList.add('primary');$('steps').append(' ',next);
+ enableAdvance(go,550,label,next)
 }
 const countWords=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
 const games={
@@ -1111,12 +1100,8 @@ function mapPlay(q){
   }
   clearTimers();stopBeats();replay=null;for(const a of all)a.disabled=true;
   b.classList.remove('hint');b.classList.add('found');tone(780,.2);
-  dots(++round,5);rewards.push(q.answer);
   promptText((q.hide?'까꿍! ':'찾았다! ')+target.name+'!',variety('found',['와, 찾았다! ','짜잔! ','여기 있었네! '])+kidLine(target));
-  const last=round===5,go=last?finish:question;
-  const next=button(last?'모두 보기':'다음',last?'⭐ 모두 보기':'다음 →',go);
-  next.classList.add('primary');$('steps').append(' ',next);
-  enableAdvance(go,550,last?'모두 보기':'다음',next);
+  offerNextQuestion()
  }
 }
 games.find={

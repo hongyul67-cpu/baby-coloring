@@ -79,13 +79,6 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 @keyframes up{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(-50%,-140%) scale(1.2);opacity:0}}
 
 /* 다 맞혔어요 */
-#win{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:50;background:rgba(243,239,255,.6);padding:16px}
-#win.on{display:flex;cursor:pointer}
-#win .replayTip{font-size:clamp(15px,2.7vw,20px);color:#165e54;font-weight:800;margin:6px auto 12px}
-#win .box{background:#fff;border:6px solid #ffd36b;border-radius:30px;padding:20px 24px;text-align:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1);box-shadow:0 10px 30px rgba(0,0,0,.15);max-width:520px;width:100%}
-#win .msg{font-size:clamp(30px,7vw,52px);font-weight:900;margin-bottom:6px}
-#win .got{font-size:18px;color:#6b5435;margin-bottom:14px;line-height:1.5}
-#win .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .big{background:#ffd36b;color:#3b2a10;font-size:22px;font-weight:800;padding:14px 22px;border-radius:18px;box-shadow:0 4px 0 #d9a93a;text-decoration:none;display:inline-block}
 .big:active{transform:translateY(3px);box-shadow:0 1px 0 #d9a93a}
 .big.blue{background:#8fd3ff;box-shadow:0 4px 0 #4aa3d9}
@@ -144,17 +137,17 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 .shbox .q{color:#243e51;text-shadow:0 2px #fff8;top:5%;letter-spacing:-.04em}
 .ch{border:4px solid #fffefa;border-radius:22%;background:#fffefa;box-shadow:0 5px #e9d5b4,0 10px 20px #99603019}
 .ch .art,.col .art{filter:drop-shadow(0 3px 0 #23263415)}
-.ch .base .r,.col .base .r,.got .base .r{stroke-width:5.4}
+.ch .base .r,.col .base .r{stroke-width:5.4}
 .art .base .d{stroke:#fff;stroke-width:1.8;paint-order:stroke}
 .art.sil path[d$="L400 400 L0 400 Z"],.art .base path[d$="L400 400 L0 400 Z"]{display:none}
 .friend.silhouette{filter:url(#shadow)}
 .friend :is(.tail,.head,.neck,.ear,.fin,.wing){transform-box:fill-box;transform-origin:center bottom}
 .friend .tail{transform-origin:bottom right}
 .friend .fin{transform-origin:right center}
-.done .col .tail,.got .play .tail,.done .col .fin,.got .play .fin{animation:wag .44s ease-in-out infinite alternate}
-.done .col .head,.got .play .head,.done .col .neck,.got .play .neck{animation:nod .65s ease-in-out infinite alternate}
-.done .col .wing,.got .play .wing{animation:wag .14s infinite alternate}
-.done .col,.got .play .art{animation:hop .75s ease-in-out 2}
+.done .col .tail,.done .col .fin{animation:wag .44s ease-in-out infinite alternate}
+.done .col .head,.done .col .neck{animation:nod .65s ease-in-out infinite alternate}
+.done .col .wing{animation:wag .14s infinite alternate}
+.done .col{animation:hop .75s ease-in-out 2}
 .done.sea .col,.done .col:has(.bee),.done .col:has(.snail){animation:swim 1.6s ease-in-out}
 .done .col:has(.puffer){animation:puff .72s ease-in-out 2}
 @keyframes puff{50%{transform:scale(1.11)}}
@@ -166,12 +159,6 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 #stars span{background:#f1e6ca;border-radius:50%;font-size:clamp(19px,5vw,30px);width:min(11vw,56px);aspect-ratio:1;display:grid;place-items:center;letter-spacing:0;color:#957e57}
 #stars .found{background:white;box-shadow:0 3px #e5cc9b}
 .gtop .sp{width:52px}
-#win .box{max-height:100%;overflow:auto;padding:16px;max-width:590px}
-#win .got{display:flex;justify-content:center;gap:5px}
-.got span{display:block;width:19%;aspect-ratio:1;border-radius:22%;background:#fff4d9;padding:3px;box-shadow:0 3px #ebd7b3}
-#win .big{font-size:clamp(16px,4vw,20px);padding:12px}
-#win .msg{font-size:clamp(23px,5vw,36px);margin:0}
-#win p{font-size:15px;margin:6px 0 12px}
 @media(max-width:560px){
  #start{padding:10px 12px 60px}
  .fd{padding:6px 1px;font-size:14px}.fd .e{font-size:20px}
@@ -182,7 +169,6 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 }
 @media(max-height:460px){
  .gtop{padding:5px 10px}.gtop .ib,#stars span{width:42px;height:40px}
- #win .box{padding:10px}#win .got span{display:block;width:16%}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cf,.cheer{display:none}}
 #game.readyToGo{cursor:pointer}
@@ -206,7 +192,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 <!-- ===== 처음 화면 ===== -->
 <section id="start">
   <div class="toprow">
-    <a class="ib" href="index.html?v=tap5" title="놀이 홈">🏠</a>
+    <a class="ib" href="index.html?v=tap6" title="놀이 홈">🏠</a>
     <span class="medal" id="medal"></span>
   </div>
   <div id="preview"></div><h1>그림자 맞추기</h1>
@@ -222,23 +208,12 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 <!-- ===== 게임 화면 ===== -->
 <section id="game">
   <div class="gtop">
-    <a class="ib" href="index.html?v=tap5" title="놀이 홈">🏠</a><button class="ib" id="back" title="단계 고르기" style="font-size:15px;font-weight:bold;width:49px">단계</button>
+    <a class="ib" href="index.html?v=tap6" title="놀이 홈">🏠</a><button class="ib" id="back" title="단계 고르기" style="font-size:15px;font-weight:bold;width:49px">단계</button>
     <div class="stars" id="stars"></div>
     
   </div>
   <div id="stage"></div>
 </section>
-
-<div id="win"><div class="box">
-  <div class="msg">다 맞혔어요! 🎉</div>
-  <p class="replayTip">👆 화면 어디든 톡! 새로 한 판</p>
-  <div class="got" id="winGot"></div>
-  <div class="btns">
-    <button class="big" id="winAgain">🔁 또 하기</button>
-    <button class="big blue" id="winNext">⬆️ 그림 더 많이</button>
-    <a class="big pink" href="index.html?v=tap5">🏠 놀이 홈</a><button class="big" id="winHome">단계 고르기</button>
-  </div>
-</div></div>
 
 <!-- 어른 메뉴 : ⚙️ 1초 꾹 -->
 <button id="gear" title="어른 메뉴 (꾹 누르기)">⚙️</button>
@@ -259,7 +234,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 
 <script src="designs.js?v=88c"></script>
 <script src="parts.js?v=2"></script>
-<script src="tap-next.js?v=2"></script>
+<script src="tap-next.js?v=3"></script>
 <script src="shadow-art.js?v=parts88"></script>
 <script>
 /* ================= 저장 ================= */
@@ -380,7 +355,6 @@ function newGame(){
   qs=picks;qi=0;got=0;
   document.getElementById('start').style.display='none';
   document.getElementById('game').classList.add('on');
-  document.getElementById('win').classList.remove('on');
   document.getElementById('game').appendChild(gear);
   showQ();
 }
@@ -440,29 +414,19 @@ function pick(c){
       const ch=document.createElement('div');ch.className='cheer';ch.textContent=['🎉','⭐','👏','💖','🌟'][qi%5];
       ch.style.left=(parseFloat(box.style.left)+parseFloat(box.style.width)*.84)+'px';ch.style.top=(parseFloat(box.style.top)+parseFloat(box.style.height)/2)+'px';
       ch.style.setProperty('--cs',Math.round(parseFloat(box.style.width)*.14)+'px');stage.appendChild(ch);
-      got++;renderStars();box.querySelector('.q').textContent=ans.voice||ans.name+'!';
+      got++;renderStars();if(got===ROUND)celebrateRound();box.querySelector('.q').textContent=ans.voice||ans.name+'!';
     },500);
-    later(()=>tapNext.offer(got===ROUND?'모두 보기':'다음',()=>{
-      qi++;if(qi>=ROUND)win();else showQ()
+    later(()=>tapNext.offer(got===ROUND?'새 문제':'다음',()=>{
+      if(got===ROUND)return newGame();
+      qi++;showQ()
     }),550);
   }else{
     wrong++;say(phrase('retry',['천천히 찾아볼까?','다른 그림도 볼까?','괜찮아. 다시 해 보자!']));c.disabled=true;c.classList.add('no');beep(14,.18,'triangle');
     if(wrong>=2){const a=chs.find(x=>x.d===ans);if(a)a.classList.add('hint')}
   }
 }
-function win(){
+function celebrateRound(){
   opt.wins++;saveOpt();
-  [0,2,4,7].forEach((k,j)=>later(()=>beep(k,.22),j*130));
-  say(phrase('done',['다 맞혔어요! 최고!','다섯 친구를 찾았네!','모두 찾았어! 짝짝짝!']));
-  const album=document.getElementById('winGot');
-  album.replaceChildren();
-  for(const d of qs){
-    const b=document.createElement('span');b.setAttribute('role','img');b.setAttribute('aria-label',d.name);
-    b.innerHTML=picSvg(d);
-    album.append(b);
-  }
-  document.getElementById('winNext').style.display=opt.level<LEVELS.length-1?'':'none';
-  document.getElementById('win').classList.add('on');
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const CC=['#ff4d4d','#ff9f1c','#ffe14d','#8fd14f','#2e9e4f','#5cc8ff','#2f6fde','#9b5de5','#ff8fc7','#a0643c'];
   for(let i=0;i<60;i++){const c=document.createElement('div');c.className='cf';
@@ -475,16 +439,12 @@ function goStart(){
   document.querySelectorAll('.cf').forEach(e=>e.remove());
   timers.forEach(clearTimeout);timers=[];box=null;
   if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}
-  document.getElementById('win').classList.remove('on');
   document.getElementById('game').classList.remove('on');
   document.getElementById('start').style.display='';
   document.body.appendChild(gear);
   renderStart();
 }
 document.getElementById('back').onclick=goStart;
-document.getElementById('winHome').onclick=goStart;
-document.getElementById('winAgain').onclick=newGame;
-document.getElementById('winNext').onclick=()=>{opt.level=Math.min(opt.level+1,LEVELS.length-1);saveOpt();newGame()};
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ================= 어른 메뉴 ================= */
