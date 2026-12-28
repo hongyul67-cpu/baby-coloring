@@ -282,6 +282,12 @@ body.readyToGo:not(.hospital) :is(#options .answer,#show button),body.readyToGo:
 @keyframes echo{0%{scale:.6}100%{scale:2;opacity:0}}
 #patient .scarf:not(.worn){animation:windOn .7s}
 @keyframes windOn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.quilt{width:min(96%,78dvh);height:93%;position:relative;overflow:hidden;box-shadow:inset 0 -10px #4b5e98;background:radial-gradient(#fff7c4 1.6px,transparent 2px) 0 0/40px 37px,#6376b7;isolation:isolate;touch-action:none}
+.quilt .pillow{position:absolute;inset:7% 9% 25%;background:#fff3d7;border-radius:29%;box-shadow:0 9px #e7c6ad;rotate:-4deg}
+.quilt .pic{position:relative;height:90%;max-width:90%;translate:0 7%;transition:translate .45s}
+.duvet{position:absolute;inset:2% -2% -18%;background:repeating-linear-gradient(45deg,#ffffff36 0 25px,transparent 25px 55px),repeating-linear-gradient(-45deg,#ffffff36 0 25px,transparent 25px 55px),#9879cf;border-top:23px solid #ffdf92;border-radius:15%;box-shadow:0 -5px #654c95;transition:translate .45s ease}
+.duvet b{display:block;margin-top:16%;color:#fff4b4;font-size:clamp(40px,8vmin,80px);animation:wave 1s infinite}
+.peek .duvet{translate:0 36%}.openBed .duvet{translate:0 77%}.openBed .pic{translate:0 -6%;animation:wave 1s infinite}
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -978,6 +984,7 @@ function begin(i){
 function question(){
  resetScreen();dots(round,rounds.length);active=rounds[round];
  const q=active;
+ if(game==='hide'&&mode===2)return blanket(q.answer);
  if(game==='find'||game==='hide')return mapPlay(q);
  q.render();promptText(q.text,q.voice||q.text);
  for(const item of mix(q.choices)){
@@ -1162,8 +1169,31 @@ function hidingSpot(place,i){
  const wave='<path fill="#499ccc" stroke="#267aa4" stroke-width="5" d="M2 133V35Q24 78 47 33Q74 76 100 33Q125 80 150 33Q174 75 198 35V133Z"/><path d="M2 84Q24 116 47 82Q68 120 100 82Q126 117 152 82Q170 119 198 82V137H2Z" fill="#73dce0"/><path d="M7 44Q23 78 47 38Q74 76 100 39Q125 80 150 39Q174 75 193 44" stroke="#fff" stroke-width="8" fill="none"/>';
  return '<svg aria-hidden="true" class="cover '+(place==='room'?'curtain':place==='sea'?'waves':'bush')+'" viewBox="0 0 200 140" preserveAspectRatio="none">'+(place==='room'?curtain:place==='sea'?wave:shrub)+'</svg>'
 }
+function blanket(id){
+ document.body.classList.add('hunt');
+ const name=deck[id].name;
+ promptText('이불 속에 누가 있지?','이불을 톡톡 누르거나 쓱 문질러 봐!');
+ view.innerHTML='<button class="quilt" aria-label="이불 걷기"><span class="pillow"></span>'+pic(id)+'<span class="duvet"><b>☾　✧　☁</b></span></button>';
+ const b=view.firstChild;
+ let phase=0,start,dragged=false;
+ function peek(){
+  if(phase>=2)return;
+  if(++phase===1){
+   b.classList.add('peek');tone(420);promptText('빼꼼! 누구일까?',phrase('peek',['어? 움직였다!','꼬물꼬물, 보이니?','한 번 더 톡!']));return
+  }
+  b.classList.add('openBed');b.disabled=true;tone(890);promptText('까꿍! '+name+'!', '까꿍! '+kidLine(deck[id]));offerNextQuestion()
+ }
+ b.onclick=()=>{if(!dragged)peek()};
+ b.onpointerdown=e=>{dragged=false;start=[e.clientX,e.clientY];b.setPointerCapture(e.pointerId)};
+ b.onpointermove=e=>{
+  if(!b.hasPointerCapture(e.pointerId)||!start)return;
+  const distance=Math.hypot(e.clientX-start[0],e.clientY-start[1]);
+  if(distance>15&&!dragged){dragged=true;peek()}
+  if(distance>Math.min(96,b.offsetWidth*.25)&&phase===1)peek()
+ }
+}
 games.hide={
- title:'까꿍! 숨바꼭질',guide:'pupu',name:'푸푸',invite:'살짝 보이는 친구를 찾아 줘!',levels:[['🌳 🌳','두 곳'],['🌳 🌳 🌳','세 곳']],
+ title:'까꿍! 숨바꼭질',guide:'pupu',name:'푸푸',invite:'살짝 보이는 친구를 찾아 줘!',levels:[['🌳 🌳','두 곳'],['🌳 🌳 🌳','세 곳'],['🌙','이불 속 누구?']],
  make(level){
   const faces=mix(['rabbit','cat','mong','pupu','fox','bear','dog','koko','bongi','doc','koala','pig','owl','penguin','dino']);
   const order=mix(['forest','room','sea']);
