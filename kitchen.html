@@ -1,0 +1,56 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>괴물 식당</title><link rel="stylesheet" href="town.css?v=1"></head>
+<body><main>
+<nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="title"></strong><button id="sound">🔊 소리</button></nav>
+<section><h1 id="prompt" aria-live="polite"></h1><div id="dots"></div>
+<button id="touch"><svg viewBox="0 0 760 472" aria-hidden="true" id="picture"></svg></button></section>
+<div id="actions"></div><footer><button id="again">🔊 다시 듣기</button><button id="restart">처음부터</button></footer>
+</main>
+<script src="designs.js?v=88c"></script><script src="shadow-art.js?v=88b"></script>
+<script src="town.js?v=1"></script>
+<script>
+let lastMenu;
+const recipes=[
+ ['딸기 케이크','🍰',['strawberry','banana'],['딸기','바나나'],'폭신폭신, 크림을 쓱!'],
+ ['버섯 수프','🥣',['mushroom','corn'],['버섯','옥수수'],'보글보글, 저어 줘!'],
+ ['과일 주스','🍹',['apple','strawberry'],['사과','딸기'],'윙윙, 같이 갈아 볼까?'],
+ ['아이스바','🍧',['banana','apple'],['바나나','사과'],'꽁꽁, 얼려 볼까?']
+];
+const shelf={strawberry:'🍓',banana:'🍌',apple:'🍎',mushroom:'🍄',corn:'🌽'};
+play(()=>{
+ const recipe=lastMenu=other(recipes,lastMenu);
+ const [meal,icon,ids,words,line]=recipe;
+ let count=0;
+ function kitchen(){
+  const back='<defs><pattern id="paper" width="46" height="38" patternUnits="userSpaceOnUse"><rect width="46" height="38" fill="#ffe3bb"/><circle cx="14" cy="12" r="5" fill="#fff7e4"/></pattern></defs><rect width="760" height="472" fill="url(#paper)"/><path d="M51 102h646" stroke="#ae7366" stroke-width="21" stroke-linecap="round"/>'+
+   [0,1,2].map(i=>group(70+i*67,55,'<rect width="52" height="39" rx="9" fill="'+['#e68b92','#fffeea','#98d7ba'][i]+'"/><rect x="-3" y="-8" width="58" height="13" rx="4" fill="#865460"/>')).join('')+
+   imageOf(friend,190,0,376,count===4?'hop':'float')+
+   '<rect y="312" width="760" height="160" fill="#bf7455"/><path d="M0 326H760V472H0Z" fill="#eeb57c"/><ellipse cx="380" cy="411" rx="197" ry="42" fill="#a45b433f"/>';
+  const recipeCard=group(557,58,'<rect width="174" height="208" rx="32" stroke="#ac6956" stroke-width="6" fill="#fffaf1"/><text x="87" y="95" text-anchor="middle" font-size="86">'+icon+'</text>'+ids.map((id,i)=>'<text x="'+(18+i*71)+'" y="177" font-size="53">'+(count>i?'✅':shelf[id])+'</text>').join(''));
+  if(count>=3)return back+recipeCard+'<ellipse cx="380" cy="395" rx="178" ry="49" fill="white" stroke="#817294" stroke-width="5"/>'+
+   (count===3?group(380,392,'<text text-anchor="middle" font-size="143">'+icon+'</text>','pop'):twinkleAt(381,374)+twinkleAt(472,342)+twinkleAt(238,359));
+  return back+recipeCard+'<ellipse cx="380" cy="314" rx="167" ry="43" fill="#fff9f0" stroke="#516087" stroke-width="7"/>'+
+    ids.slice(0,count).map((id,i)=>group(288+i*100,331,'<text font-size="93">'+shelf[id]+'</text>','pop')).join('')+
+    '<path d="M213 314Q380 369 547 314Q521 440 380 440Q239 440 213 314Z" fill="#5bc6bd" stroke="#42596a" stroke-width="7"/><path d="M245 354Q380 398 515 354" fill="none" stroke="#eaffca" stroke-width="11"/>'+
+    (count===2?group(463,300,'<path d="M0 23L79-82" stroke="#82442e" stroke-width="25" stroke-linecap="round"/><ellipse cx="2" cy="16" rx="41" ry="21" fill="#9b5a44"/>','scrub'):'')
+ }
+ function next(){
+  if(count===4)return finish(kitchen(),'냠냠! 빈 그릇이야!',random(['맛있어요. 요리사님 최고!','와, 한 그릇 뚝딱!','냠냠! 같이 먹어서 더 맛있어.']));
+  const task=count<2?words[count]+' 찾기':count===2?line:names[friend]+'에게 한 입!';
+  step(count,4);render(kitchen(),task,count===0?meal+' 주세요! '+task:task);
+  function go(){sound(count===3?450:340,875);++count;next()}
+  if(count<2){
+   act(e=>{const p=stage.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const v=p.matrixTransform(stage.getScreenCTM().inverse());if(v.x>535&&v.y<292)go();else say(words[count]+' 어디 있을까?')});
+   const need=ids[count],items=[need,other(Object.keys(shelf),need)];
+   if(Math.random()<.5)items.reverse();
+   for(const item of items){
+    const right=item===need, label={strawberry:'딸기',banana:'바나나',apple:'사과',mushroom:'버섯',corn:'옥수수'}[item];
+    const b=choice(shelf[item],label,()=>{if(right)return go();say(label+'도 맛있지. 이번에는 '+words[count]+'!');b.disabled=true;b.style.opacity='.45'});
+    if(right)b.dataset.right='yes'
+   }
+  }else{act(go);choice(count===2?'🥄':icon,count===2?'요리하기':'먹여 주기',go)}
+ }
+ next()
+})
+</script></body></html>
