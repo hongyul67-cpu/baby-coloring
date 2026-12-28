@@ -290,6 +290,9 @@ body.readyToGo:not(.hospital) :is(#options .answer,#show button),body.readyToGo:
 .peek .duvet{translate:0 36%}.openBed .duvet{translate:0 77%}.openBed .pic{translate:0 -6%;animation:wave 1s infinite}
 .map.beam:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse 35% 38% at var(--beamX) var(--beamY),#fff2a623 30%,#fff9be40 55%,#14194199 100%)}
 .map .spot.found:after{content:'✓';position:absolute;right:0;top:0;background:#176554;color:white;font-size:clamp(16px,3vw,29px);border:3px solid white;width:1.35em;border-radius:50%}
+#options .firstCount{background:#fff1b6}
+.countDone .piece b{animation:beat .4s 2}
+@media(max-width:560px){#options:has(.firstCount){display:grid;grid-template-columns:1fr 1fr}}
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -972,7 +975,7 @@ function menu(){
  $('prompt').textContent=config.invite;last=config.invite;
  paintLink(config.guide,config.name);
  config.levels.forEach(([big,small],i)=>{
-  button(small,'<span class="level">'+big+'</span>'+small,()=>begin(i))
+  const b=button(small,'<span class="level">'+big+'</span>'+small,()=>begin(i));if(game==='num'&&i===3){b.style.order='-1';b.classList.add('firstCount')}
  })
 }
 // 같은 단계에서 다시 놀 때 방금 봤던 그림은 뒤로 보낸다.
@@ -1015,15 +1018,15 @@ function offerNextQuestion(){
 }
 const countWords=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
 const games={
- num:{title:'코코와 숫자 놀이',guide:'koko',name:'코코',invite:'그림을 콕콕 눌러 세어 봐!',levels:[['1~5','두 개 중에'],['1~5','세 개 중에'],['6~10','더 많이']],
+ num:{title:'코코와 숫자 놀이',guide:'koko',name:'코코',invite:'그림을 콕콕 눌러 세어 봐!',levels:[['1~5','두 개 중에'],['1~5','세 개 중에'],['6~10','더 많이'],['☝️','세기만 해요']],
  make(level){
   const objects=freshFirst(mix(['balloon','apple','pop','strawberry','ladybug','bee','banana','mushroom','flower','butterfly','chick','car','fish']));
   const range=level===2?[6,7,8,9,10]:[1,2,3,4,5];
   return (level===0?range:mix(range)).map((n,i)=>{
    const id=objects[i],amount=[n,...mix(range.filter(k=>k!==n)).slice(0,level?2:1)];
    return {
-    text:'몇 개일까?',voice:variety('numberAsk',['그림을 하나씩 눌러 볼까?','콕콕, 같이 세어 보자!','모두 몇 개일까?']),
-    reward:id,answer:n,choices:amount.map(k=>({label:String(k),value:k,html:'<span class="digit">'+k+'</span>'})),
+    text:level===3?'하나씩 톡톡!':'몇 개일까?',voice:variety('numberAsk',['그림을 하나씩 눌러 볼까?','콕콕, 같이 세어 보자!','모두 몇 개일까?']),
+    reward:id,answer:n,choices:level===3?[]:amount.map(k=>({label:String(k),value:k,html:'<span class="digit">'+k+'</span>'})),
     render(){
      const grid=document.createElement('div');grid.className='countGrid';
      const columns=n>5?Math.ceil(n/2):n>3?3:n;
@@ -1033,7 +1036,13 @@ const games={
       const piece=document.createElement('button');piece.className='piece';piece.innerHTML=pic(id);piece.setAttribute('aria-label',deck[id].name+' 세기');
       piece.onclick=()=>{
        total++;piece.disabled=true;piece.classList.add('seen');piece.insertAdjacentHTML('beforeend','<b>'+total+'</b>');
-       promptText(countWords[total]+'!',countWords[total]);tone(450+total*37,.08)
+       promptText(countWords[total]+'!',countWords[total]);tone(450+total*37,.08);
+       if(total===n&&level===3){
+        const unit=['bee','ladybug','butterfly','chick','fish'].includes(id)?'마리':id==='car'?'대':id==='flower'?'송이':'개';
+        const count=['','한','두','세','네','다섯'][total]+' '+unit;
+        promptText('모두 '+count+'!',countWords[n]+'! '+deck[id].name+' 모두 '+count+'!');
+        grid.classList.add('countDone');offerNextQuestion()
+       }
       };grid.append(piece)
      }
     },
