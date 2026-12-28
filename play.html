@@ -590,6 +590,7 @@ function outdoor(place){
  scene.className='map '+place;scene.innerHTML=place==='night'?night:backdrop(place);view.prepend(scene);
  $('guide')?.remove();
 }
+let rescueCall=/^(mong|pupu)-([0478])$/.exec(new URLSearchParams(location.search).get('rescue')||'');
 function arrive(first=false){
  clearWard();
  if(first||!waiting.length){
@@ -602,7 +603,12 @@ function arrive(first=false){
  if(optionsForVisit.every(i=>visits.includes(i)))visits=[];
  const pool=optionsForVisit.filter(i=>!visits.includes(i));
  const unplayed=pool.filter(i=>!album.includes(i));
- story=mix(unplayed.length?unplayed:pool)[0];visits.push(story);
+ story=mix(unplayed.length?unplayed:pool)[0];
+ if(rescueCall){
+  waiting.push(patient);patient=rescueCall[1];story=Number(rescueCall[2]);
+  waiting=waiting.filter(id=>id!==patient);rescueCall=null
+ }
+ visits.push(story);
  lastCase=story;lastGuest=patient;
  try{sessionStorage.setItem('lastVisit',JSON.stringify([patient,story]))}catch{}
  step=0;sequence=[];stickers=[];illustrate();
