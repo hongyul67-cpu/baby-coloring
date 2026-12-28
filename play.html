@@ -308,6 +308,13 @@ body.readyToGo:not(.hospital) :is(#options .answer,#show button),body.readyToGo:
 @keyframes boing{25%{scale:1.1 .89}55%{translate:0 -21%;rotate:10deg}}
 @keyframes wordSky{50%{translate:22% -21%;rotate:16deg}}
 @keyframes wordDrive{30%{translate:-40% 0}72%{translate:40% 0}}
+.soundBubble span{animation:none}
+.soundBubble.singing span{animation:ringSound .29s 3}
+@keyframes ringSound{50%{box-shadow:0 0 0 .1em #fff,0 0 0 .22em #46b2cc66;scale:1.08;border-radius:50%}}
+.chirp{transform-box:fill-box;transform-origin:50% 15%;animation:chirp .3s 3}
+ellipse.chirp{scale:1 .1}
+@keyframes chirp{45%{scale:1 1.42}}
+.movingToy{animation:wordDrive 1.1s}
 </style>
 <main>
 <nav><a href="index.html" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
@@ -1006,18 +1013,20 @@ function question(){
  const q=active;
  if(game==='hide'&&mode===2)return blanket(q.answer);
  if(game==='find'||game==='hide')return mapPlay(q);
- q.render();promptText(q.text,q.voice||q.text);
+ q.render();if(game==='sound'){$('prompt').textContent=q.text;replay()}else promptText(q.text,q.voice||q.text);
  for(const item of mix(q.choices)){
   const b=button(item.label,item.html,()=>{
    if(item.value!==q.answer){
+    if(game==='sound'){clearTimers();stopBeats()}
     b.classList.add('retry');b.disabled=true;
     promptText('한 번 더 찾아볼까?',variety('retry',['괜찮아. 한 번 더!','다른 것도 볼까?','다시 천천히 찾아보자.']));
     return
    }
    for(const x of options.children)x.disabled=true;
-   b.classList.add('good');tone();
+   b.classList.add('good');if(game!=='sound')tone();
    q.done?.();const star=document.createElement('div');star.className='stamp';star.textContent=variety('stamp',['⭐','🌟','💕','✨']);view.append(star);
-   promptText(q.success,q.say||q.success);
+   if(game==='sound'){$('prompt').textContent=q.success;last=q.say;after(()=>speak(q.say),940)}
+   else promptText(q.success,q.say||q.success);
    offerNextQuestion()
   });b.classList.add('answer')
  }
@@ -1305,11 +1314,24 @@ games.sound={
    return {reward:id,answer:id,text:level?'어떤 탈것일까?':'누구 소리일까?',voice,
     render(){
      view.innerHTML='<button class="soundBubble"><span>🔊</span>'+word+'</button>';
-     replay=()=>{cue(id);speak(voice)};view.firstChild.onclick=replay;cue(id)
+     replay=()=>{
+      clearTimers();cue(id);last=voice;
+      const bubble=view.firstChild;bubble.classList.remove('singing');void bubble.offsetWidth;bubble.classList.add('singing');
+      after(()=>speak(voice),930)
+     };view.firstChild.onclick=replay
     },
     choices:[id,mix(ids).find(k=>k!==id&&![['car','truck'],['airplane','rocket'],['sub','sailboat']].some(group=>group.includes(id)&&group.includes(k)))].map(k=>({value:k,label:deck[k].name,html:pic(k)+deck[k].name})),
     success:word+'! '+deck[id].name,say:word+', '+kidLine(deck[id]),
-    done(){replay=null;stopBeats();view.innerHTML='<div class="mascot bounce">'+pic(id)+'</div>'}
+    done(){
+     clearTimers();replay=null;cue(id);
+     view.innerHTML='<div class="mascot bounce">'+pic(id)+'</div>';
+     const svg=view.querySelector('svg');
+     const sel={duck:'path[d^="M96 167"]',elephant:'path[d^="M180 191"],path[d^="M182 221"]',owl:'polygon',chick:'polygon',bee:'.l:last-child'}[id];
+     const y={dog:209,cat:196,pig:236,lion:222,frog:259}[id];
+     if(y)svg.insertAdjacentHTML('beforeend','<ellipse class="chirp" cx="200" cy="'+y+'" rx="15" ry="12" fill="#af4560" stroke="#3b293c" stroke-width="4"/>');
+     if(sel)for(const e of svg.querySelectorAll(sel))e.classList.add('chirp');
+     if(level)svg.classList.add('movingToy')
+    }
    }
   })
  }
