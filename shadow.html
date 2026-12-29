@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>그림자 맞추기</title>
-<link rel="preload" as="script" href="designs.js?v=88c">
+<link rel="preload" as="script" href="designs.js?v=124">
 <link rel="preload" as="script" href="shadow-art.js?v=parts88">
 <style>
 :root{--bg:#f3efff;--ink:#2b2b2b;--line:#222;--sh:#2d3561}
@@ -188,6 +188,77 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 @keyframes beepRide{27%{translate:-11% 0;rotate:-5deg}66%{translate:12% 0;rotate:3deg}}
 @keyframes reef{25%{translate:-9% -4%;rotate:-9deg}68%{translate:11% 1%;rotate:6deg}}
 @media(prefers-reduced-motion:reduce){.shbox.done .col,.shbox.done .col>svg{animation:none!important}}
+
+/* 색칠 책장과 같은 그림으로 묶음을 고른다. */
+#start{max-width:970px;padding:14px 22px 46px}
+#start h1{flex:1;text-align:center;font-size:clamp(22px,4vw,35px);letter-spacing:-.045em}
+.toprow{gap:8px;margin-bottom:16px}
+#topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+#topics .fd{display:flex;justify-content:center;align-items:center;gap:6px;min-width:0;font-size:22px;border-radius:23px;background:var(--wash);box-shadow:0 4px var(--rim);padding:6px;color:#45394b}
+#topics .art{width:50%;max-width:104px;height:auto;aspect-ratio:1;filter:drop-shadow(0 3px #40333314)}
+#topics .art .r{stroke-width:5.5}
+#topics small{display:block;font-size:14px;margin-top:4px}
+#topics .sel{box-shadow:inset 0 0 0 3px #216f5f,0 4px #216f5f}
+#topics .sel::after{content:'✓';position:absolute;right:-4px;top:-7px;background:#216f5f;width:28px;border-radius:50%;color:white;font:900 20px/28px sans-serif}
+#folders,#kinds{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;margin:16px auto 0}
+#kinds:empty{display:none}
+#folders .fd,#kinds .fd{border:2px solid #efdfca;background:#fff;box-shadow:0 2px #eddfc2;min-height:45px;min-width:0;font-size:16px;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px}
+#kinds .fd{background:#ffecbe;border-color:#f6db9a;border-radius:30px}
+#folders .sel,#kinds .sel{background:#216b5c;color:white;border-color:#216b5c;box-shadow:0 2px #164438}
+#folders .e,#kinds .e{font-size:21px}
+#quick{display:flex;gap:14px;align-items:center;justify-content:center;margin:19px auto 17px;padding:13px 25px;min-height:55px;width:fit-content}
+#quick small{font-size:15px;color:#ffefb5}
+#levels{display:flex;justify-content:center;gap:12px}
+.lv{flex:1;max-width:215px}
+.lv .mini{gap:3px}
+.lv .mini i{width:14px;height:14px}
+.lv b{font-size:18px}
+.lv small{font-weight:700}
+.adulthint{margin:15px 0 0}
+#groupName{padding:8px 13px;color:#236155;font-weight:800;font-size:16px;background:#fff;border-radius:24px;white-space:nowrap}
+#game .gtop #back{font-size:16px;width:auto;min-width:70px;padding:0 12px;font-weight:bold;color:#2d645e}
+.shbox.road{background:linear-gradient(#b6e8ff,#fff7d7);box-shadow:0 5px #8dbbc8}
+.roadScene{width:100%;height:100%;position:absolute;inset:0;z-index:-1}
+.shbox .q{white-space:nowrap;max-width:100%;padding:0 3%}
+.art.sil rect[y="352"][width="410"],.art .base rect[y="352"][width="410"]{display:none}
+@media(max-width:840px){
+ #start{padding:12px 14px 50px}
+ #topics .fd{font-size:19px}
+ #folders .fd{font-size:15px;padding:7px 10px}
+ .lv .mini i{width:12px;height:12px}
+}
+@media(max-width:640px){
+ #start{padding:9px 10px 54px}
+ #start .ib{width:44px;height:44px}
+ .medal{font-size:14px;padding:6px;border-width:2px}
+ .toprow{margin-bottom:12px}
+ #topics{gap:7px}
+ #topics .fd{flex-direction:column;gap:2px;font-size:16px;padding:5px 0 8px;border-radius:18px}
+ #topics .art{width:85%;max-width:76px}
+ #topics small{font-size:12px;margin-top:0}
+ #folders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #folders .fd{flex-direction:column;padding:5px 1px;font-size:14px;gap:0;border-radius:14px;line-height:1.25}
+ #folders .fd:nth-child(9){grid-column:span 4;flex-direction:row}
+ #kinds{gap:5px;margin-top:10px}
+ #kinds .fd{font-size:14px;padding:5px 8px;min-height:42px}
+ #kinds .e{font-size:17px}
+ #quick{width:97%;flex-direction:column;gap:3px;margin:15px auto 14px;font-size:19px;padding:8px}
+ #quick small{font-size:14px}
+ #levels{gap:6px}
+ .lv{min-width:0;padding:7px 0;gap:2px;border-radius:17px}
+ .lv b{font-size:15px}
+ .lv small{font-size:12px}
+ .lv .mini{height:18px;gap:2px}
+ .lv .mini i{width:6px;height:8px}
+ .lv .mini i.s{width:12px;height:15px;margin-right:1px}
+ #groupName{display:none}
+ #game .gtop #back{min-width:48px;font-size:14px;padding:0 6px}
+ .gtop{padding-inline:6px}
+ #stars span{width:min(10vw,40px)}
+ .adulthint{font-size:12px;word-break:keep-all}
+}
+@media(max-width:359px){#folders .fd{font-size:12px}.lv b{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -203,15 +274,15 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 <!-- ===== 처음 화면 ===== -->
 <section id="start">
   <div class="toprow">
-    <a class="ib" href="index.html?v=town48" title="놀이 홈">🏠</a>
-    <span class="medal" id="medal"></span>
+    <a class="ib" href="index.html?v=125" title="놀이 홈">🏠</a>
+    <h1>그림자 맞추기</h1><span class="medal" id="medal"></span>
   </div>
-  <div id="preview"></div><h1>그림자 맞추기</h1>
-  <p class="sub">이건 누구 그림자일까? 주인을 찾아 주세요!</p>
-  <button id="quick" disabled>그림을 불러오는 중…</button>
-  <h2 class="pick">① 어떤 그림으로 할까?</h2>
+  <h2 class="pick">어떤 친구를 찾을까?</h2>
+  <div id="topics"></div>
   <div class="folders" id="folders"></div>
-  <h2 class="pick" style="margin-top:18px">② 몇 개 중에서 고를까? 누르면 시작!</h2>
+  <div id="kinds"></div>
+  <button id="quick" disabled>그림을 불러오는 중…</button>
+  <h2 class="pick">몇 개 중에서 고를까? 누르면 시작!</h2>
   <div class="levels" id="levels"></div>
   <p class="adulthint">어른 메뉴(소리·이름 말하기)는 오른쪽 아래 ⚙️ 를 1초 꾹 누르세요</p>
 </section>
@@ -219,8 +290,8 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 <!-- ===== 게임 화면 ===== -->
 <section id="game">
   <div class="gtop">
-    <a class="ib" href="index.html?v=town48" title="놀이 홈">🏠</a><button class="ib" id="back" title="단계 고르기" style="font-size:15px;font-weight:bold;width:49px">단계</button>
-    <div class="stars" id="stars"></div>
+    <a class="ib" href="index.html?v=125" title="놀이 홈">🏠</a><button class="ib" id="back" title="묶음과 단계 고르기">묶음</button>
+    <div class="stars" id="stars"></div><span id="groupName"></span>
     
   </div>
   <div id="stage"></div>
@@ -243,8 +314,9 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
   </div>
 </div>
 
-<script src="designs.js?v=88c"></script>
-<script src="spark.js?v=35"></script>
+<script src="designs.js?v=124"></script>
+<script src="friends.js?v=125"></script>
+<script src="spark.js?v=36"></script>
 <script src="parts.js?v=2"></script>
 <script src="tap-next.js?v=3"></script>
 <script src="shadow-art.js?v=parts88"></script>
@@ -253,7 +325,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 const SKEY='baby-shadow-v1';
 let opt={};
 try{opt=JSON.parse(localStorage.getItem(SKEY)||'{}')||{}}catch(e){opt={}}
-opt=Object.assign({sound:true,say:true,wins:0,folder:'all',level:0},opt);
+opt=Object.assign({sound:true,say:true,wins:0,folder:'new',kind:'',level:0},opt);
 function saveOpt(){try{localStorage.setItem(SKEY,JSON.stringify(opt))}catch(e){}}
 function readJSON(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}}
 const colored=readJSON('baby-coloring-v1'),pens=readJSON('baby-coloring-pen-v1'),cui=readJSON('baby-coloring-ui-v1');
@@ -263,11 +335,9 @@ const favs=Array.isArray(cui.favs)?cui.favs:[];
 /* 난이도 : 고를 그림 개수 / 한 판 = 그림자 5개 */
 const LEVELS=[{n:2,name:'아기'},{n:3,name:'쉬워요'},{n:4,name:'보통'},{n:6,name:'어려워요'}];
 const ROUND=5;
-/* 그림자로 알아보기 어려운 도안은 문제로 안 냄 */
-const SKIP=['penguinbaby'];
 /* 사람(엄마·아빠·아기·할머니·할아버지·가족)은 그림자가 비슷해서 한 문제에 둘 이상 안 나오게 */
 const PERSON=['mom','dad','baby','grandma','grandpa','family'];
-const fam=d=>PERSON.includes(d.id)?'person':(d.g||d.id);
+const fam=d=>PERSON.includes(d.id)?'person':['patrol','cabby'].includes(d.id)?'little-car':(d.g||d.id);
 
 const woods=`<svg id="woods" viewBox="0 0 700 440" preserveAspectRatio="none">
 <g fill="#fff" opacity=".7"><path d="M-20 86Q7 50 33 71C42 21 106 28 110 70Q163 67 154 96H-20Z"/><path d="M570 133Q557 99 597 102Q611 44 657 87Q700 83 720 128Z"/></g>
@@ -281,11 +351,14 @@ const ocean=`<svg class="ocean" viewBox="0 0 400 400" preserveAspectRatio="none"
 <g stroke="white" fill="none" stroke-width="3" opacity=".7"><circle cx="41" cy="103" r="12"/><circle cx="52" cy="75" r="6"/><circle cx="359" cy="165" r="16"/><circle cx="346" cy="126" r="7"/></g>
 <g fill="none" stroke-linecap="round" stroke-width="16"><path stroke="#279e93" d="M34 380Q9 359 28 312T18 239M370 390Q397 340 367 282"/><path stroke="#56ccb0" d="M21 385Q61 342 53 318M376 380Q342 346 348 312"/></g>
 <path fill="#ffdd9e" d="M0 350Q172 386 400 344V400H0"/><ellipse cx="200" cy="371" rx="99" ry="9" fill="#be885c" opacity=".35"/></svg>`;
-const isSea=d=>d.cat==='sea'||d.id==='sub';
-document.getElementById('preview').innerHTML=['fox','orca','dino'].map(id=>portrait(special.find(d=>d.id===id))).join('');
-document.getElementById('quick').onclick=()=>{opt.folder='forest';opt.level=0;saveOpt();beep(3,.08);newGame()};
-const categories=[{k:'forest',name:'숲속 친구들',emo:'🦊'},...FOLDERS];
-
+const isSea=d=>d.cat==='sea'||['sub','sailboat'].includes(d.id);
+const road=`<svg class="roadScene" viewBox="0 0 400 400" preserveAspectRatio="none">
+<g fill="#fffdf4"><path d="M-7 112Q3 82 27 91C33 53 76 67 79 94Q103 89 105 112Z"/><path d="M312 85Q311 59 336 66C342 27 388 43 381 66Q401 62 410 85Z"/></g>
+<path fill="#9acbdc" d="M0 197H49V290H68V259H105V320H295V263H327V216H361V249H400V372H0Z"/>
+<path fill="#def7fe" d="M11 214h10v16H11zm18 0h10v16H29zM11 241h10v16H11zm18 0h10v16H29zm309 -10h12v15h-12zm0 23h12v15h-12z"/>
+<path fill="#94cf86" d="M0 304Q60 271 126 317L270 321Q336 279 400 290V400H0Z"/>
+<path fill="#7796ae" d="M0 334H400V400H0Z"/><path d="M0 374H400" stroke="#fff4c7" stroke-width="6" stroke-dasharray="32 20"/></svg>`;
+const onRoad=d=>d.cat==='ride'&&!['sub','sailboat','airship','rocket','airplane','chopper'].includes(d.id);
 /* ================= 소리 · 말 ================= */
 let ac=null;
 function beep(k,len,type){
@@ -316,7 +389,7 @@ function picSvg(d){
   const t=document.createElement('div');
   t.innerHTML=`<svg class="art" viewBox="0 0 400 400">${paintDefs(mid)}${mask}<g class="base">${d.svg}</g>${ink?`<g mask="url(#${mid})">${ink}</g>`:''}</svg>`;
   const colors=paints[d.id];
-  t.querySelectorAll('.base .r').forEach((el,i)=>{el.style.fill=own?(cols[i]||'#fff'):(swatch[colors?.[i]]||'#ffe2a0')});
+  t.querySelectorAll('.base .r').forEach((el,i)=>{el.style.fill=own?(cols[i]||'#fff'):(el.dataset.hue||swatch[colors?.[i]]||'#ffe2a0')});
   if(own){divideArt(t.firstElementChild,d,cols);applyFills(t.firstElementChild,cols,mid)}
   return t.innerHTML;
 }
@@ -327,44 +400,115 @@ function usePaint(d){
 const silSvg=d=>d.art&&!usePaint(d)?portrait(d,true):`<svg class="art sil" viewBox="0 0 400 400">${d.svg}</svg>`;
 
 /* ================= 처음 화면 ================= */
-function pool(k){if(k==='forest')return shadowDeck.filter(d=>special.slice(0,5).some(x=>d.id===x.id));if(k==='new')return shadowDeck.filter(d=>d.fresh);return shadowDeck.filter(d=>!SKIP.includes(d.id)&&(k==='all'||(k==='fav'?favs.includes(d.id):d.cat===k)))}
-function renderStart(){
-  document.getElementById('medal').textContent=`🏅 ${opt.wins}번 다 맞혔어요`;
-  if(opt.folder==='fav'&&favs.length<2)opt.folder='all';
-  const fd=document.getElementById('folders');fd.innerHTML='';
-  categories.forEach(f=>{
-    if(f.k==='fav'&&favs.length<2)return;
-    const b=document.createElement('button');b.className='fd'+(opt.folder===f.k?' sel':'');
-    b.innerHTML=`<span class="e">${f.emo}</span> ${f.name}`;
-    b.onclick=()=>{opt.folder=f.k;saveOpt();beep(categories.indexOf(f),.06);renderStart()};
-    fd.appendChild(b);
-  });
-  const lv=document.getElementById('levels');lv.innerHTML='';
-  LEVELS.forEach((L,i)=>{
-    const b=document.createElement('button');b.className='lv';
-    b.innerHTML=`<span class="mini"><i class="s"></i>${'<i></i>'.repeat(L.n)}</span><b>${L.n}개 중에</b><small>${L.name}</small>`;
-    b.onclick=()=>{opt.level=i;saveOpt();beep(i*2,.08);newGame()};
-    lv.appendChild(b);
-  });
+const mainGroups=Object.keys(bookTopics.featured);
+const shelf=['new','friends','forest','sea','food','sky','family','fav','all'];
+const categories=[{k:'forest',name:'숲속 친구들',emo:'🦊'},...FOLDERS];
+const findGroup=key=>categories.find(f=>f.k===key);
+const query=new URLSearchParams(location.search);
+if(findGroup(query.get('folder'))){
+ opt.folder=query.get('folder');opt.kind=query.get('kind')||'';
 }
+if(!findGroup(opt.folder))opt.folder='new';
+function pool(key,kind=''){
+ const sub=bookTopics.subtopics[key]?.find(([id])=>id===kind);
+ return shadowDeck.filter(d=>{
+  if(key==='forest')return special.slice(0,5).some(x=>x.id===d.id);
+  if(key==='new')return d.edition===2&&(!kind||kind===d.cat);
+  if(key==='fav')return favs.includes(d.id);
+  return (key==='all'||d.topics.includes(key))&&(!sub||sub[0]===d.group||sub[3].split(' ').includes(d.id));
+ })
+}
+function kindsFor(key){
+ return key==='new'?mainGroups.map(k=>[k,findGroup(k).emo,findGroup(k).name]):bookTopics.subtopics[key]||[];
+}
+function currentLabel(){
+ const sub=kindsFor(opt.folder).find(([key])=>key===opt.kind);
+ return findGroup(opt.folder).name+(sub?' · '+sub[2]:'')
+}
+const chosen=()=>pool(opt.folder,opt.kind);
+const quick=document.getElementById('quick');
+function startAt(level){
+ opt.level=level;saveOpt();beep(level*2,.08);newGame();
+}
+function groupButton(parent,f,kind=false){
+ const b=document.createElement('button');
+ const active=(kind?opt.kind:opt.folder)===f.k;
+ b.className='fd'+(active?' sel':'');
+ b.dataset.key=f.k;
+ b.setAttribute('aria-pressed',active);b.setAttribute('aria-label',f.name);
+ const main=!kind&&bookTopics.featured[f.k];
+ if(main){
+   const [id,wash,rim]=main;
+   b.style.setProperty('--wash',wash);b.style.setProperty('--rim',rim);
+   b.innerHTML=picSvg(shadowDeck.find(d=>d.id===id))+'<span>'+f.name+'<small>'+pool(f.k).length+'개</small></span>';
+ }else{
+   b.innerHTML='<span class="e">'+f.emo+'</span>'+f.name;
+ }
+ b.onclick=()=>{
+   if(kind)opt.kind=f.k;
+   else{opt.folder=f.k;opt.kind=''}
+   saveOpt();beep(Math.max(0,categories.indexOf(f)),.06);renderStart();
+   if(quick.getBoundingClientRect().bottom>innerHeight-10)quick.scrollIntoView({block:'nearest'});
+ };
+ parent.appendChild(b);
+}
+function renderStart(){
+ document.getElementById('medal').textContent='🏅 '+opt.wins+'번';
+ if(opt.folder==='fav'&&pool('fav').length<2)opt.folder='new';
+ const sub=kindsFor(opt.folder);
+ if(!sub.some(([id])=>id===opt.kind))opt.kind='';
+ const main=document.getElementById('topics'),other=document.getElementById('folders'),kinds=document.getElementById('kinds');
+ main.replaceChildren();other.replaceChildren();kinds.replaceChildren();
+ mainGroups.forEach(k=>groupButton(main,findGroup(k)));
+ shelf.filter(k=>k!=='fav'||pool(k).length>=2).forEach(k=>groupButton(other,findGroup(k)));
+ if(sub.length){
+   for(const [k,emo,name] of [['','🌈','모두'],...sub])groupButton(kinds,{k,name,emo},true);
+ }
+ const deck=chosen(),limit=choiceLimit(deck);
+ const lv=document.getElementById('levels');lv.replaceChildren();
+ LEVELS.forEach((L,i)=>{
+   if(L.n>limit)return;
+   const b=document.createElement('button');b.className='lv';
+   b.innerHTML='<span class="mini"><i class="s"></i>'+'<i></i>'.repeat(L.n)+'</span><b>'+L.n+'개 중에</b><small>'+L.name+'</small>';
+   b.onclick=()=>startAt(i);lv.appendChild(b);
+ });
+ const easy=LEVELS[opt.level]?.n<=limit?opt.level:0;
+ quick.innerHTML='<span>▶ '+currentLabel()+' 시작</span><small>그림 '+deck.length+'개 · '+LEVELS[easy].n+'개 중에 찾기</small>';
+ quick.disabled=false;quick.onclick=()=>startAt(easy);
+ document.getElementById('groupName').textContent=currentLabel();
+}
+
 
 /* ================= 게임 ================= */
 const stage=document.getElementById('stage'),starsEl=document.getElementById('stars');
 let qs=[],qi=0,got=0,busy=false,timers=[],wrong=0,box=null,chs=[];
 function later(f,ms){timers.push(setTimeout(f,ms))}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function takeDistinct(list,n,used){const out=[];for(const d of shuffle(list.slice())){if(out.length>=n)break;if(used.has(fam(d)))continue;used.add(fam(d));out.push(d)}return out}
+// 같은 묶음의 모든 그림을 한 번씩 본 다음에만 다시 섞는다.
+let bag=[],roundDeck=[],lastGroup='',lastAnswer='';
+function choiceLimit(deck){
+ const shapes=new Set(deck.map(fam)).size;
+ return shapes>=2?shapes:deck.length;
+}
+function nextFive(){
+ const key=opt.folder+'/'+opt.kind;
+ roundDeck=chosen();
+ if(lastGroup!==key){bag=[];lastGroup=key}
+ const picks=[];
+ while(picks.length<ROUND){
+  if(!bag.length)bag=shuffle(roundDeck.slice());
+  const last=picks.at(-1)?.id||lastAnswer;
+  let index=bag.findIndex(x=>x.id!==last&&!picks.some(y=>y.id===x.id));
+  if(index<0)index=bag.findIndex(x=>x.id!==last);
+  picks.push(bag.splice(Math.max(0,index),1)[0]);
+ }
+ return picks
+}
 function newGame(){
   tapNext.clear();
   document.querySelectorAll('.cf').forEach(e=>e.remove());
   timers.forEach(clearTimeout);timers=[];
-  /* 한 판의 문제 5개 : 고른 폴더에서, 모자라면 다른 그림으로 */
-  const seen=new Set(qs.map(fam)),used=new Set(),folder=pool(opt.folder);
-  let picks=takeDistinct(folder.filter(d=>!seen.has(fam(d))),ROUND,used);
-  if(picks.length<ROUND)picks.push(...takeDistinct(folder,ROUND-picks.length,used));
-  if(picks.length<ROUND)picks=picks.concat(takeDistinct(pool('all'),ROUND-picks.length,used));
-  if(qs.length&&picks[0].id===qs[0].id)picks.push(picks.shift());
-  qs=picks;qi=0;got=0;
+  qs=nextFive();qi=0;got=0;
   document.getElementById('start').style.display='none';
   document.getElementById('game').classList.add('on');
   document.getElementById('game').appendChild(gear);
@@ -373,14 +517,19 @@ function newGame(){
 function showQ(){
   busy=false;wrong=0;
   const L=LEVELS[opt.level]||LEVELS[0],ans=qs[qi];
-  /* 보기 : 정답 + 다른 그림(같은 동물의 다른 모양·사람끼리는 빼고) */
-  const used=new Set([fam(ans)]);
-  const others=takeDistinct(pool(opt.folder),L.n-1,used);
-  others.push(...takeDistinct(pool('all'),L.n-1-others.length,used));
+  lastAnswer=ans.id;
+  // 비슷한 자동차나 같은 동물은 동시에 보기로 내지 않는다.
+  const unique=new Set(roundDeck.map(fam)).size>1?fam:d=>d.id;
+  const used=new Set([unique(ans)]),others=[];
+  for(const d of shuffle(roundDeck.slice())){
+    if(others.length===L.n-1)break;
+    if(!used.has(unique(d))){others.push(d);used.add(unique(d))}
+  }
   const opts=shuffle([ans,...others]);
+
   stage.innerHTML='';
-  box=document.createElement('div');box.className='shbox'+(isSea(ans)?' sea':'');
-  box.innerHTML=(isSea(ans)?ocean:woods)+`<div class="q">누구 그림자일까?</div><div class="layer sil">${silSvg(ans)}</div><div class="layer col">${picSvg(ans)}</div>`;
+  box=document.createElement('div');box.className='shbox'+(isSea(ans)?' sea':onRoad(ans)?' road':'');
+  box.innerHTML=(isSea(ans)?ocean:onRoad(ans)?road:woods)+`<div class="q">누구 그림자일까?</div><div class="layer sil">${silSvg(ans)}</div><div class="layer col">${picSvg(ans)}</div>`;
   stage.appendChild(box);
   chs=opts.map(d=>{
     const c=document.createElement('button');c.className='ch';c.d=d;
@@ -422,11 +571,11 @@ function pick(c){
     const k=br.width*.82/cr.width,dx=(br.left+br.width/2)-(cr.left+cr.width/2),dy=(br.top+br.height*.545)-(cr.top+cr.height/2);
     c.classList.add('fly');c.style.transform=`translate(${dx}px,${dy}px) scale(${k})`;
     [0,2,4,7].forEach((t,j)=>later(()=>beep(t,.15),j*90));
-    later(()=>{box.classList.add('done',(['rocket','airplane','balloon','bee','butterfly'].includes(ans.id)?'launch':['car','truck','fire','train'].includes(ans.id)?'wheel':'jumping'));c.classList.add('gone');say(kidLine(ans));
+    later(()=>{box.classList.add('done',(['rocket','airplane','balloon','bee','butterfly','chopper','airship','spacebun'].includes(ans.id)?'launch':onRoad(ans)?'wheel':'jumping'));c.classList.add('gone');say(kidLine(ans));
       const ch=document.createElement('div');ch.className='cheer';ch.textContent=['🎉','⭐','👏','💖','🌟'][qi%5];
       ch.style.left=(parseFloat(box.style.left)+parseFloat(box.style.width)*.84)+'px';ch.style.top=(parseFloat(box.style.top)+parseFloat(box.style.height)/2)+'px';
       ch.style.setProperty('--cs',Math.round(parseFloat(box.style.width)*.14)+'px');stage.appendChild(ch);
-      got++;renderStars();if(got===ROUND)celebrateRound();box.querySelector('.q').textContent=ans.voice||ans.name+'!';
+      got++;renderStars();if(got===ROUND)celebrateRound();box.querySelector('.q').textContent=ans.name+'!';
     },500);
     later(()=>tapNext.offer(got===ROUND?'새 문제':'다음',()=>{
       if(got===ROUND)return newGame();
@@ -447,6 +596,8 @@ function celebrateRound(){
     document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}
 }
 function goStart(){
+  // 중간에 묶음 화면으로 나갔다가 돌아와도 못 본 문제를 건너뛰지 않는다.
+  bag.unshift(...qs.slice(got));qs=[];
   tapNext.clear();
   document.querySelectorAll('.cf').forEach(e=>e.remove());
   timers.forEach(clearTimeout);timers=[];box=null;
@@ -477,8 +628,6 @@ adult.addEventListener('click',e=>{if(e.target===adult)closeAdult()});
 document.getElementById('resetWins').onclick=()=>{if(confirm('다 맞힌 횟수를 0으로 할까요?')){opt.wins=0;saveOpt();renderStart();closeAdult()}};
 
 renderStart();
-document.getElementById('quick').textContent='숲속 친구들 만나기 →';
-document.getElementById('quick').disabled=false;
 </script>
 <script defer src="https://hongyul67-cpu.github.io/links/play-studio.js?v=1217b"></script>
 </body>

@@ -251,3 +251,17 @@ for(const d of D){
  d.topics=[d.cat,tags[d.id],hospital.includes(d.id)?'friends':null].filter(Boolean);
 }
 })();
+
+// 색칠놀이와 그림자 놀이가 같은 세부 묶음을 사용한다.
+const bookTopics=(()=>{
+const featured={
+ dinos:['trio','#daf4c4','#a2cc92'],ride:['patrol','#cdefff','#93c7e3'],
+ job:['firebear','#ffe2bd','#f2bb8d'],animal:['bunnycarrot','#ffdae6','#eeb3ca']
+};
+const subtopics={
+ ride:[['city','🚕','씽씽','car bus train'],['help','🚑','출동','fire'],['work','🚜','일하는 차','truck'],['fly','🚁','하늘·물','rocket sailboat airplane sub']],
+ job:[['help','🩺','도와줘요','doc'],['make','🧑‍🍳','만들어요',''],['explore','🚀','날아요','']],
+ animal:[['home','🐱','집','cat catface catyarn dog dogface dogrun dogsleep rabbit rabbitface'],['farm','🐮','농장','chick duck pig'],['forest','🐿️','숲','fox owl hedgehog bear bearface'],['wild','🐘','동물원','elephant giraffe lion polarbear panda koala koko penguin penguinbaby penguinfish'],['little','🐞','작은 친구','bee butterfly ladybug snail frog turtle bongi'],['buddy','👾','친구','dino mong pupu doc']]
+};
+return {featured,subtopics};
+})();

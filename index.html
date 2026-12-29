@@ -169,8 +169,16 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 .fxbar button[aria-pressed=true]{border:3px solid #205461;background:#ffe196}
 @media(orientation:landscape){.sw{width:min(5.45vw,calc((100dvh - 218px)/6),72px)}}
 @media(orientation:landscape) and (max-height:530px){.sw{width:min(5vw,calc((100dvh - 170px)/4))}.fxbar button{height:35px;font-size:20px}}
+#cancelFx{font-size:20px;font-weight:bold;color:#8e4153;background:#fff1f3}
+#cancelFx[hidden]{display:block;visibility:hidden}
+.fxbar{gap:clamp(3px,1vw,8px)}
+.fxbar button{width:clamp(40px,13.5vw,68px);position:relative}
+.fxbar button svg{pointer-events:none;width:100%;height:100%}
+.fxbar [data-fx="별"]{margin-left:6px}
+.fxbar [aria-pressed="true"]::after{content:"✓";border-radius:50%;background:#205461;color:white;position:absolute;right:-5px;top:-5px;font:bold 13px/19px sans-serif;width:19px}
+#toolStatus{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
 </style>
-<link rel="stylesheet" href="shelf.css?v=124">
+<link rel="stylesheet" href="shelf.css?v=decor2">
 </head>
 <body>
 
@@ -178,7 +186,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <section id="gallery">
   <h1><span>🖍️</span> 아기 놀이 <span>🎨</span></h1>
   <a href="#bookShelf" id="artStart"><span></span>색칠놀이 <small>124장</small> ↓</a>
-  <div class="games"><a class="big blue" href="match.html?v=124">🃏 짝 맞추기</a><a class="big pink" href="shadow.html?v=48">👤 그림자 맞추기</a><a class="big clinic" href="play.html?game=clinic&amp;v=48">🩺 꼬마 괴물 병원</a><a class="big numbers" href="play.html?game=num&amp;v=48">🔢 숫자 놀이</a><a class="big letters" href="play.html?game=ko&amp;v=48">가 한글 놀이</a><a class="big find" href="play.html?game=find&amp;v=48">🔎 숨은그림찾기</a><a class="big hide" href="play.html?game=hide&amp;v=48">🌳 숨바꼭질</a><a class="big sounds" href="play.html?game=sound&amp;v=48">👂 소리 찾기</a><a class="big colors" href="play.html?game=color&amp;v=48">🎨 색깔 찾기</a>
+  <div class="games"><a class="big blue" href="match.html?v=124">🃏 짝 맞추기</a><a class="big pink" href="shadow.html?v=shadow124">👤 그림자 맞추기</a><a class="big clinic" href="play.html?game=clinic&amp;v=48">🩺 꼬마 괴물 병원</a><a class="big numbers" href="play.html?game=num&amp;v=48">🔢 숫자 놀이</a><a class="big letters" href="play.html?game=ko&amp;v=48">가 한글 놀이</a><a class="big find" href="play.html?game=find&amp;v=48">🔎 숨은그림찾기</a><a class="big hide" href="play.html?game=hide&amp;v=48">🌳 숨바꼭질</a><a class="big sounds" href="play.html?game=sound&amp;v=48">👂 소리 찾기</a><a class="big colors" href="play.html?game=color&amp;v=48">🎨 색깔 찾기</a>
 <a class="big town" style="background:#b9eefa;color:#253851;box-shadow:0 4px #48627955" href="bath.html?v=2"><span class="iconBox">🛁</span>괴물 목욕</a>
 <a class="big town" style="background:#bfeadc;color:#253851;box-shadow:0 4px #48627955" href="dentist.html?v=2"><span class="iconBox">🦷</span>괴물 치과</a>
 <a class="big town" style="background:#ffe1a1;color:#253851;box-shadow:0 4px #48627955" href="kitchen.html?v=2"><span class="iconBox">🍳</span>괴물 식당</a>
@@ -233,7 +241,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
     <div class="ttl" id="ttl"></div>
     <button class="ib" id="undo" title="되돌리기">↩️</button>
   </div>
-  <div class="fxbar"><button aria-label="무지개" data-fx="rain">🌈</button><button aria-label="반짝이" data-fx="shine">✨</button><button aria-label="별 도장" data-fx="별">⭐</button><button aria-label="하트 도장" data-fx="하트">💗</button><button aria-label="발바닥 도장" data-fx="발바닥">🐾</button></div>
+  <div class="fxbar"><button aria-label="무지개" data-fx="rain">🌈</button><button aria-label="반짝이" data-fx="shine">✨</button><button aria-label="별 도장" data-fx="별">⭐</button><button aria-label="하트 도장" data-fx="하트">💗</button><button aria-label="발바닥 도장" data-fx="발바닥">🐾</button><button id="cancelFx" title="꾸미기 끄기" aria-label="꾸미기 끄고 원래 색으로" hidden>✕</button><span id="toolStatus" role="status"></span></div>
   <div class="stage">
     <div class="canvas"><button type="button" id="trace" aria-label="점선 따라 그리기" aria-pressed="false">〰️ 점선</button><div class="holder" id="holder"></div></div>
     <div class="pal" id="pal"></div>
@@ -244,8 +252,8 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <div id="printArea"></div>
 
 <script src="designs.js?v=124"></script>
-<script src="friends.js?v=124"></script>
-<script src="spark.js?v=35"></script>
+<script src="friends.js?v=125"></script>
+<script src="spark.js?v=36"></script>
 <script src="parts.js?v=2"></script>
 <script src="shadow-art.js?v=parts88"></script>
 <script>
@@ -320,15 +328,7 @@ function regionCount(d){return partCount(d)}
 const grid=document.getElementById('grid'),folders=document.getElementById('folders');
 function inFolder(d,k){return k==='all'||(k==='new'&&d.edition===2)||(k==='fav'?ui.favs.includes(d.id):d.topics.includes(k))}
 const bookShelf=document.getElementById('bookShelf'),topics=document.getElementById('topics'),kinds=document.getElementById('kinds');
-const featured={
- dinos:['trio','#daf4c4','#a2cc92'],ride:['patrol','#cdefff','#93c7e3'],
- job:['firebear','#ffe2bd','#f2bb8d'],animal:['bunnycarrot','#ffdae6','#eeb3ca']
-};
-const subtopics={
- ride:[['city','🚕','씽씽','car bus train'],['help','🚑','출동','fire'],['work','🚜','일하는 차','truck'],['fly','🚁','하늘·물','rocket sailboat airplane sub']],
- job:[['help','🩺','도와줘요','doc'],['make','🧑‍🍳','만들어요',''],['explore','🚀','날아요','']],
- animal:[['home','🐱','집','cat catface catyarn dog dogface dogrun dogsleep rabbit rabbitface'],['farm','🐮','농장','chick duck pig'],['forest','🐿️','숲','fox owl hedgehog bear bearface'],['wild','🐘','동물원','elephant giraffe lion polarbear panda koala koko penguin penguinbaby penguinfish'],['little','🐞','작은 친구','bee butterfly ladybug snail frog turtle bongi'],['buddy','👾','친구','dino mong pupu doc']]
-};
+const {featured,subtopics}=bookTopics;
 const preview=d=>'<svg aria-hidden="true" class="art" viewBox="0 0 400 400"><g class="base">'+d.svg+'</g></svg>';
 function example(holder){
  holder.querySelectorAll('[data-hue]').forEach(p=>p.style.fill=p.dataset.hue)
@@ -401,38 +401,67 @@ function renderGallery(){
 }
 
 /* ================= 색칠 화면 ================= */
-let stampType='';
-const fxBtns=document.querySelectorAll('.fxbar button');
+// 펜과 채우기는 유지한다. 특수 색은 별도 선택, 도장은 한 번 쓰는 도구다.
+let cur=0,mode='fill',stroke=null,solid=COLORS[0],color=solid,stampType='';
+let undoStack=[],soundOn=true,celebrated=false,svgEl=null;
+const pal=document.getElementById('pal'),fxBtns=document.querySelectorAll('.fxbar [data-fx]');
+const modes={fill:document.getElementById('mFill'),pen:document.getElementById('mPen')};
+const toolStatus=document.getElementById('toolStatus');
 function syncDecor(){
- for(const b of fxBtns)b.setAttribute('aria-pressed',b.dataset.fx===stampType||b.dataset.fx===color);
- for(const x of pal.children){x.classList.toggle('sel',x.dataset.c===color);x.setAttribute('aria-pressed',x.dataset.c===color)}
+ const special=color==='rain'||color==='shine';
+ for(const [key,button] of Object.entries(modes)){
+   const on=!stampType&&mode===key;
+   button.classList.toggle('sel',on);button.setAttribute('aria-pressed',on);
+ }
+ document.getElementById('paint').classList.toggle('pen',mode==='pen'&&!stampType);
+ for(const button of fxBtns){
+   const key=button.dataset.fx;
+   button.setAttribute('aria-pressed',shapes[key]?key===stampType:!stampType&&key===color);
+   if(shapes[key]){
+     if(stampType===key){
+       button.innerHTML='<svg aria-hidden="true" viewBox="-34 -34 68 68">'+paintDefs('sampleMark')+paintStroke([color,'stamp',key,0,0],'sampleMark')+'</svg>';
+     }else if(button.firstElementChild)button.textContent=button.dataset.icon;
+   }
+ }
+ for(const button of pal.children){
+   const on=button.dataset.c===color&&!stampType;
+   button.classList.toggle('sel',on);button.setAttribute('aria-pressed',on);
+ }
+ const label=color==='rain'?'무지개':color==='shine'?'반짝이':colorNames[COLORS.indexOf(color)];
+ toolStatus.textContent=stampType?label+' '+stampType+' 도장 한 번':label+' '+(mode==='fill'?'칠하기':'펜');
+ document.getElementById('cancelFx').hidden=!stampType&&!special;
 }
-for(const b of fxBtns)b.onclick=()=>{
- const key=b.dataset.fx;
- if(shapes[key]){
-  if(color===WHITE)color=COLORS[0];
-  setMode('fill');stampType=key;
-  document.getElementById('mFill').classList.remove('sel');
- }else color=color===key?COLORS[0]:key;
- syncDecor();beep(4,.12)
-};
-let cur=0,color=COLORS[0],undoStack=[],soundOn=true,celebrated=false,svgEl=null;
-const pal=document.getElementById('pal');
+function normalTool(){
+ stampType='';color=solid;syncDecor()
+}
+document.getElementById('cancelFx').onclick=normalTool;
+for(const b of fxBtns){
+ b.dataset.icon=b.textContent;
+ b.onclick=()=>{
+  const key=b.dataset.fx;
+  if(shapes[key]){
+    if(stampType===key)normalTool();
+    else{stampType=key;if(color===WHITE)color=solid}
+  }else{
+    color=(!stampType&&color===key)?solid:key;
+    stampType='';
+  }
+  syncDecor();beep(4,.12)
+ };
+}
 COLORS.forEach((c,i)=>{
-  const b=document.createElement('button');
-  b.className='sw'+(c===WHITE?' eraser':'');
-  b.style.background=c;b.dataset.c=c;b.title=colorNames[i];
-  b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',c===color);
-  if(c===WHITE)b.textContent='🧽';
-  b.onclick=()=>{
-    color=c;if(c===WHITE&&stampType)setMode('fill');syncDecor();beep(i%14,.05);
-    for(const x of pal.children){
-      x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);
-    }
-  };
-  pal.append(b);
+ const b=document.createElement('button');
+ b.className='sw'+(c===WHITE?' eraser':'');
+ b.style.background=c;b.dataset.c=c;b.title=colorNames[i];
+ b.setAttribute('aria-label',b.title);
+ if(c===WHITE)b.textContent='🧽';
+ b.onclick=()=>{
+   if(c!==WHITE)solid=c;
+   color=c;stampType='';syncDecor();beep(i%14,.05)
+ };
+ pal.append(b)
 });
-pal.firstChild.classList.add('sel');
+syncDecor();
 
 let marks=0,lastPraise=0,praiseTimer;
 const praise=document.createElement('div');praise.id='praise';praise.setAttribute('aria-live','polite');
@@ -515,6 +544,7 @@ function traceMark([x,y]){
 }
 dotsButton.onclick=showDots;
 function openPaint(k){
+  if(stroke)onUp({pointerId:stroke.id});
   if(!document.getElementById('paint').classList.contains('on'))previousTop=window.scrollY;
   closeDots();dotNumber=0;
   marks=0;praise.textContent='';
@@ -530,7 +560,7 @@ function openPaint(k){
   svgEl.addEventListener('pointerdown',onDown);
   svgEl.addEventListener('pointermove',onMove);
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>svgEl.addEventListener(t,onUp));
-  setMode(ui.mode||'fill');
+  color=solid;stampType='';setMode(ui.mode||'fill');
   const top=document.querySelector('#paint .top');top.insertBefore(gear,document.getElementById('undo'));
 }
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -562,30 +592,30 @@ function onTap(e){
   if(!celebrated&&isDone(d,cols)){celebrated=true;cheer()}
 }
 /* ---- 칠하기(🪣) / 펜(✏️) ---- */
-let mode='fill',stroke=null;
+
 function setMode(m){
-  mode=m;stampType='';syncDecor();ui.mode=m;saveUi();if(m!=='pen')closeDots();
-  document.getElementById('mFill').classList.toggle('sel',m==='fill');
-  document.getElementById('mPen').classList.toggle('sel',m==='pen');
-  document.getElementById('paint').classList.toggle('pen',m==='pen');
+  mode=m==='pen'?'pen':'fill';
+  if(mode!=='pen')closeDots();
+  if(color===WHITE&&!stampType)syncDecor();else normalTool();
+  ui.mode=mode;saveUi();
 }
 document.getElementById('mFill').onclick=()=>{setMode('fill');beep(0,0.06)};
 document.getElementById('mPen').onclick=()=>{setMode('pen');beep(4,0.06)};
 function svgPt(e){const m=svgEl.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [Math.round(p.x*2)/2,Math.round(p.y*2)/2]}
 function onDown(e){
+  if(stroke||!e.isPrimary)return;
   if(stampType){
     e.preventDefault();
     const pt=svgPt(e).map(a=>Math.min(373,Math.max(27,a))),s=[color,'stamp',stampType,...pt],id=D[cur].id;
     if(color===WHITE)return;
     (pen[id]||(pen[id]=[])).push(s);svgEl.querySelector('.ink').insertAdjacentHTML('beforeend',paintStroke(s,svgEl.dataset.paint));
-    savePen();undoStack.push(['pen']);beep(7,.13);paintSay(stampType+' 도장, 콕!');return
+    savePen();undoStack.push(['pen']);beep(7,.13);paintSay(stampType+' 도장, 콕!');normalTool();return
   }
   if(mode==='fill')return onTap(e);
   e.preventDefault();
-  if(stroke)return;                       /* 손가락 두 개면 첫 손가락만 */
   try{svgEl.setPointerCapture(e.pointerId)}catch(_){}
   const p=svgPt(e),el=document.createElementNS('http://www.w3.org/2000/svg','path');
-  el.setAttribute('stroke',paintValue(color,svgEl.dataset.paint));el.setAttribute('stroke-width',PEN_W);el.setAttribute('fill','none');
+  el.setAttribute('stroke',penValue(color,svgEl.dataset.paint));el.setAttribute('stroke-width',PEN_W);el.setAttribute('fill','none');
   el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');
   stroke={id:e.pointerId,pts:[p],el,c:color};traceMark(p);
   el.setAttribute('d',`M${p[0]} ${p[1]} L${p[0]+.1} ${p[1]}`);
@@ -612,6 +642,8 @@ function onUp(e){
   stroke=null;
 }
 document.getElementById('undo').onclick=()=>{
+  if(stroke)onUp({pointerId:stroke.id});
+  if(stampType)normalTool();
   const u=undoStack.pop();if(!u)return;
   if(u[0]==='pen'){const a=pen[D[cur].id]||[];a.pop();savePen();const g=svgEl.querySelector('.ink');if(g.lastElementChild)g.lastElementChild.remove();return}
   const d=D[cur],cols=store[d.id]||[];
@@ -619,6 +651,8 @@ document.getElementById('undo').onclick=()=>{
   if(!isDone(d,cols))celebrated=false;
 };
 function goHome(){
+  if(stroke)onUp({pointerId:stroke.id});
+  closeDots();normalTool();
   window.speechSynthesis?.cancel();
   document.getElementById('paint').classList.remove('on');
   document.getElementById('gallery').style.display='';
