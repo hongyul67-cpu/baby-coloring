@@ -1025,6 +1025,7 @@ function phrase(key,options){
  return options[turns[key]++%options.length];
 }
 function kidLine(d){
+ if(d.cues)return phrase(d.id,d.cues);
  const more={
   mong:['몽이야, 하트를 보여 줘!','몽이가 방긋 웃어요!'],pupu:['푸푸 배에 별이 반짝!','푸푸야, 뿔이 멋지다!'],
   doc:['라라가 인사해요!','의사 선생님, 안녕하세요!'],koko:['코코야, 손을 흔들어 봐!','코코의 별이 반짝!'],

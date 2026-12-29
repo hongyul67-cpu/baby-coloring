@@ -170,21 +170,29 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 @media(orientation:landscape){.sw{width:min(5.45vw,calc((100dvh - 218px)/6),72px)}}
 @media(orientation:landscape) and (max-height:530px){.sw{width:min(5vw,calc((100dvh - 170px)/4))}.fxbar button{height:35px;font-size:20px}}
 </style>
+<link rel="stylesheet" href="shelf.css?v=124">
 </head>
 <body>
 
 <!-- ===== 고르기 화면 ===== -->
 <section id="gallery">
   <h1><span>🖍️</span> 아기 놀이 <span>🎨</span></h1>
-  <p class="sub">그림 88장 · 색깔 35개 · 마음껏 칠해 봐요!</p>
-  <div class="games"><a class="big blue" href="match.html?v=48">🃏 짝 맞추기</a><a class="big pink" href="shadow.html?v=48">👤 그림자 맞추기</a><a class="big clinic" href="play.html?game=clinic&amp;v=48">🩺 꼬마 괴물 병원</a><a class="big numbers" href="play.html?game=num&amp;v=48">🔢 숫자 놀이</a><a class="big letters" href="play.html?game=ko&amp;v=48">가 한글 놀이</a><a class="big find" href="play.html?game=find&amp;v=48">🔎 숨은그림찾기</a><a class="big hide" href="play.html?game=hide&amp;v=48">🌳 숨바꼭질</a><a class="big sounds" href="play.html?game=sound&amp;v=48">👂 소리 찾기</a><a class="big colors" href="play.html?game=color&amp;v=48">🎨 색깔 찾기</a>
+  <a href="#bookShelf" id="artStart"><span></span>색칠놀이 <small>124장</small> ↓</a>
+  <div class="games"><a class="big blue" href="match.html?v=124">🃏 짝 맞추기</a><a class="big pink" href="shadow.html?v=48">👤 그림자 맞추기</a><a class="big clinic" href="play.html?game=clinic&amp;v=48">🩺 꼬마 괴물 병원</a><a class="big numbers" href="play.html?game=num&amp;v=48">🔢 숫자 놀이</a><a class="big letters" href="play.html?game=ko&amp;v=48">가 한글 놀이</a><a class="big find" href="play.html?game=find&amp;v=48">🔎 숨은그림찾기</a><a class="big hide" href="play.html?game=hide&amp;v=48">🌳 숨바꼭질</a><a class="big sounds" href="play.html?game=sound&amp;v=48">👂 소리 찾기</a><a class="big colors" href="play.html?game=color&amp;v=48">🎨 색깔 찾기</a>
 <a class="big town" style="background:#b9eefa;color:#253851;box-shadow:0 4px #48627955" href="bath.html?v=2"><span class="iconBox">🛁</span>괴물 목욕</a>
 <a class="big town" style="background:#bfeadc;color:#253851;box-shadow:0 4px #48627955" href="dentist.html?v=2"><span class="iconBox">🦷</span>괴물 치과</a>
 <a class="big town" style="background:#ffe1a1;color:#253851;box-shadow:0 4px #48627955" href="kitchen.html?v=2"><span class="iconBox">🍳</span>괴물 식당</a>
 <a class="big town" style="background:#ffcad1;color:#253851;box-shadow:0 4px #48627955" href="ambulance.html?v=2"><span class="iconBox">🚑</span>출동! 구급차</a>
 <a class="big town" style="background:#ffe1a1;color:#253851;box-shadow:0 4px #48627955" href="egg.html?v=2"><span class="iconBox">🐣</span>알 깨기</a>
 <a class="big town" style="background:#d2ec9e;color:#253851;box-shadow:0 4px #48627955" href="farm.html?v=2"><span class="iconBox">🌱</span>꼬마 농장</a></div>
-  <h2 style="text-align:center;margin:20px auto 12px;font-size:20px">🎨 색칠놀이</h2><div class="folders" id="folders"></div>
+  <div id="bookShelf">
+    <h2>색칠놀이 <small>그림을 골라 봐!</small><a href="#gallery">🏠 놀이 홈</a></h2>
+    <div id="topics"></div>
+    <div class="folders" id="folders"></div>
+    <div id="kinds"></div>
+    <div class="shelfLabel" id="shelfLabel" aria-live="polite"></div>
+  </div>
+  <button id="pickAgain">↑ 그림 고르기</button>
   <div class="grid" id="grid"></div>
   <p class="adulthint">어른 메뉴(인쇄·지우기·소리)는 오른쪽 아래 ⚙️ 를 1초 꾹 누르세요</p>
 </section>
@@ -235,7 +243,8 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <div id="yay"><div class="msg">참 잘했어요! 🎉</div></div>
 <div id="printArea"></div>
 
-<script src="designs.js?v=88c"></script>
+<script src="designs.js?v=124"></script>
+<script src="friends.js?v=124"></script>
 <script src="spark.js?v=35"></script>
 <script src="parts.js?v=2"></script>
 <script src="shadow-art.js?v=parts88"></script>
@@ -309,32 +318,86 @@ function draw(holder,d,colors,strokes,live){
 function regionCount(d){return partCount(d)}
 /* ================= 고르기 화면 ================= */
 const grid=document.getElementById('grid'),folders=document.getElementById('folders');
-function inFolder(d,k){return k==='all'||(k==='new'&&d.fresh)||(k==='fav'?ui.favs.includes(d.id):d.cat===k)}
+function inFolder(d,k){return k==='all'||(k==='new'&&d.edition===2)||(k==='fav'?ui.favs.includes(d.id):d.topics.includes(k))}
+const bookShelf=document.getElementById('bookShelf'),topics=document.getElementById('topics'),kinds=document.getElementById('kinds');
+const featured={
+ dinos:['trio','#daf4c4','#a2cc92'],ride:['patrol','#cdefff','#93c7e3'],
+ job:['firebear','#ffe2bd','#f2bb8d'],animal:['bunnycarrot','#ffdae6','#eeb3ca']
+};
+const subtopics={
+ ride:[['city','🚕','씽씽','car bus train'],['help','🚑','출동','fire'],['work','🚜','일하는 차','truck'],['fly','🚁','하늘·물','rocket sailboat airplane sub']],
+ job:[['help','🩺','도와줘요','doc'],['make','🧑‍🍳','만들어요',''],['explore','🚀','날아요','']],
+ animal:[['home','🐱','집','cat catface catyarn dog dogface dogrun dogsleep rabbit rabbitface'],['farm','🐮','농장','chick duck pig'],['forest','🐿️','숲','fox owl hedgehog bear bearface'],['wild','🐘','동물원','elephant giraffe lion polarbear panda koala koko penguin penguinbaby penguinfish'],['little','🐞','작은 친구','bee butterfly ladybug snail frog turtle bongi'],['buddy','👾','친구','dino mong pupu doc']]
+};
+const preview=d=>'<svg aria-hidden="true" class="art" viewBox="0 0 400 400"><g class="base">'+d.svg+'</g></svg>';
+function example(holder){
+ holder.querySelectorAll('[data-hue]').forEach(p=>p.style.fill=p.dataset.hue)
+}
+const byId=id=>D.find(d=>d.id===id);
+const heading=document.querySelector('#artStart span');
+heading.innerHTML=preview(byId('hatch'))+preview(byId('icevan'));example(heading);
+const backToShelf=document.getElementById('pickAgain');
+const updateReturn=()=>backToShelf.classList.toggle('visible',bookShelf.getBoundingClientRect().bottom<0);
+window.addEventListener('scroll',updateReturn,{passive:true});
+backToShelf.onclick=()=>bookShelf.scrollIntoView();
+let previousTop=0;
 function renderGallery(){
-  folders.innerHTML='';
-  FOLDERS.forEach(f=>{
-    const b=document.createElement('button');b.className='fd'+(ui.folder===f.k?' sel':'');
-    b.innerHTML=`<span class="e">${f.emo}</span> ${f.name}<span class="n">${D.filter(d=>inFolder(d,f.k)).length}장</span>`;
-    b.onclick=()=>{ui.folder=f.k;saveUi();beep(FOLDERS.indexOf(f),0.06);renderGallery()};
-    folders.appendChild(b);
-  });
-  grid.innerHTML='';
-  const list=D.map((d,k)=>[d,k]).filter(([d])=>inFolder(d,ui.folder));
-  if(!list.length){grid.innerHTML='<p class="empty">아직 없어요.<br>그림 오른쪽 위 ☆ 를 누르면 여기에 모여요!</p>';return}
-  if(ui.folder==='new')list.unshift(...list.splice(-8));
-  list.forEach(([d,k])=>{
-    const t=document.createElement('div');t.className='tile';t.setAttribute('role','button');
-    const fav=ui.favs.includes(d.id);
-    t.innerHTML=`<div class="th"></div><b>${isDone(d,store[d.id])?'🏅':d.emo} ${d.name}</b><button class="star${fav?' on':''}" title="즐겨찾기">${fav?'⭐':'☆'}</button>`;
-    draw(t.querySelector('.th'),d,store[d.id],pen[d.id]);
-    t.onclick=()=>openPaint(k);
-    t.querySelector('.star').onclick=e=>{
-      e.stopPropagation();
-      if(fav)ui.favs=ui.favs.filter(x=>x!==d.id);else{ui.favs.push(d.id);beep(7,0.12)}
-      saveUi();renderGallery();
-    };
-    grid.appendChild(t);
-  });
+ folders.replaceChildren();topics.replaceChildren();kinds.replaceChildren();
+ const folder=ui.folder;
+ const list=D.map((d,k)=>[d,k]).filter(([d])=>inFolder(d,folder));
+ const groups=subtopics[folder]||[];
+ const group=groups.find(g=>g[0]===ui.kind);
+ function choose(container,label,content,selected,activate){
+   const button=document.createElement('button');
+   button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(selected));
+   button.classList.toggle('sel',selected);button.innerHTML=content;button.onclick=activate;
+   container.append(button);return button
+ }
+ const order=['dinos','ride','job','animal','new','friends','sea','food','sky','family','fav','all'];
+ order.forEach((key,i)=>{
+   const f=FOLDERS.find(f=>f.k===key),big=featured[key],n=D.filter(d=>inFolder(d,key)).length;
+   const content=big?preview(byId(big[0]))+'<span>'+f.name+'<small>'+n+'장</small></span>':'<span>'+f.emo+'</span>'+f.name;
+   const b=choose(big?topics:folders,f.name,content,key===folder,()=>{
+     ui.folder=key;ui.kind='';saveUi();beep(i,.06);renderGallery();bookShelf.scrollIntoView();
+   });
+   if(big){b.classList.add('topic');b.style.setProperty('--wash',big[1]);b.style.setProperty('--rim',big[2]);example(b)}
+ });
+ if(groups.length){
+   for(const [id,ico,label] of [['','🌈','모두'],...groups]){
+     choose(kinds,label,'<span>'+ico+'</span>'+label,(group?.[0]||'')===id,()=>{
+       ui.kind=id;saveUi();beep(3,.06);renderGallery();
+     })
+   }
+ }
+ const filtered=group?list.filter(([d])=>d.group===group[0]||group[3].split(' ').includes(d.id)):list;
+ // 새 그림이 맨 앞에 오되, 첫 줄은 네 주제가 번갈아 보인다.
+ const rank=d=>d.edition===2?0:1;
+ if(folder==='new'){
+   const queue=Object.keys(featured).map(k=>filtered.filter(([d])=>d.cat===k));
+   filtered.length=0;
+   while(queue.some(row=>row.length))for(const row of queue)if(row.length)filtered.push(row.shift());
+ }else if(folder!=='all')filtered.sort(([a],[b])=>rank(a)-rank(b));
+ const label=FOLDERS.find(f=>f.k===folder).name;
+ document.getElementById('shelfLabel').innerHTML=label+(group?' · '+group[2]:'')+' <small>'+filtered.length+'장</small>';
+ grid.replaceChildren();
+ if(!filtered.length){grid.innerHTML='<p class="empty">그림 위의 ☆를 누르면<br>좋아하는 그림이 여기 모여요!</p>';return}
+ filtered.forEach(([d,k])=>{
+   const t=document.createElement('div');t.className='tile';t.dataset.id=d.id;
+   const fav=ui.favs.includes(d.id);
+   const painted=store[d.id]?.some(c=>c&&c!==WHITE)||pen[d.id]?.length;
+   t.innerHTML='<button class="choosePic" aria-label="'+d.name+'"><div class="th"></div><b>'+d.name+'</b></button>'+
+     '<button class="star'+(fav?' on':'')+'" aria-pressed="'+fav+'" aria-label="'+d.name+' 즐겨찾기">'+(fav?'⭐':'☆')+'</button>'+
+     (painted?'<span class="stamp">'+(isDone(d,store[d.id])?'🏅':'🖍️')+'</span>':'');
+   const th=t.querySelector('.th');
+   if(!painted&&d.edition===2){th.classList.add('sample');th.innerHTML=preview(d);example(th)}
+   else draw(th,d,store[d.id],pen[d.id]);
+   t.querySelector('.choosePic').onclick=()=>openPaint(k);
+   t.querySelector('.star').onclick=()=>{
+     if(fav)ui.favs=ui.favs.filter(x=>x!==d.id);else{ui.favs.push(d.id);beep(7,.12)}
+     saveUi();renderGallery();
+   };
+   grid.appendChild(t)
+ });
 }
 
 /* ================= 색칠 화면 ================= */
@@ -387,10 +450,10 @@ function paintSay(text){
 function responseToMark(){
  if(color===WHITE)return;
  const now=Date.now();marks++;
- if(marks===1){paintSay(phrase('first-'+D[cur].id,[kidLine(D[cur]),D[cur].name+'! 어떤 색이 좋을까?',D[cur].name+'! 같이 그려 보자!']));lastPraise=now}
+ if(marks===1){paintSay(D[cur].cues?kidLine(D[cur]):phrase('first-'+D[cur].id,[kidLine(D[cur]),D[cur].name+'! 어떤 색이 좋을까?',D[cur].name+'! 같이 그려 보자!']));lastPraise=now}
  else if(marks%4===0&&now-lastPraise>4800){
    const lines=mode==='pen'?['쓱쓱, 선이 생겼네!','어디까지 그려 볼까?','빙글빙글 그려 볼까?']:['알록달록해졌네!','다음은 무슨 색일까?','톡톡, 색이 쏙!'];
-   paintSay(phrase('marks-'+mode,lines.concat(mode==='pen'?['손이 춤을 추네!','동그라미도 그려 볼까?']:['네가 고른 색이구나!','톡, 여기도 칠했네!'])));lastPraise=now;
+   paintSay(D[cur].cues&&marks%8===0?kidLine(D[cur]):phrase('marks-'+mode,lines.concat(mode==='pen'?['손이 춤을 추네!','동그라미도 그려 볼까?']:['네가 고른 색이구나!','톡, 여기도 칠했네!'])));lastPraise=now;
  }
 }
 const dotsButton=document.getElementById('trace');
@@ -452,12 +515,14 @@ function traceMark([x,y]){
 }
 dotsButton.onclick=showDots;
 function openPaint(k){
+  if(!document.getElementById('paint').classList.contains('on'))previousTop=window.scrollY;
   closeDots();dotNumber=0;
   marks=0;praise.textContent='';
   cur=(k+D.length)%D.length;const d=D[cur];
   document.getElementById('gallery').style.display='none';
   document.getElementById('paint').classList.add('on');
   document.getElementById('ttl').textContent=d.emo+' '+d.name;
+  document.getElementById('holder').setAttribute('aria-label',d.name+' 색칠하기');
   undoStack=[];
   const cols=store[d.id]||[];
   celebrated=isDone(d,cols);
@@ -471,13 +536,28 @@ function openPaint(k){
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* 아기 손가락으로 작은 칸까지 다 맞히긴 어려우니 80% 넘게 칠하면 "다 했다"로 칩니다 */
 function isDone(d,cols){const n=regionCount(d);let c=0;for(let i=0;i<n;i++)if(cols&&cols[i]&&cols[i]!==WHITE)c++;return c>=Math.ceil(n*0.8)}
+function twinkleAt(e){
+  if(color===WHITE||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const icons={dinos:'★',ride:'✦',job:'♥',animal:'♥',sea:'●',sky:'✦',food:'✦',family:'♥'};
+  const glyph=icons[D[cur].cat]||'✦';
+  if(marks%3===1)svgEl.querySelectorAll('.base .twinkle').forEach(eye=>{
+    eye.animate?.([{transform:'scaleY(1)'},{transform:'scaleY(.08)'},{transform:'scaleY(1)'}],{duration:300})
+  });
+  [-1,1].forEach(dir=>{
+    const part=document.createElement('i');part.className='sparkle';part.setAttribute('aria-hidden','true');
+    part.textContent=dir>0?'✦':glyph;part.style.color=dir>0?'#ffba24':'#fa688e';
+    part.style.left=e.clientX+'px';part.style.top=e.clientY+'px';part.style.setProperty('--dx',dir*32+'px');
+    document.getElementById('paint').append(part);
+    setTimeout(()=>part.remove(),770);
+  })
+}
 function onTap(e){
   const el=e.target.closest('.r');if(!el)return;
   e.preventDefault();
   const d=D[cur],i=+el.dataset.i,cols=store[d.id]||(store[d.id]=[]);
   const prev=cols[i]||WHITE;if(prev===color)return;
   undoStack.push([i,prev]);
-  cols[i]=color;el.style.fill=paintValue(color,svgEl.dataset.paint);save();responseToMark();
+  cols[i]=color;el.style.fill=paintValue(color,svgEl.dataset.paint);save();responseToMark();twinkleAt(e);
   beep(Math.max(0,COLORS.indexOf(color)),0.12);
   if(!celebrated&&isDone(d,cols)){celebrated=true;cheer()}
 }
@@ -543,7 +623,7 @@ function goHome(){
   document.getElementById('paint').classList.remove('on');
   document.getElementById('gallery').style.display='';
   document.body.appendChild(gear);
-  renderGallery();
+  renderGallery();window.scrollTo(0,previousTop);updateReturn();
 }
 document.getElementById('back').onclick=goHome;
 
@@ -620,20 +700,24 @@ document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 �
   FOLDERS.filter(f=>f.k!=='fav').forEach(f=>{
     const n=D.filter(d=>inFolder(d,f.k)).length,a=document.createElement('a');
     a.className='big'+(f.k==='all'?' blue':'');a.style.textDecoration='none';a.style.textAlign='center';
-    a.href=encodeURI(`도안파일/${f.name}.pdf?v=parts88`);a.download=`색칠도안_${f.name}.pdf`;
+    a.href=encodeURI(`도안파일/${f.name}.pdf?v=124`);a.download=`색칠도안_${f.name}.pdf`;
     a.textContent=`${f.emo} ${f.name} PDF (${n}장)`;box.appendChild(a);
   });
   const z=document.createElement('a');z.className='big pink';z.style.textDecoration='none';z.style.textAlign='center';
-  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=parts88');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
+  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=124');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
 })();
 
 /* ?print=all | animal | ride | food | nature → 도안을 인쇄 모양으로 바로 보기 (PDF 만들 때 사용) */
-const PQ=new URLSearchParams(location.search).get('print');
+const query=new URLSearchParams(location.search);
+const PQ=query.get('print');
 if(PQ&&FOLDERS.some(f=>f.k===PQ)){document.body.classList.add('printall');buildPrint(D.filter(d=>inFolder(d,PQ)),false)}
 else {
+  const requested=query.get('folder');
+  if(FOLDERS.some(f=>f.k===requested)){ui.folder=requested;ui.kind=''}
   renderGallery();
-  const selected=D.findIndex(d=>d.id===new URLSearchParams(location.search).get('paint'));
+  const selected=D.findIndex(d=>d.id===query.get('paint'));
   if(selected>=0)openPaint(selected);
+  else if(requested||location.hash==='#bookShelf')bookShelf.scrollIntoView();
 }
 </script>
 </body>

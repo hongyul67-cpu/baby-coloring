@@ -1,0 +1,52 @@
+/* 그림으로 고르는 주제 책장 */
+#artStart{display:flex;align-items:center;justify-content:center;gap:12px;margin:13px auto 21px;padding:6px 20px 6px 10px;border:2px solid #dd9542;background:#ffdf86;color:#603d21;border-radius:25px;box-shadow:0 4px #d79c53;text-decoration:none;width:fit-content;font-size:20px;font-weight:900}
+#artStart span{display:flex;justify-content:center;align-items:center}
+#artStart .art{width:54px;height:54px;transform:rotate(-9deg)}
+#artStart .art+.art{margin-left:-11px;transform:rotate(10deg)}
+#artStart small{font-size:14px}
+#bookShelf{scroll-margin-top:6px;margin:22px auto 12px;max-width:1000px;color:#493c50}
+#bookShelf h2{font-size:25px;display:flex;align-items:center;gap:10px;margin:0 auto 16px;font-weight:900}
+#bookShelf h2 small{font-size:15px;color:#906339}
+#bookShelf a{font-size:15px;text-decoration:none;background:#fff;color:#60526b;border:2px solid #e9dbc6;border-radius:20px;padding:10px 12px;margin-left:auto}
+#topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.topic{background:var(--wash);color:#43354e;border:3px solid transparent;box-shadow:0 4px var(--rim);border-radius:25px;display:flex;align-items:center;justify-content:center;gap:9px;padding:7px;font-size:23px;font-weight:900;line-height:1.3;position:relative}
+.topic .art{width:48%;max-width:106px;height:auto;aspect-ratio:1;filter:drop-shadow(0 3px #36466818)}
+.topic small{display:block;font-size:15px;font-weight:700;margin-top:2px}
+.topic[aria-pressed=true]{border-color:#534266;box-shadow:0 4px #534266}
+.topic[aria-pressed=true]::after{content:"✓";background:#534266;color:#fff;position:absolute;right:-4px;top:-8px;width:29px;height:29px;border-radius:50%;font-size:21px}
+#folders{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px auto 9px}
+#folders button,#kinds button{display:flex;justify-content:center;align-items:center;gap:4px;border-radius:18px;background:#fff;color:#594456;padding:8px 13px;min-height:48px;font-size:16px;font-weight:800;border:2px solid #efdfc7;box-shadow:0 2px #ecdcbe}
+#folders span,#kinds span{font-size:22px}
+#folders button.sel,#kinds button.sel{background:#58456c;color:#fff;border-color:#58456c;box-shadow:0 2px #3d2a51}
+#kinds{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:15px auto}
+#kinds button{font-size:15px;padding:5px 10px;min-height:44px;border-radius:25px;background:#ffedc8}
+.shelfLabel{display:flex;gap:9px;align-items:center;margin:22px auto 14px;font-weight:900;font-size:21px}
+.shelfLabel::after{content:"";flex:1;border-bottom:3px dotted #e6cead}
+.shelfLabel small{font-size:14px;color:#876b55}
+#grid{max-width:1000px;margin:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;padding-bottom:70px}
+.tile{padding:12px 10px 14px;border:2px solid #efdfca;box-shadow:0 4px #eddac2;border-radius:26px;min-width:0;color:#51405b}
+.tile .th{width:93%;margin:7px 0 4px;pointer-events:none}
+.tile .star{font-size:28px;top:1px;right:1px;z-index:1;color:#ae834e}
+.tile .star.on{background:#fff5ce}
+#gallery .art{--line:#49364a}
+.tile .th .art .r{stroke-width:6}
+.tile .th .art .r{transition:none}
+.tile .sample{filter:drop-shadow(0 4px 0 #5830470c)}
+.tile .stamp{position:absolute;top:8px;left:11px;font-size:20px}
+.tile b{font-size:clamp(16px,2vw,20px);overflow-wrap:anywhere}
+.tile:focus-visible,.topic:focus-visible{outline:4px solid #7d53b2}
+.tile .paper{font-size:14px}
+#pickAgain{display:none;position:fixed;bottom:14px;left:14px;background:#58456c;color:#fff;border-radius:24px;padding:12px 18px;font-size:17px;box-shadow:0 3px #332442;z-index:4;font-weight:bold}
+#pickAgain.visible{display:block}
+#paint .art .base [data-hue]{--line:#382d41}
+@media(max-width:900px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}.topic{font-size:19px;gap:4px}#folders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#folders button{padding:6px 2px}}
+@media(max-width:650px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#topics{gap:7px}.topic{flex-direction:column;gap:1px;font-size:16px;border-radius:20px;padding:5px 0 7px}.topic small{font-size:12px}.topic .art{width:88%}#folders button{font-size:14px;flex-direction:column;gap:0;border-radius:14px}#folders{gap:6px}#bookShelf h2{font-size:20px;gap:6px}#bookShelf h2 small{font-size:13px}#artStart{font-size:17px;gap:7px}#artStart small{font-size:12px}.tile{padding:10px 5px 12px}.tile .star{font-size:24px;background:#ffffffbd}.tile .th{margin-top:18px}#kinds{gap:5px}#kinds button{font-size:14px;padding:4px 7px}}
+@media(max-width:365px){#bookShelf h2 small,#artStart small{display:none}#folders button{font-size:13px}#gallery{padding:11px}}
+@media print{.pg .ptitle{white-space:nowrap;font-size:46pt;letter-spacing:3pt}}
+.choosePic{background:none;color:inherit;display:flex;align-items:center;flex-direction:column;width:100%;padding:0;flex:1}.tile .stamp{pointer-events:none}.choosePic:focus-visible{outline:3px solid #966bbd;border-radius:16px}
+
+@media(min-width:901px){#folders{flex-wrap:nowrap}#folders button{padding:7px 10px;flex:1 0 auto;font-size:15px}}
+#pickAgain{left:50%;transform:translateX(-50%);padding:10px 17px;opacity:.95}
+#paint .twinkle{transform-origin:center;transform-box:fill-box;pointer-events:none}
+.sparkle{position:fixed;z-index:6;font:900 27px/1 sans-serif;pointer-events:none;text-shadow:0 2px white,0 -1px white;animation:popMark .72s ease-out forwards}
+@keyframes popMark{0%{opacity:0;transform:translate(-50%,-20%) scale(.2)}32%{opacity:1}100%{opacity:0;transform:translate(calc(var(--dx) - 50%),-70px) scale(1.15) rotate(15deg)}}
