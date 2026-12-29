@@ -104,21 +104,35 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 #tapNext[hidden]{display:none}
 #board{margin-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 @media(max-height:500px){#tapNext{padding:5px 12px;font-size:14px}#board{margin-bottom:calc(46px + env(safe-area-inset-bottom,0px))}}
+#start .ib,.gtop .ib{width:52px;height:50px;font-size:25px}
+.fd{margin:0;border-radius:18px;background:#ffedbf;box-shadow:0 3px #ecd29a;padding:9px 10px}
+.fd:before{display:none}
+#quick{display:block;margin:12px auto 18px;padding:12px 28px;background:#176853;color:white;border-radius:40px;font-size:20px;box-shadow:0 5px #104d40;font-weight:800}
+
+#levels .lv .mini{height:64px;align-content:center}
+@media(max-width:640px){
+ #levels .lv .mini{height:40px}
+ #levels .lv{border-width:2px}
+ #levels .lv small{font-size:11px}
+}
+@media(max-width:800px){#game #groupName{display:none}}
 </style>
+<link rel="stylesheet" href="groups.css?v=1">
 </head>
 <body>
 
 <!-- ===== 처음 화면 ===== -->
 <section id="start">
   <div class="toprow">
-    <a class="ib" href="index.html?v=town48" title="놀이 홈">🏠</a>
-    <span class="medal" id="medal"></span>
+    <a class="ib" href="index.html?v=126" title="놀이 홈">🏠</a>
+    <h1>짝 맞추기</h1><span class="medal" id="medal"></span>
   </div>
-  <h1>🃏 짝 맞추기</h1>
-  <p class="sub">똑같은 그림 두 장을 찾아요!</p>
-  <h2 class="pick">① 어떤 그림으로 할까?</h2>
+  <h2 class="pick">어떤 그림으로 짝을 찾을까?</h2>
+  <div id="topics"></div>
   <div class="folders" id="folders"></div>
-  <h2 class="pick" style="margin-top:18px">② 카드 몇 장? 누르면 시작!</h2>
+  <div id="kinds"></div>
+  <button id="quick" disabled>그림을 불러오는 중…</button>
+  <h2 class="pick">카드 몇 장으로 할까? 누르면 시작!</h2>
   <div class="levels" id="levels"></div>
   <p class="adulthint">어른 메뉴(소리·이름 말하기·미리 보여주기)는 오른쪽 아래 ⚙️ 를 1초 꾹 누르세요</p>
 </section>
@@ -126,8 +140,8 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 <!-- ===== 게임 화면 ===== -->
 <section id="game">
   <div class="gtop">
-    <a class="ib" href="index.html?v=town48" title="놀이 홈">🏠</a><button class="ib" id="back" title="단계 고르기" style="font-size:15px;font-weight:bold;width:49px">단계</button>
-    <div class="stars" id="stars"></div>
+    <a class="ib" href="index.html?v=126" title="놀이 홈">🏠</a><button class="ib" id="back" title="묶음 고르기" style="font-size:15px;font-weight:bold;width:49px">묶음</button>
+    <span id="groupName"></span><div class="stars" id="stars"></div>
     <button class="ib" id="again" title="새로 섞기">🔀</button>
   </div>
   <div id="board"><div class="peek" id="peek">잘 보세요! 👀</div></div>
@@ -155,6 +169,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#3d6a8f}
 <script src="friends.js?v=125"></script>
 <script src="spark.js?v=36"></script>
 <script src="parts.js?v=2"></script>
+<script src="groups.js?v=1"></script>
 <script src="tap-next.js?v=3"></script>
 <script>
 /* ================= 저장 ================= */
@@ -208,45 +223,41 @@ function drawCard(holder,d,pc){
 }
 
 /* ================= 처음 화면 ================= */
-function pool(k){
-  if(k==='new')return D.filter(d=>d.edition===2);
-  let l=D.filter(d=>k==='all'||(k==='fav'?favs.includes(d.id):d.topics.includes(k)));
-  return l;
+function picSvg(d){
+ const tile=document.createElement('div');
+ drawCard(tile,d,PAIRC[0]);return tile.innerHTML;
 }
-function renderStart(){
-  document.getElementById('medal').textContent=`🏅 ${opt.wins}번 다 찾았어요`;
-  const lv=document.getElementById('levels');lv.innerHTML='';
-  LEVELS.forEach((L,i)=>{
-    const b=document.createElement('button');b.className='lv';
-    b.innerHTML=`<span class="mini" style="grid-template-columns:repeat(${L.cols},auto)">${'<i></i>'.repeat(L.n)}</span><b>${L.n}장</b><small>${L.name}</small>`;
-    b.onclick=()=>{opt.level=i;saveOpt();beep(i*2,.08);newGame()};
-    lv.appendChild(b);
-  });
-  const fd=document.getElementById('folders');fd.innerHTML='';
-  FOLDERS.forEach(f=>{
-    if(f.k==='fav'&&favs.length<2)return;           /* 즐겨찾기가 2장은 있어야 */
-    const b=document.createElement('button');b.className='fd'+(opt.folder===f.k?' sel':'');
-    b.innerHTML=`<span class="e">${f.emo}</span> ${f.name}`;
-    b.onclick=()=>{opt.folder=f.k;saveOpt();beep(FOLDERS.indexOf(f),.06);renderStart()};
-    fd.appendChild(b);
-  });
-  if(opt.folder==='fav'&&favs.length<2){opt.folder='all';renderStart()}
+const fam=d=>d.g||d.id;
+function choiceLimit(deck){
+ const count=new Set(deck.map(fam)).size;
+ return count>=2?count:deck.length;
 }
+const {renderStart,chosen}=pictureGroups({pictures:D,picSvg,pairs:true,opt,saveOpt,beep,favs,choiceLimit,levels:LEVELS,newGame});
 
-/* ================= 게임 ================= */
 const board=document.getElementById('board'),starsEl=document.getElementById('stars'),peekEl=document.getElementById('peek');
 let cards=[],openC=[],found=0,pairs=0,busy=false,timers=[],tries=0;
 function later(f,ms){timers.push(setTimeout(f,ms))}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// 선택한 묶음 안에서만 뽑고, 한 번씩 나오기 전에는 같은 그림을 뒤로 보낸다.
+let waiting=[],lastGroup='';
 function pickDesigns(n){
-  /* 같은 동물의 다른 모양(강아지·강아지 얼굴)은 한 판에 같이 안 나오게 */
-  const fam=d=>d.g||d.id,seen=new Set(),out=[];
-  const take=l=>{for(const d of shuffle(l.slice())){if(out.length>=n)break;if(seen.has(fam(d)))continue;seen.add(fam(d));out.push(d)}};
-  const previous=new Set(cards.map(c=>fam(c.d)));
-  take(pool(opt.folder).filter(d=>!previous.has(fam(d))));
-  take(pool(opt.folder));
-  if(out.length<n)take(D);                          /* 폴더 그림이 모자라면 다른 그림으로 채움 */
-  return out;
+ const group=opt.folder+'/'+opt.kind,deck=chosen();
+ if(group!==lastGroup){waiting=[];lastGroup=group}
+ const family=deck.every(d=>fam(d)===fam(deck[0]))?d=>d.id:fam;
+ const previous=new Set(cards.map(c=>family(c.d))),seen=new Set(),out=[];
+ if(!waiting.length)waiting=shuffle(deck.slice());
+ while(out.length<n){
+  const valid=d=>!seen.has(family(d));
+  let i=waiting.findIndex(d=>valid(d)&&!previous.has(family(d)));
+  if(i<0)i=waiting.findIndex(valid);
+  if(i<0){
+   const held=new Set(waiting.map(d=>d.id));
+   waiting.push(...shuffle(deck.filter(d=>!held.has(d.id)&&valid(d))));
+   i=waiting.findIndex(valid);
+  }
+  const d=waiting.splice(i,1)[0];seen.add(family(d));out.push(d);
+ }
+ return out;
 }
 function newGame(){
   document.querySelectorAll('.cf').forEach(el=>el.remove());
@@ -259,7 +270,7 @@ function newGame(){
   if(cards.length===deck.length&&deck.every((x,i)=>x.d.id===cards[i].d.id))deck.push(deck.shift());
   board.querySelectorAll('.card').forEach(c=>c.remove());
   cards=deck.map(({d,i})=>{
-    const c=document.createElement('div');c.className='card';c.dataset.k=i;
+    const c=document.createElement('div');c.className='card';c.dataset.k=i;c.dataset.id=d.id;
     c.style.setProperty('--pc',PAIRC[i%PAIRC.length]);
     c.innerHTML='<div class="in"><div class="bk"></div><div class="fc"></div></div>';
     drawCard(c.querySelector('.fc'),d,PAIRC[i%PAIRC.length]);

@@ -2,13 +2,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>괴물 식당</title><link rel="stylesheet" href="town.css?v=2"></head>
 <body><main>
-<nav><a href="index.html?v=town48" aria-label="놀이 홈">🏠 홈</a><strong id="title"></strong><button id="sound">🔊 소리</button></nav>
+<nav><a href="index.html?v=126" aria-label="놀이 홈">🏠 홈</a><strong id="title"></strong><button id="sound">🔊 소리</button></nav>
 <section><h1 id="prompt" aria-live="polite"></h1><div id="dots"></div>
 <button id="touch"><svg viewBox="0 0 760 472" aria-hidden="true" id="picture"></svg></button></section>
 <div id="actions"></div><footer><button id="again">🔊 다시 듣기</button><button id="restart">처음부터</button></footer>
 </main>
-<script src="designs.js?v=88c"></script><script src="shadow-art.js?v=88b"></script>
-<script src="town.js?v=2"></script>
+<script src="designs.js?v=124"></script>
+<script src="friends.js?v=125"></script><script src="shadow-art.js?v=88b"></script>
+<script src="town.js?v=3"></script>
 <script>
 let lastMenu;
 const recipes=[
@@ -25,7 +26,7 @@ play(()=>{
  function kitchen(){
   const back='<defs><pattern id="paper" width="46" height="38" patternUnits="userSpaceOnUse"><rect width="46" height="38" fill="#ffe3bb"/><circle cx="14" cy="12" r="5" fill="#fff7e4"/></pattern></defs><rect width="760" height="472" fill="url(#paper)"/><path d="M51 102h646" stroke="#ae7366" stroke-width="21" stroke-linecap="round"/>'+
    [0,1,2].map(i=>group(70+i*67,55,'<rect width="52" height="39" rx="9" fill="'+['#e68b92','#fffeea','#98d7ba'][i]+'"/><rect x="-3" y="-8" width="58" height="13" rx="4" fill="#865460"/>')).join('')+
-   imageOf(friend,190,0,376,count===4?'hop smile':count===3?'float hungry':'float')+
+   imageOf('pancook',8,92,190,'float')+imageOf(friend,190,0,376,count===4?'hop smile':count===3?'float hungry':'float')+
    '<rect y="312" width="760" height="160" fill="#bf7455"/><path d="M0 326H760V472H0Z" fill="#eeb57c"/><ellipse cx="380" cy="411" rx="197" ry="42" fill="#a45b433f"/>';
   const recipeCard=group(557,58,'<rect width="174" height="208" rx="32" stroke="#ac6956" stroke-width="6" fill="#fffaf1"/><text x="87" y="95" text-anchor="middle" font-size="86">'+icon+'</text>'+ids.map((id,i)=>'<text x="'+(18+i*71)+'" y="177" font-size="53">'+(count>i?'✅':shelf[id])+'</text>').join(''));
   if(count>=3)return back+(count===4?group(581,116,'<rect width="134" height="98" rx="42" fill="white"/><text x="67" y="64" text-anchor="middle" font-size="43">냠냠</text>','pop'):recipeCard)+'<ellipse cx="380" cy="395" rx="178" ry="49" fill="white" stroke="#817294" stroke-width="5"/>'+
@@ -52,5 +53,5 @@ play(()=>{
   }else{act(go);choice(count===2?'🥄':icon,count===2?'요리하기':'먹여 주기',go)}
  }
  next()
-})
+},['mong','pupu',...D.filter(d=>d.edition===2&&['animal','dinos'].includes(d.cat)&&d.id!=='hatch').map(d=>d.id)])
 </script></body></html>

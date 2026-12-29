@@ -189,77 +189,13 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 @keyframes reef{25%{translate:-9% -4%;rotate:-9deg}68%{translate:11% 1%;rotate:6deg}}
 @media(prefers-reduced-motion:reduce){.shbox.done .col,.shbox.done .col>svg{animation:none!important}}
 
-/* 색칠 책장과 같은 그림으로 묶음을 고른다. */
-#start{max-width:970px;padding:14px 22px 46px}
-#start h1{flex:1;text-align:center;font-size:clamp(22px,4vw,35px);letter-spacing:-.045em}
-.toprow{gap:8px;margin-bottom:16px}
-#topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
-#topics .fd{display:flex;justify-content:center;align-items:center;gap:6px;min-width:0;font-size:22px;border-radius:23px;background:var(--wash);box-shadow:0 4px var(--rim);padding:6px;color:#45394b}
-#topics .art{width:50%;max-width:104px;height:auto;aspect-ratio:1;filter:drop-shadow(0 3px #40333314)}
-#topics .art .r{stroke-width:5.5}
-#topics small{display:block;font-size:14px;margin-top:4px}
-#topics .sel{box-shadow:inset 0 0 0 3px #216f5f,0 4px #216f5f}
-#topics .sel::after{content:'✓';position:absolute;right:-4px;top:-7px;background:#216f5f;width:28px;border-radius:50%;color:white;font:900 20px/28px sans-serif}
-#folders,#kinds{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;margin:16px auto 0}
-#kinds:empty{display:none}
-#folders .fd,#kinds .fd{border:2px solid #efdfca;background:#fff;box-shadow:0 2px #eddfc2;min-height:45px;min-width:0;font-size:16px;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px}
-#kinds .fd{background:#ffecbe;border-color:#f6db9a;border-radius:30px}
-#folders .sel,#kinds .sel{background:#216b5c;color:white;border-color:#216b5c;box-shadow:0 2px #164438}
-#folders .e,#kinds .e{font-size:21px}
-#quick{display:flex;gap:14px;align-items:center;justify-content:center;margin:19px auto 17px;padding:13px 25px;min-height:55px;width:fit-content}
-#quick small{font-size:15px;color:#ffefb5}
-#levels{display:flex;justify-content:center;gap:12px}
-.lv{flex:1;max-width:215px}
-.lv .mini{gap:3px}
-.lv .mini i{width:14px;height:14px}
-.lv b{font-size:18px}
-.lv small{font-weight:700}
-.adulthint{margin:15px 0 0}
-#groupName{padding:8px 13px;color:#236155;font-weight:800;font-size:16px;background:#fff;border-radius:24px;white-space:nowrap}
-#game .gtop #back{font-size:16px;width:auto;min-width:70px;padding:0 12px;font-weight:bold;color:#2d645e}
 .shbox.road{background:linear-gradient(#b6e8ff,#fff7d7);box-shadow:0 5px #8dbbc8}
 .roadScene{width:100%;height:100%;position:absolute;inset:0;z-index:-1}
 .shbox .q{white-space:nowrap;max-width:100%;padding:0 3%}
 .art.sil rect[y="352"][width="410"],.art .base rect[y="352"][width="410"]{display:none}
-@media(max-width:840px){
- #start{padding:12px 14px 50px}
- #topics .fd{font-size:19px}
- #folders .fd{font-size:15px;padding:7px 10px}
- .lv .mini i{width:12px;height:12px}
-}
-@media(max-width:640px){
- #start{padding:9px 10px 54px}
- #start .ib{width:44px;height:44px}
- .medal{font-size:14px;padding:6px;border-width:2px}
- .toprow{margin-bottom:12px}
- #topics{gap:7px}
- #topics .fd{flex-direction:column;gap:2px;font-size:16px;padding:5px 0 8px;border-radius:18px}
- #topics .art{width:85%;max-width:76px}
- #topics small{font-size:12px;margin-top:0}
- #folders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
- #folders .fd{flex-direction:column;padding:5px 1px;font-size:14px;gap:0;border-radius:14px;line-height:1.25}
- #folders .fd:nth-child(9){grid-column:span 4;flex-direction:row}
- #kinds{gap:5px;margin-top:10px}
- #kinds .fd{font-size:14px;padding:5px 8px;min-height:42px}
- #kinds .e{font-size:17px}
- #quick{width:97%;flex-direction:column;gap:3px;margin:15px auto 14px;font-size:19px;padding:8px}
- #quick small{font-size:14px}
- #levels{gap:6px}
- .lv{min-width:0;padding:7px 0;gap:2px;border-radius:17px}
- .lv b{font-size:15px}
- .lv small{font-size:12px}
- .lv .mini{height:18px;gap:2px}
- .lv .mini i{width:6px;height:8px}
- .lv .mini i.s{width:12px;height:15px;margin-right:1px}
- #groupName{display:none}
- #game .gtop #back{min-width:48px;font-size:14px;padding:0 6px}
- .gtop{padding-inline:6px}
- #stars span{width:min(10vw,40px)}
- .adulthint{font-size:12px;word-break:keep-all}
-}
-@media(max-width:359px){#folders .fd{font-size:12px}.lv b{font-size:13px}}
 
 </style>
+<link rel="stylesheet" href="groups.css?v=1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -274,7 +210,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 <!-- ===== 처음 화면 ===== -->
 <section id="start">
   <div class="toprow">
-    <a class="ib" href="index.html?v=125" title="놀이 홈">🏠</a>
+    <a class="ib" href="index.html?v=126" title="놀이 홈">🏠</a>
     <h1>그림자 맞추기</h1><span class="medal" id="medal"></span>
   </div>
   <h2 class="pick">어떤 친구를 찾을까?</h2>
@@ -290,7 +226,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 <!-- ===== 게임 화면 ===== -->
 <section id="game">
   <div class="gtop">
-    <a class="ib" href="index.html?v=125" title="놀이 홈">🏠</a><button class="ib" id="back" title="묶음과 단계 고르기">묶음</button>
+    <a class="ib" href="index.html?v=126" title="놀이 홈">🏠</a><button class="ib" id="back" title="묶음과 단계 고르기">묶음</button>
     <div class="stars" id="stars"></div><span id="groupName"></span>
     
   </div>
@@ -318,6 +254,7 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 <script src="friends.js?v=125"></script>
 <script src="spark.js?v=36"></script>
 <script src="parts.js?v=2"></script>
+<script src="groups.js?v=1"></script>
 <script src="tap-next.js?v=3"></script>
 <script src="shadow-art.js?v=parts88"></script>
 <script>
@@ -400,83 +337,7 @@ function usePaint(d){
 const silSvg=d=>d.art&&!usePaint(d)?portrait(d,true):`<svg class="art sil" viewBox="0 0 400 400">${d.svg}</svg>`;
 
 /* ================= 처음 화면 ================= */
-const mainGroups=Object.keys(bookTopics.featured);
-const shelf=['new','friends','forest','sea','food','sky','family','fav','all'];
-const categories=[{k:'forest',name:'숲속 친구들',emo:'🦊'},...FOLDERS];
-const findGroup=key=>categories.find(f=>f.k===key);
-const query=new URLSearchParams(location.search);
-if(findGroup(query.get('folder'))){
- opt.folder=query.get('folder');opt.kind=query.get('kind')||'';
-}
-if(!findGroup(opt.folder))opt.folder='new';
-function pool(key,kind=''){
- const sub=bookTopics.subtopics[key]?.find(([id])=>id===kind);
- return shadowDeck.filter(d=>{
-  if(key==='forest')return special.slice(0,5).some(x=>x.id===d.id);
-  if(key==='new')return d.edition===2&&(!kind||kind===d.cat);
-  if(key==='fav')return favs.includes(d.id);
-  return (key==='all'||d.topics.includes(key))&&(!sub||sub[0]===d.group||sub[3].split(' ').includes(d.id));
- })
-}
-function kindsFor(key){
- return key==='new'?mainGroups.map(k=>[k,findGroup(k).emo,findGroup(k).name]):bookTopics.subtopics[key]||[];
-}
-function currentLabel(){
- const sub=kindsFor(opt.folder).find(([key])=>key===opt.kind);
- return findGroup(opt.folder).name+(sub?' · '+sub[2]:'')
-}
-const chosen=()=>pool(opt.folder,opt.kind);
-const quick=document.getElementById('quick');
-function startAt(level){
- opt.level=level;saveOpt();beep(level*2,.08);newGame();
-}
-function groupButton(parent,f,kind=false){
- const b=document.createElement('button');
- const active=(kind?opt.kind:opt.folder)===f.k;
- b.className='fd'+(active?' sel':'');
- b.dataset.key=f.k;
- b.setAttribute('aria-pressed',active);b.setAttribute('aria-label',f.name);
- const main=!kind&&bookTopics.featured[f.k];
- if(main){
-   const [id,wash,rim]=main;
-   b.style.setProperty('--wash',wash);b.style.setProperty('--rim',rim);
-   b.innerHTML=picSvg(shadowDeck.find(d=>d.id===id))+'<span>'+f.name+'<small>'+pool(f.k).length+'개</small></span>';
- }else{
-   b.innerHTML='<span class="e">'+f.emo+'</span>'+f.name;
- }
- b.onclick=()=>{
-   if(kind)opt.kind=f.k;
-   else{opt.folder=f.k;opt.kind=''}
-   saveOpt();beep(Math.max(0,categories.indexOf(f)),.06);renderStart();
-   if(quick.getBoundingClientRect().bottom>innerHeight-10)quick.scrollIntoView({block:'nearest'});
- };
- parent.appendChild(b);
-}
-function renderStart(){
- document.getElementById('medal').textContent='🏅 '+opt.wins+'번';
- if(opt.folder==='fav'&&pool('fav').length<2)opt.folder='new';
- const sub=kindsFor(opt.folder);
- if(!sub.some(([id])=>id===opt.kind))opt.kind='';
- const main=document.getElementById('topics'),other=document.getElementById('folders'),kinds=document.getElementById('kinds');
- main.replaceChildren();other.replaceChildren();kinds.replaceChildren();
- mainGroups.forEach(k=>groupButton(main,findGroup(k)));
- shelf.filter(k=>k!=='fav'||pool(k).length>=2).forEach(k=>groupButton(other,findGroup(k)));
- if(sub.length){
-   for(const [k,emo,name] of [['','🌈','모두'],...sub])groupButton(kinds,{k,name,emo},true);
- }
- const deck=chosen(),limit=choiceLimit(deck);
- const lv=document.getElementById('levels');lv.replaceChildren();
- LEVELS.forEach((L,i)=>{
-   if(L.n>limit)return;
-   const b=document.createElement('button');b.className='lv';
-   b.innerHTML='<span class="mini"><i class="s"></i>'+'<i></i>'.repeat(L.n)+'</span><b>'+L.n+'개 중에</b><small>'+L.name+'</small>';
-   b.onclick=()=>startAt(i);lv.appendChild(b);
- });
- const easy=LEVELS[opt.level]?.n<=limit?opt.level:0;
- quick.innerHTML='<span>▶ '+currentLabel()+' 시작</span><small>그림 '+deck.length+'개 · '+LEVELS[easy].n+'개 중에 찾기</small>';
- quick.disabled=false;quick.onclick=()=>startAt(easy);
- document.getElementById('groupName').textContent=currentLabel();
-}
+const {renderStart,chosen}=pictureGroups({pictures:shadowDeck,picSvg,opt,saveOpt,beep,favs,choiceLimit,levels:LEVELS,newGame});
 
 
 /* ================= 게임 ================= */

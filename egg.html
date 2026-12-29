@@ -2,19 +2,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>알 깨기</title><link rel="stylesheet" href="town.css?v=2"></head>
 <body><main>
-<nav><a href="index.html?v=town48" aria-label="놀이 홈">🏠 홈</a><strong id="title"></strong><button id="sound">🔊 소리</button></nav>
+<nav><a href="index.html?v=126" aria-label="놀이 홈">🏠 홈</a><strong id="title"></strong><button id="sound">🔊 소리</button></nav>
 <section><h1 id="prompt" aria-live="polite"></h1><div id="dots"></div>
 <button id="touch"><svg viewBox="0 0 760 472" aria-hidden="true" id="picture"></svg></button></section>
 <div id="actions"></div><footer><button id="again">🔊 다시 듣기</button><button id="restart">처음부터</button></footer>
 </main>
-<script src="designs.js?v=88c"></script><script src="shadow-art.js?v=88b"></script>
-<script src="town.js?v=2"></script>
+<script src="designs.js?v=124"></script>
+<script src="friends.js?v=125"></script><script src="shadow-art.js?v=88b"></script>
+<script src="town.js?v=3"></script>
 <script>
 let previous;
 play(()=>{
- const groups=[['chick','duck','penguin'],['dino','frog','turtle'],['pupu','mong','bongi']];
- const paintsEgg=['#ffe485','#96e0c5','#debcff'];
- let nest=counter%3,phase=0,baby;
+ const groups=[['chick','duck','penguin'],['dino','frog','turtle'],['pupu','mong','bongi'],D.filter(d=>d.edition===2&&d.cat==='dinos').map(d=>d.id)];
+ const paintsEgg=['#ffe485','#96e0c5','#debcff','#ffa287'];
+ let nest=(counter+2)%groups.length,phase=0,baby;
  const chooseEgg=i=>{nest=i;baby=previous=other(groups[i],previous)};
  chooseEgg(nest);
  const shells=()=>{
@@ -35,7 +36,7 @@ play(()=>{
   if(phase===4){const name=D.find(d=>d.id===baby).name;return finish(shells(),'안녕, '+name+'!',random(['반가워! 아기 친구가 나왔어.','까꿍! 안에서 기다렸어.'])+' '+name+'!')}
   step(phase,4);
   render(shells(),['어느 알을 깨울까?','톡! 금이 생겼어!','쩌적! 안에서 움직여!','빼꼼, 누구일까?'][phase]);act(go);
-  if(!phase)['🐣','🌿','💫'].forEach((icon,i)=>choice(icon,['햇살 알','숲속 알','별빛 알'][i],()=>{chooseEgg(i);go()},nest===i));
+  if(!phase)['🐣','🌿','💫','🦖'].forEach((icon,i)=>choice(icon,['햇살 알','숲속 알','별빛 알','공룡 알'][i],()=>{chooseEgg(i);go()},nest===i));
   else choice('🥚',phase===3?'까꿍!':'톡톡!',go)
  }
  draw()

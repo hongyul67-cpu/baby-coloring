@@ -23,12 +23,12 @@ el('sound').onclick=()=>{quiet=!quiet;try{localStorage.setItem('little-muted',qu
 el('again').onclick=()=>quiet?el('sound').click():say(lastLine);
 el('restart').onclick=()=>begin();
 el('title').textContent=storyName;sync();
-const names={mong:'몽이',pupu:'푸푸',dog:'두리',panda:'포포'};
+const names={mong:'몽이',pupu:'푸푸',dog:'두리',panda:'포포',...Object.fromEntries(D.filter(d=>d.edition===2).map(d=>[d.id,d.name]))};
 function imageOf(id,x,y,w,cls=''){
  const d=D.find(item=>item.id===id);
  const tmp=document.createElement('div');
  tmp.innerHTML='<svg><g>'+d.svg+'</g></svg>';
- tmp.querySelectorAll('.r').forEach((r,i)=>r.setAttribute('fill',swatch[paints[id]?.[i]]||'#ffcd70'));
+ tmp.querySelectorAll('.r').forEach((r,i)=>r.setAttribute('fill',r.dataset.hue||swatch[paints[id]?.[i]]||'#ffcd70'));
  if(['mong','pupu'].includes(id)&&/worried|smile|hungry/.test(cls)){
   const mood=cls.includes('worried')?'sad':cls.includes('smile')?'glad':'hungry';
   const mouth=tmp.querySelector('svg>g>g').lastElementChild;
@@ -41,7 +41,7 @@ function imageOf(id,x,y,w,cls=''){
   }else change='<ellipse class="eager" cx="200" cy="223" rx="21" ry="16" fill="#792348" stroke="#362d41" stroke-width="5"/>';
   tmp.querySelector('svg').insertAdjacentHTML('beforeend',change)
  }
- return '<g transform="translate('+x+' '+y+') scale('+w/400+')"><g class="actor '+cls+'">'+tmp.querySelector('svg').innerHTML+'</g></g>'
+ return '<g transform="translate('+x+' '+y+') scale('+w/400+')"><g data-picture="'+id+'" class="actor '+cls+'">'+tmp.querySelector('svg').innerHTML+'</g></g>'
 }
 const group=(x,y,art,css='')=>'<g transform="translate('+x+' '+y+')"><g class="'+css+'">'+art+'</g></g>';
 const soapPuffs=(x,y,n)=>group(x,y,Array.from({length:n},(_,i)=>{
@@ -82,6 +82,7 @@ document.addEventListener('click',e=>{
 },true);
 function begin(){
  ++counter;++runId;clearTimeout(job);locked=ready=false;document.body.classList.remove('ready');act(null);
- friend=other(['mong','pupu'],friend);playScene()
+ friend=other(guests,friend);playScene()
 }
-function play(fn){playScene=fn;begin()}
+let guests;
+function play(fn,cast=['mong','pupu']){playScene=fn;guests=cast;begin()}

@@ -2,13 +2,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>꼬마 농장</title><link rel="stylesheet" href="town.css?v=2"></head>
 <body><main>
-<nav><a href="index.html?v=town48" aria-label="놀이 홈">🏠 홈</a><strong id="title"></strong><button id="sound">🔊 소리</button></nav>
+<nav><a href="index.html?v=126" aria-label="놀이 홈">🏠 홈</a><strong id="title"></strong><button id="sound">🔊 소리</button></nav>
 <section><h1 id="prompt" aria-live="polite"></h1><div id="dots"></div>
 <button id="touch"><svg viewBox="0 0 760 472" aria-hidden="true" id="picture"></svg></button></section>
 <div id="actions"></div><footer><button id="again">🔊 다시 듣기</button><button id="restart">처음부터</button></footer>
 </main>
-<script src="designs.js?v=88c"></script><script src="shadow-art.js?v=88b"></script>
-<script src="town.js?v=2"></script>
+<script src="designs.js?v=124"></script>
+<script src="friends.js?v=125"></script><script src="shadow-art.js?v=88b"></script>
+<script src="town.js?v=3"></script>
 <script>
 let prevCrop;
 play(()=>{
@@ -25,7 +26,7 @@ play(()=>{
   }
   if(phase===5)return sky+harvest+imageOf(friend,504,84,255,'hop')+[250,349,443].map((x,i)=>produce(x,258-i%2*65)).join('');
   const water=phase===2?group(382,83,'<path d="M-85 8L-190-20L-93 57H39L55-15H-75Z" fill="#5a9cec" stroke="#406486" stroke-width="6"/><circle cx="65" cy="24" r="36" stroke="#406486" stroke-width="13" fill="none"/>'+[0,1,2,3].map(i=>group(-189+i*13,44+i%2*29,'<path d="M0-13Q-19 14 0 14Q19 14 0-13" fill="#3f96f4"/>','drop')).join(''),'wobble'):'';
-  return sky+sun+[181,382,580].map((x,i)=>{
+  return sky+imageOf(phase===0?'tractor':'farmerfox',10,88,173,'float')+sun+[181,382,580].map((x,i)=>{
    const size=[0,0,.35,.75,1][phase];
    return group(x,343,'<ellipse rx="85" ry="31" fill="#8b5037"/>'+(phase===0?'<ellipse rx="36" ry="16" fill="#663627"/>':phase===1?'<ellipse class="dropSeed" rx="15" ry="23" fill="#fff2c4" transform="rotate(32)"/>':'<g transform="scale('+size+')"><g class="pop"><path stroke="#39824b" stroke-width="15" d="M0 0V-132"/><path fill="#82cb49" stroke="#388b54" stroke-width="6" d="M0-38Q-83-24-82-104Q-13-110 0-38Q14-115 84-91Q59-31 0-38"/></g></g>'))+(phase===4?produce(x,183-19*(i%2)):'')
   }).join('')+water
@@ -40,5 +41,5 @@ play(()=>{
   else choice(['','🪏','💦','☀️','🧺'][phase],['','흙 덮기','물 주기','햇빛 주기','수확하기'][phase],go)
  }
  show()
-})
+},['farmerfox','bunnycarrot','milky','wool','pony','mong','pupu'])
 </script></body></html>

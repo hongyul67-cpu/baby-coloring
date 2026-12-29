@@ -186,13 +186,13 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <section id="gallery">
   <h1><span>🖍️</span> 아기 놀이 <span>🎨</span></h1>
   <a href="#bookShelf" id="artStart"><span></span>색칠놀이 <small>124장</small> ↓</a>
-  <div class="games"><a class="big blue" href="match.html?v=124">🃏 짝 맞추기</a><a class="big pink" href="shadow.html?v=shadow124">👤 그림자 맞추기</a><a class="big clinic" href="play.html?game=clinic&amp;v=48">🩺 꼬마 괴물 병원</a><a class="big numbers" href="play.html?game=num&amp;v=48">🔢 숫자 놀이</a><a class="big letters" href="play.html?game=ko&amp;v=48">가 한글 놀이</a><a class="big find" href="play.html?game=find&amp;v=48">🔎 숨은그림찾기</a><a class="big hide" href="play.html?game=hide&amp;v=48">🌳 숨바꼭질</a><a class="big sounds" href="play.html?game=sound&amp;v=48">👂 소리 찾기</a><a class="big colors" href="play.html?game=color&amp;v=48">🎨 색깔 찾기</a>
-<a class="big town" style="background:#b9eefa;color:#253851;box-shadow:0 4px #48627955" href="bath.html?v=2"><span class="iconBox">🛁</span>괴물 목욕</a>
-<a class="big town" style="background:#bfeadc;color:#253851;box-shadow:0 4px #48627955" href="dentist.html?v=2"><span class="iconBox">🦷</span>괴물 치과</a>
-<a class="big town" style="background:#ffe1a1;color:#253851;box-shadow:0 4px #48627955" href="kitchen.html?v=2"><span class="iconBox">🍳</span>괴물 식당</a>
-<a class="big town" style="background:#ffcad1;color:#253851;box-shadow:0 4px #48627955" href="ambulance.html?v=2"><span class="iconBox">🚑</span>출동! 구급차</a>
-<a class="big town" style="background:#ffe1a1;color:#253851;box-shadow:0 4px #48627955" href="egg.html?v=2"><span class="iconBox">🐣</span>알 깨기</a>
-<a class="big town" style="background:#d2ec9e;color:#253851;box-shadow:0 4px #48627955" href="farm.html?v=2"><span class="iconBox">🌱</span>꼬마 농장</a></div>
+  <div class="games"><a class="big blue" href="match.html?v=126">🃏 짝 맞추기</a><a class="big pink" href="shadow.html?v=126">👤 그림자 맞추기</a><a class="big clinic" href="play.html?game=clinic&amp;v=49">🩺 꼬마 괴물 병원</a><a class="big numbers" href="play.html?game=num&amp;v=49">🔢 숫자 놀이</a><a class="big letters" href="play.html?game=ko&amp;v=49">가 한글 놀이</a><a class="big find" href="play.html?game=find&amp;v=49">🔎 숨은그림찾기</a><a class="big hide" href="play.html?game=hide&amp;v=49">🌳 숨바꼭질</a><a class="big sounds" href="play.html?game=sound&amp;v=49">👂 소리 찾기</a><a class="big colors" href="play.html?game=color&amp;v=49">🎨 색깔 찾기</a>
+<a class="big town" style="background:#b9eefa;color:#253851;box-shadow:0 4px #48627955" href="bath.html?v=3"><span class="iconBox">🛁</span>괴물 목욕</a>
+<a class="big town" style="background:#bfeadc;color:#253851;box-shadow:0 4px #48627955" href="dentist.html?v=3"><span class="iconBox">🦷</span>괴물 치과</a>
+<a class="big town" style="background:#ffe1a1;color:#253851;box-shadow:0 4px #48627955" href="kitchen.html?v=3"><span class="iconBox">🍳</span>괴물 식당</a>
+<a class="big town" style="background:#ffcad1;color:#253851;box-shadow:0 4px #48627955" href="ambulance.html?v=3"><span class="iconBox">🚑</span>출동! 구급차</a>
+<a class="big town" style="background:#ffe1a1;color:#253851;box-shadow:0 4px #48627955" href="egg.html?v=3"><span class="iconBox">🐣</span>알 깨기</a>
+<a class="big town" style="background:#d2ec9e;color:#253851;box-shadow:0 4px #48627955" href="farm.html?v=3"><span class="iconBox">🌱</span>꼬마 농장</a></div>
   <div id="bookShelf">
     <h2>색칠놀이 <small>그림을 골라 봐!</small><a href="#gallery">🏠 놀이 홈</a></h2>
     <div id="topics"></div>
@@ -401,7 +401,7 @@ function renderGallery(){
 }
 
 /* ================= 색칠 화면 ================= */
-// 펜과 채우기는 유지한다. 특수 색은 별도 선택, 도장은 한 번 쓰는 도구다.
+// 펜과 채우기는 유지한다. 특수 색은 별도 선택, 도장은 색·도구를 고르거나 꾸미기를 끌 때까지 반복한다.
 let cur=0,mode='fill',stroke=null,solid=COLORS[0],color=solid,stampType='';
 let undoStack=[],soundOn=true,celebrated=false,svgEl=null;
 const pal=document.getElementById('pal'),fxBtns=document.querySelectorAll('.fxbar [data-fx]');
@@ -428,7 +428,7 @@ function syncDecor(){
    button.classList.toggle('sel',on);button.setAttribute('aria-pressed',on);
  }
  const label=color==='rain'?'무지개':color==='shine'?'반짝이':colorNames[COLORS.indexOf(color)];
- toolStatus.textContent=stampType?label+' '+stampType+' 도장 한 번':label+' '+(mode==='fill'?'칠하기':'펜');
+ toolStatus.textContent=stampType?label+' '+stampType+' 도장':label+' '+(mode==='fill'?'칠하기':'펜');
  document.getElementById('cancelFx').hidden=!stampType&&!special;
 }
 function normalTool(){
@@ -609,7 +609,7 @@ function onDown(e){
     const pt=svgPt(e).map(a=>Math.min(373,Math.max(27,a))),s=[color,'stamp',stampType,...pt],id=D[cur].id;
     if(color===WHITE)return;
     (pen[id]||(pen[id]=[])).push(s);svgEl.querySelector('.ink').insertAdjacentHTML('beforeend',paintStroke(s,svgEl.dataset.paint));
-    savePen();undoStack.push(['pen']);beep(7,.13);paintSay(stampType+' 도장, 콕!');normalTool();return
+    savePen();undoStack.push(['pen']);beep(7,.13);paintSay(stampType+' 도장, 콕!');return
   }
   if(mode==='fill')return onTap(e);
   e.preventDefault();
@@ -643,7 +643,6 @@ function onUp(e){
 }
 document.getElementById('undo').onclick=()=>{
   if(stroke)onUp({pointerId:stroke.id});
-  if(stampType)normalTool();
   const u=undoStack.pop();if(!u)return;
   if(u[0]==='pen'){const a=pen[D[cur].id]||[];a.pop();savePen();const g=svgEl.querySelector('.ink');if(g.lastElementChild)g.lastElementChild.remove();return}
   const d=D[cur],cols=store[d.id]||[];
