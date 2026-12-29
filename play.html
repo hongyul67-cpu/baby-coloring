@@ -330,14 +330,16 @@ ellipse.chirp{scale:1 .1}
  .readCard span,.littleWord strong{font-size:clamp(22px,7vw,32px)}
 }
 </style>
+<link rel="stylesheet" href="play-groups.css?v=1">
 <main>
-<nav><a href="index.html?v=126" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
+<nav><a href="index.html?v=127" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
 <section id="scene"><h1 id="prompt" aria-live="polite">그림을 불러오는 중…</h1><div id="steps"></div><div id="show"></div></section>
 <div id="options"></div>
 <footer><button id="repeat">🔊 다시 듣기</button><a id="paint" href="index.html?paint=doc">🖍️ 라라 색칠하기</a><button id="reset">처음부터</button></footer>
 </main>
 <script src="designs.js?v=124"></script>
 <script src="friends.js?v=125"></script>
+<script src="play-groups.js?v=1"></script>
 <script src="shadow-art.js?v=88b"></script>
 <script>
 const $=id=>document.getElementById(id),view=$('show'),options=$('options'),game=new URLSearchParams(location.search).get('game')||'clinic';
@@ -377,14 +379,17 @@ function tone(freq=760,time=.18){
   o.connect(gain).connect(ac.destination);o.start();o.stop(ac.currentTime+time)
  }catch{}
 }
-function pic(id,colors=paints[id]){
+// 색상표가 없었던 숲속·바다 그림도 여러 색으로 구분한다.
+const extraPaints={fox:'ococbbohhocd',snail:'llgghho',dino:'ommgglhyyy',bee:'eedybddyhh',hedgehog:'ssbshcdh',
+ puffer:'oooyaaaohh',ray:'nmeeeehh',sub:'xroxrryjejeje',orca:'dwdwh'};
+function pic(id,colors=paints[id]||extraPaints[id]){
  const d=deck[id],el=document.createElement('div');
  el.innerHTML='<svg class="pic" data-picture="'+id+'" aria-hidden="true"  viewBox="0 0 400 400">'+d.svg+'</svg>';
  el.querySelectorAll('.r').forEach((r,i)=>r.style.fill=r.dataset.hue||swatch[colors?.[i]]||'#ffda79');
  return el.innerHTML
 }
 function promptText(text,voice=text){$('prompt').textContent=text;speak(voice)}
-function paintLink(id,label){$('paint').href='index.html?paint='+id;$('paint').textContent='🖍️ '+label+' 색칠하기'}
+function paintLink(id,label){$('paint').hidden=false;$('paint').href='index.html?paint='+id;$('paint').textContent='🖍️ '+label+' 색칠하기'}
 function button(label,html,action){
  const b=document.createElement('button');b.setAttribute('aria-label',label);b.innerHTML=html;
  b.onclick=()=>{if(!b.disabled&&b.isConnected)action(b)};options.append(b);return b
@@ -1025,28 +1030,54 @@ const picks={};
 function variety(key,list){
  const fresh=list.filter(x=>x!==picks[key]);return picks[key]=mix(fresh.length?fresh:list)[0]
 }
+const shelf=createPlayShelf(game,pic,speak);
+let topicPool=null;
 function menu(){
+ document.body.classList.toggle('picking',!!shelf);
+ $('reset').textContent='처음부터';
  document.body.classList.remove('hunt');resetScreen();
  const config=games[game];document.title=$('heading').textContent=config.title;
- view.innerHTML='<div class="mascot">'+pic(config.guide)+'</div>';
+ if(!shelf)view.innerHTML='<div class="mascot">'+pic(config.guide)+'</div>';
  $('prompt').textContent=config.invite;last=config.invite;
  paintLink(config.guide,config.name);
  config.levels.forEach(([big,small],i)=>{
   const b=button(small,'<span class="level">'+big+'</span>'+small,()=>begin(i));if(game==='num'&&i===3){b.style.order='-1';b.classList.add('firstCount')}
- })
+ });
+ if(shelf){
+  $('prompt').textContent='어떤 그림으로 놀까?';
+  last='그림 묶음을 고르고 아래 놀이를 눌러 봐!';
+  shelf.render(view,options,id=>id?linkPicture(id):paintLink(config.guide,config.name))
+ }
 }
 // 같은 단계에서 다시 놀 때 방금 봤던 그림은 뒤로 보낸다.
 function freshFirst(ids){
  const seen=new Set(rounds.map(q=>q.reward??q.answer));
  return ids.slice().sort((a,b)=>Number(seen.has(a))-Number(seen.has(b)))
 }
+// 작은 묶음도 다섯 문제씩 진행한다. 방금 본 정답은 뒤로 보내고, 한 바퀴 돌 때만 다시 쓴다.
+function fivePictures(ids){
+ const order=freshFirst(mix(ids)),last=rounds.at(-1);
+ const avoid=last?.reward??last?.answer;
+ if(order[0]===avoid&&order.length>1)order.push(order.shift());
+ return Array.from({length:5},(_,i)=>order[i%order.length])
+}
 function begin(i){
+ if(shelf){
+  topicPool=shelf.pool();
+  document.body.classList.remove('picking');
+  const change=document.createElement('button');
+  change.id='changeTopic';change.onclick=menu;
+  change.textContent=shelf.label()+' ▾';change.setAttribute('aria-label','묶음 바꾸기');
+  $('heading').replaceChildren(change);
+  $('reset').textContent='묶음 바꾸기'
+ }
  mode=i;round=0;rounds=games[game].make(i);question()
 }
 function question(){
  resetScreen();dots(round,rounds.length);active=rounds[round];
  const q=active;
- if(game==='sound'||game==='color'||(game==='hide'&&mode===2))linkPicture(games[game].guide);
+ if(game==='hide'&&mode===2)$('paint').hidden=true;
+ else if(game==='sound'||game==='color')linkPicture(games[game].guide);
  else linkPicture(q.reward||q.answer);
  if(game==='hide'&&mode===2)return blanket(q.answer);
  if(game==='find'||game==='hide')return mapPlay(q);
@@ -1079,11 +1110,19 @@ function offerNextQuestion(){
  next.classList.add('primary');$('steps').append(' ',next);
  enableAdvance(go,550,label,next)
 }
+function countUnit(id){
+ if(deck[id].topics.includes('job'))return '명';
+ if(['sailboat','sub'].includes(id))return '척';
+ if(id==='flower')return '송이';
+ if(id==='band')return '장';
+ if(id==='shell')return '개';
+ return {animal:'마리',dinos:'마리',sea:'마리',ride:'대'}[deck[id].cat]||'개'
+}
 const countWords=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
 const games={
  num:{title:'코코와 숫자 놀이',guide:'koko',name:'코코',invite:'그림을 콕콕 눌러 세어 봐!',levels:[['1~5','두 개 중에'],['1~5','세 개 중에'],['6~10','더 많이'],['☝️','세기만 해요']],
  make(level){
-  const objects=freshFirst(mix(['balloon','apple','pop','strawberry','ladybug','bee','banana','mushroom','flower','butterfly','chick','car','fish',...newPics]));
+  const objects=topicPool?fivePictures(topicPool):freshFirst(mix(['balloon','apple','pop','strawberry','ladybug','bee','banana','mushroom','flower','butterfly','chick','car','fish',...newPics]));
   const range=level===2?[6,7,8,9,10]:[1,2,3,4,5];
   return (level===0?range:mix(range)).map((n,i)=>{
    const id=objects[i],amount=[n,...mix(range.filter(k=>k!==n)).slice(0,level?2:1)];
@@ -1101,7 +1140,7 @@ const games={
        total++;piece.disabled=true;piece.classList.add('seen');piece.insertAdjacentHTML('beforeend','<b>'+total+'</b>');
        promptText(countWords[total]+'!',countWords[total]);tone(450+total*37,.08);
        if(total===n&&level===3){
-        const unit=deck[id].edition===2?({ride:'대',job:'명',dinos:'마리',animal:'마리'})[deck[id].cat]:(['bee','ladybug','butterfly','chick','fish'].includes(id)?'마리':id==='car'?'대':id==='flower'?'송이':'개');
+        const unit=countUnit(id);
         const count=['','한','두','세','네','다섯'][total]+' '+unit;
         promptText('모두 '+count+'!',countWords[n]+'! '+wordOf(id)+' 모두 '+count+'!');
         grid.classList.add('countDone');offerNextQuestion()
@@ -1117,9 +1156,9 @@ const games={
 };
 function littleWords(){
  const words={door:['문','끼익, 문이 열렸어!'],orb:['공','통통, 공이 튀어요!'],frog:['개구리','개굴개굴, 폴짝!'],car:['차','빵빵, 출발!'],balloon:['풍선','하늘로 두둥실!'],rabbit:['토끼','깡충깡충!'],fish:['물고기','살랑살랑 헤엄쳐요.'],rocket:['로켓','셋, 둘, 하나, 발사!'],bee:['벌','윙윙, 꽃을 찾아요.'],butterfly:['나비','팔랑팔랑, 날아라!']};
- for(const id of newPics)words[id]=[wordOf(id),kidLine(deck[id])];
- return freshFirst(mix(Object.keys(words))).slice(0,5).map(id=>{
-  const [word,line]=words[id];
+ const selected=fivePictures(topicPool||[...Object.keys(words),...newPics]);
+ return selected.map(id=>{
+  const [word,line]=words[id]||[wordOf(id),kidLine(deck[id])];
   return {answer:id,text:word+' 그림을 톡!',voice:word+'! 그림을 눌러 봐!',choices:[],render(){
    const art=id==='door'?'<div class="doorway">'+pic('mong')+'<i></i></div>':id==='orb'?'<div class="rubberBall"></div>':pic(id);
    view.innerHTML='<button class="littleWord" aria-label="'+word+'">'+art+'<strong>'+word+'</strong></button>';
@@ -1135,13 +1174,13 @@ games.ko={
  title:'붕이와 한글 놀이',guide:'bongi',name:'붕이',invite:'그림 이름을 들어 볼까?',levels:[['가 나','첫 글자'],['나비','낱말 찾기'],['문','말놀이']],
  make(level){
   if(level===2)return littleWords();
-  const ids=['ray','tree','dolphin','rocket','mushroom','banana','apple','duck','car','train','koala','rabbit','balloon','seahorse','butterfly','turtle','elephant','ladybug','fox','strawberry','giraffe','dino','lion','pig','dog','cat','fire','whale','sub','octopus','chick','starfish','penguin','frog',...newPics].filter(id=>deck[id]);
+  const ids=topicPool||['ray','tree','dolphin','rocket','mushroom','banana','apple','duck','car','train','koala','rabbit','balloon','seahorse','butterfly','turtle','elephant','ladybug','fox','strawberry','giraffe','dino','lion','pig','dog','cat','fire','whale','sub','octopus','chick','starfish','penguin','frog',...newPics].filter(id=>deck[id]);
   const textOf=id=>level?wordOf(id):wordOf(id)[0];
-  const examples=level?mix(ids):mix(['ray','tree','dolphin','rocket','banana','apple','duck','car','koala','rabbit','seahorse','butterfly','giraffe','pig','fox','whale','sub','frog',...newPics]);
+  const examples=level||topicPool?mix(ids):mix(['ray','tree','dolphin','rocket','banana','apple','duck','car','koala','rabbit','seahorse','butterfly','giraffe','pig','fox','whale','sub','frog',...newPics]);
   const unique=examples.filter(id=>deck[id]).filter((id,i)=>examples.findIndex(other=>textOf(other)===textOf(id))===i);
-  return freshFirst(unique).slice(0,5).map(id=>{
+  return fivePictures(unique).map(id=>{
    const answer=textOf(id),name=wordOf(id);
-   const other=mix(ids.filter(k=>textOf(k)!==answer&&textOf(k)[0]!==answer[0]))[0];
+   const other=mix(ids.filter(k=>textOf(k)[0]!==answer[0]))[0];
    const voice=level?name+'. 같은 낱말을 찾아 줘!':answer+', '+name+'! '+'똑같은 글자는 어디 있지?';
    return {
     reward:id,answer,text:level?'같은 낱말을 찾아 줘!':'첫 글자를 찾아 줘!',voice,
@@ -1210,7 +1249,7 @@ function mapPlay(q){
  let right=all.find(b=>b.dataset.id===q.answer),remaining=q.second,lit=false;
  let tries=0;
  if(q.hide){
-  const [voice,fx]=clues[q.answer];
+  const [voice,fx]=clues[q.answer]||[kidLine(target),q.answer];
   const clue=()=>{
    clearTimers();cue(fx);speak(voice);
    right.classList.remove('rustle');void right.offsetWidth;right.classList.add('rustle')
@@ -1257,18 +1296,31 @@ function mapPlay(q){
   offerNextQuestion()
  }
 }
+// 보기 수를 묶음 크기에 맞춘다. 작은 묶음은 빈칸 없이 가운데에 배치한다.
+function findSpots(n){
+ if(n===2)return [[27,48],[73,53]];
+ if(n===3)return [[24,29],[75,31],[49,73]];
+ if(n===4)return [[23,26],[73,25],[28,72],[75,74]];
+ if(n===5)return [[21,26],[73,25],[47,55],[18,79],[79,78]];
+ if(n===6)return [[18,25],[48,28],[80,23],[21,71],[54,69],[83,74]];
+ const spots=[[13,23],[46,24],[75,20],[29,51],[62,49],[87,57],[12,79],[48,80],[79,83]];
+ if(n===7)return [spots[0],spots[2],spots[3],spots[4],spots[6],spots[7],spots[8]];
+ if(n===8)spots.splice(5,1);
+ return spots
+}
 games.find={
  title:'숨은그림찾기',guide:'koko',name:'코코',invite:'같은 그림을 찾아서 톡!',levels:[['🌼','쉬운 찾기'],['🔎','꼼꼼 찾기'],['🔦','두 개 찾기']],
  make(level){
-  const spots=level?[[13,23],[46,24],[75,20],[29,51],[62,49],[87,57],[12,79],[48,80],[79,83]]:[[21,26],[73,25],[47,55],[18,79],[79,78]];
+  const spots=findSpots(Math.min(level?9:5,topicPool?.length??9));
+  const targets=topicPool&&fivePictures(topicPool);
   const order=mix([0,1,2]),used=[];
   return Array.from({length:5},(_,i)=>{
    const [place,pool]=scenes[order[i%3]];
-   const possible=mix(pool.filter(k=>deck[k]));
-   const answer=freshFirst(possible.filter(k=>!used.includes(k)))[0];used.push(answer);
+   const possible=mix(topicPool||pool.filter(k=>deck[k]));
+   const answer=targets?targets[i]:freshFirst(possible.filter(k=>!used.includes(k)))[0];used.push(answer);
    const ids=mix([answer,...possible.filter(k=>k!==answer).slice(0,spots.length-1)]);
    return {answer,second:level===2?ids.find(x=>x!==answer):null,render(){
-    const size=level?22:30;
+    const size=spots.length<=3?38:spots.length<=5?30:spots.length===6?26:22;
     view.innerHTML='<div class="map '+place+'">'+backdrop(place)+spots.map(([x,y],j)=>{
      const id=ids[j],w=size-(level&&j%3===0?3:0);
      return '<button class="spot" data-id="'+id+'" aria-label="'+deck[id].name+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+w+'%">'+sceneryPic(id)+'</button>'+((place==='room'||(level&&j%2===0))?foreground(place,x,level?y:y+5):'')
@@ -1310,9 +1362,9 @@ function blanket(id){
 games.hide={
  title:'까꿍! 숨바꼭질',guide:'pupu',name:'푸푸',invite:'살짝 보이는 친구를 찾아 줘!',levels:[['🌳 🌳','두 곳'],['🌳 🌳 🌳','세 곳'],['🌙','이불 속 누구?']],
  make(level){
-  const faces=mix(Object.keys(clues).filter(id=>level!==2||deck[id].cat!=='ride'));
+  const faces=topicPool||Object.keys(clues).filter(id=>level!==2||deck[id].cat!=='ride');
   const order=mix(['forest','room','sea']);
-  return freshFirst(faces).slice(0,5).map((answer,i)=>{
+  return fivePictures(faces).map((answer,i)=>{
    const place=order[i%3],ids=mix([answer,...mix(faces.filter(k=>k!==answer)).slice(0,level+1)]);
    return {answer,hide:true,render(){
     const slender=window.matchMedia('(max-width:720px) and (orientation:portrait)').matches;
