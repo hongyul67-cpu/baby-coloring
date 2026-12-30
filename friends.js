@@ -142,7 +142,7 @@ add('airship','열기구','🎈','fly','바구니 타고 둥실둥실!|구름 �
  glint(55,252)+glint(350,84,.8));
 
 cat='job';
-const animal=(kind,c,y=166,s=1)=>{
+const animal=(kind,c,y=166,s=1,customEars)=>{
  let ears='',mark='',nose='<path class="d" d="M186 202Q184 194 200 194Q216 194 214 202Q201 223 186 202Z"/>',mouth=L('M200 211Q182 229 169 212M200 211Q218 229 231 212',4);
  if((kind==='fox'&&c==='orange')||kind==='tiger')ears='';
  else if(['fox','cat'].includes(kind))ears=flip(P(c,'M92 145Q78 38 105 61L167 112Z')+P('pink','M102 115L101 79L137 101Z',true));
@@ -159,12 +159,13 @@ const animal=(kind,c,y=166,s=1)=>{
  if(kind==='tiger')mark=flip(P('cocoa','M94 143L130 155L87 170Z',true));
  if(['bear','puppy','tiger'].includes(kind))mark+=O('cream',200,213,46,30,true);
  if(kind==='cat')mouth+=flip(L('M103 190L69 181M103 203L67 213',4));
+ if(customEars!==undefined)ears=customEars;
  return G('translate(200 '+y+') scale('+s+') translate(-200 -166)',ears+O(c,200,168,114,87)+mark+eye(150,169,12)+eye(250,169,12)+cheeks(200,176,77)+nose+mouth)
 };
-const worker=(kind,fur,coat,hat,uniform,prop,back='')=>
+const worker=(kind,fur,coat,hat,uniform,prop,back='',opts={})=>
  back+flip(O('ink',150,352,43,23))+P(coat,'M136 222Q87 246 106 338Q200 355 294 338Q313 246 264 222Z')+
- (['rabbit','fox'].includes(kind)?'':R('cream',167,238,66,93,18,true))+uniform+(kind==='rabbit'?'':animal(kind,fur))+hat+
- O(fur,110,288,32,30)+(['cat','puppy','fox','tiger','monkey'].includes(kind)?'':O(fur,290,288,32,30))+prop;
+ (['rabbit','fox'].includes(kind)?'':R('cream',167,238,66,93,18,true))+uniform+(kind==='rabbit'?'':animal(kind,fur,166,1,opts.ears))+hat+
+ O(fur,110,288,32,30)+(opts.holding||['cat','puppy','fox','tiger','monkey'].includes(kind)?'':O(fur,290,288,32,30))+prop;
 const cap=(c,edge)=>P(c,'M87 129Q87 35 200 35Q313 35 313 129Z')+
  R(edge,70,112,260,34,17);
 add('firebear','소방관 곰돌이','🧑‍🚒','help','물줄기가 쏴아! 불을 꺼요!|소방관 곰돌이, 출동!',

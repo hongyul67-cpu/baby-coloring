@@ -185,6 +185,60 @@ const bookArt=(()=>{
    ['unicorn','무지개 유니콘','🦄','animal','forest',['이마에 반짝이는 뿔이 하나!','알록달록 갈기가 찰랑찰랑!']],
    ['pachy','파키케팔로사우루스','🦕','dinos','dino',['동글동글 튼튼한 머리야!','머리띠처럼 볼록볼록해!']]
   ])D.push({id,name,emo,cat,group,cues,topics:[cat],edition:2,fresh:true,svg:drawings[id]});
+  // 새 직업의 도구, 모자, 옷은 각각 독립된 색칠 칸이다.
+  const visor=(main,trim)=>P(main,'M93 115C84 10 292 10 308 107L275 128Q205 93 93 115Z')+P(trim,'M94 110Q200 76 304 105C345 113 292 154 227 126Q170 105 94 132Z');
+  const pin=(x,y)=>at(x,y,O('snow',0,0,32)+flipPaw(),.94);
+  function flipPaw(){return O('coral',0,9,16,11,true)+L('M-15 -7v-2M0 -12v-3M15 -7v-2',8)}
+  const badge=(x,y)=>P('sun','M'+x+' '+(y-25)+'q14 12 29 9q4 36 -29 48q-33 -12 -29 -48q15 3 29 -9Z');
+  const neck=ribbon(198,272,'berry',.88);
+  const jobEars={
+   cat:flip(P('cream','M93 112Q46 -7 95 31L151 94Z')+P('pink','M87 75L78 38L117 75Z',true)),
+   chick:''
+  };
+  const dress=(kind,...args)=>worker(kind,...args,'',{holding:true,ears:jobEars[kind]});
+  const careers=[
+   ['stylist','미용사 야옹이','✂️','town','싹둑싹둑! 어떤 머리로 해 줄까?','폭신폭신 구름 머리가 됐어!',
+    dress('cat','cream','lilac',
+     P('pink','M107 123C63 85 110 48 137 67C127 13 186 12 199 46C231 4 281 33 266 69C331 47 331 130 284 126Q230 101 196 128Q164 149 107 123Z')+ribbon(258,76,'berry',.92),
+     neck,
+     at(318,282,P('sky','M-16 11Q-74 -82 -53 -87Q-26 -82 18 7Z')+P('grey','M-23 4Q12 -100 39 -88Q53 -64 6 20Z')+O('pink',-28,30,28)+O('mint',29,30,28)+O('snow',-28,30,13,13,true)+O('snow',29,30,13,13,true)+O('sun',0,-4,13),.89,16)+glint(54,86,.88))],
+   ['rescuer','동물 구조대원 멍멍이','🛟','help','구명 튜브를 꼭 잡아!','동물 친구를 구하러 출발!',
+    dress('puppy','sand','orange',
+     P('coral','M86 118Q78 31 200 31Q322 31 314 118Z')+R('orange',65,105,270,32,15)+pin(200,75),
+     R('sun',126,276,133,33,14),
+     at(300,285,O('snow',0,0,71)+pair(k=>at(0,0,P('coral','M-26 -66Q0 -76 26 -66L12 -31H-12Z',true)+P('coral','M66 -26Q76 0 66 26L31 12V-12Z',true),1,k*90-45))+O('sky',0,0,32))+glint(365,158))],
+   ['keeper','공룡 사육사 곰돌이','🥚','help','알에서 누가 나올까?','아기 공룡아, 밥 먹자!',
+    dress('bear','sand','teal',
+     P('sand','M103 107Q124 11 172 37Q204 18 225 37Q288 16 296 112Z')+R('leaf',107,78,186,34,12)+P('cream','M58 119Q53 82 122 102Q199 114 283 98C351 79 380 145 268 132Q184 117 123 134Q64 147 58 119Z')+seed(230,85),
+     O('orange',200,291,23),
+     at(301,286,P('mint','M-56 9C-65 -66 -5 -102 46 -44L69 -3Q72 52 4 53Q-54 57 -56 9Z')+O('lime',27,-11,43,33)+eye(-19,-31,9)+L('M36 -25v4M52 -18v4M14 0q10 12 22 5',4)+P('cream','M-67 6L-29 23L-8 6L17 29L69 8Q65 73 2 73Q-61 73 -67 6Z')+O('teal',0,46,15,12,true)))],
+   ['mechanic','자동차 정비사 원숭이','🔧','town','렌치로 빙글빙글!','자동차가 다시 씽씽 달려요!',
+    dress('monkey','cocoa','sea',visor('blue','sea')+starAt(182,76,28),R('sky',159,265,81,57,12)+L('M165 283H234',4),
+     at(302,263,P('grey','M-19 -4C-61 -22 -51 -77 -21 -83L-16 -42L10 -34L26 -45L24 -83Q82 -46 19 -2L21 73Q0 103 -21 73Z')+O('blue',0,57,12,12,true),.97,23)+glint(53,220,.84))],
+   ['baker','제빵사 토끼','🥐','town','밀가루 반죽을 통통통!','갓 구운 빵 냄새가 솔솔!',
+    dress('rabbit','snow','pink',animal('rabbit','snow',166,1,flip(P('snow','M110 120C-3 1 82 -28 153 98Z')+P('pink','M101 94C42 31 72 20 125 87Z',true)))+
+     P('snow','M142 122L132 91C76 80 110 21 155 46C170 -2 240 1 249 48C294 26 328 93 265 95L250 122Z')+R('sun',128,98,140,35,16),
+     R('cream',146,246,100,94,25,true)+neck,
+     at(293,286,P('sand','M-50 53Q-60 51 -57 3C-111 -82 114 -86 57 3Q68 61 43 59Z')+P('cream','M-39 39Q-40 3 -51 -12C-54 -50 51 -55 52 -13L40 4V38Z',true)+eye(-19,-1,7)+eye(19,-1,7)+L('M-8 12Q0 25 8 12',4),1,12)+glint(57,195,.8))],
+   ['officer','경찰관 호랑이','🚓','help','삐익! 길을 건널 땐 잠깐 멈춰요.','초록불에 손을 잡고 건너요!',
+    dress('tiger','orange','sea',
+     P('blue','M102 120Q19 69 118 52L200 22L282 52Q381 69 298 120Z')+P('ink','M99 107H301Q301 142 203 134Q102 145 99 107Z')+badge(200,69),
+     badge(200,284),
+     at(314,274,R('cream',-13,0,26,87,12)+O('red',0,-29,54)+R('snow',-36,-40,72,22,9,true),.97,12))],
+   ['postie','우편배달부 삐약이','✉️','town','딩동, 편지가 왔어요!','누가 하트를 보냈을까?',
+    dress('chick','sun','teal',visor('mint','teal')+R('snow',152,53,65,38,7)+L('M155 57L185 77L214 57',4),
+     P('sand','M117 246L138 234L253 333L215 344Z'),
+     at(286,291,R('cream',-78,-52,156,104,15)+L('M-69 -44L0 10L69 -44M-67 43L-20 -5M67 43L20 -5',4)+love(0,1,23),1,-12)+love(55,117,21))],
+   ['florist','꽃집 주인 판다','💐','town','향긋한 꽃다발을 만들어요!','꽃잎에 살며시 물을 뿌려요!',
+    dress('panda','snow','leaf',
+     P('lilac','M99 115Q188 37 302 113Q278 145 250 118Q161 95 101 141Z')+bloom(251,83,.82,'berry')+bloom(185,84,.68,'pink'),
+     neck,
+     at(298,273,P('cream','M-66 -22L-11 82H20L65 -22Z')+bloom(-32,-21,.77,'pink')+bloom(32,-22,.81,'orange')+bloom(-2,-67,.78,'lilac')+ribbon(4,41,'coral',.77),1,10))],
+  ];
+  for(const [id,name,emo,group,line,more,svg] of careers){
+   D.push({id,name,emo,cat:'job',group,cues:[line,more],topics:['job'],edition:2,fresh:true,svg})
+  }
+  bookTopics.subtopics.job.push(['town','🏘️','우리 동네','']);
  }
  // 처음 한 번만 같은 도형인 최근 36장의 색과 펜을 이어받는다.
  function saved(key){
