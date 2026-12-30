@@ -241,7 +241,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <script src="spark.js?v=36"></script>
 <script src="parts.js?v=3"></script>
 <script src="shadow-art.js?v=126"></script>
-<script src="rooms/rooms.js?v=4"></script>
+<script src="rooms/rooms.js?v=5"></script>
 <script>
 
 /* ================= 색 ================= */
@@ -266,7 +266,7 @@ const versions=document.getElementById('versions');
 if(bookArt.classic){
  versions.textContent='새 도안으로 돌아가기';versions.href='index.html#bookShelf';
  document.querySelector('#bookShelf h2 small').textContent='이전 도안';
- document.querySelector('#bookShelf h2 a').href='index.html?v=131';
+ document.querySelector('#bookShelf h2 a').href='index.html?v=132';
  document.querySelector('#artStart small').textContent='124장'
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}

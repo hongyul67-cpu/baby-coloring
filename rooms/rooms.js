@@ -2,9 +2,10 @@
 (()=>{
  const root=document.getElementById('rooms'),page=root.dataset.room;
  const catalog={
-  jobs:['직업놀이','미용실 · 구조대','pupu','#ffe3c9','#efa974',[
+  jobs:['직업놀이','미용실 · 구조대 · 공룡','pupu','#ffe3c9','#efa974',[
    ['salon', '괴물 미용실', 'pupu', '✂️'],
-   ['rescue', '동물 구조대', 'bunnycarrot', '🛟']]],
+   ['rescue', '동물 구조대', 'bunnycarrot', '🛟'],
+   ['nursery', '공룡 돌보기', 'hatch', '🌿']]],
   find:['찾고 맞추기','짝 · 그림자 · 숨바꼭질','bunnycarrot','#d9f0ff','#8cbfe6',[
    ['match','짝 맞추기','trio'],['shadow','그림자 맞추기','pony'],
    ['hide','숨바꼭질','pupu'],['find','숨은그림찾기','walnut']]],
@@ -36,7 +37,7 @@
  const grid=document.createElement('div');grid.className='roomGrid';
  if(page){
   const [title,,,bg,edge,list]=catalog[page];
-  root.innerHTML='<header><a href="index.html?v=131" aria-label="놀이 홈">🏠 홈</a><h1>'+title+'</h1></header>';
+  root.innerHTML='<header><a href="index.html?v=132" aria-label="놀이 홈">🏠 홈</a><h1>'+title+'</h1></header>';
   grid.classList.add('inside');
   list.forEach(([id,name,pic,tag],i)=>{
    const icon=id==='match'?art(pic)+art(pic):id==='shadow'?art(pic,true)+art(pic):art(pic);
