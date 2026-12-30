@@ -1,6 +1,6 @@
 /* 400칸 정사각형. 예시 색은 선택 화면에서만 사용한다.
    같은 id의 도형 순서는 아이가 저장한 색의 순서이므로 유지한다. */
-(()=>{
+const drawingKit=(()=>{
 const colors={cream:'#fff2d3',snow:'#fffefd',ink:'#51435c',blue:'#68b5ff',sea:'#4e8adb',sky:'#c7f0ff',teal:'#35afa5',mint:'#82e1bc',leaf:'#a6da6d',lime:'#d6ef91',coral:'#ff836e',red:'#f65659',orange:'#ffa653',sun:'#ffda58',pink:'#ffb2c0',berry:'#ef6898',lilac:'#c5afff',purple:'#997adc',cocoa:'#bb7b59',sand:'#f4c384',grey:'#b9c9df'};
 // 표정은 색칠 칸 위에 두고 펜과 손가락을 가로막지 않는다.
 const eye=(x,y,r)=>'<g class="twinkle"><ellipse class="d" cx="'+x+'" cy="'+y+'" rx="'+(r*1.09)+'" ry="'+(r*1.19)+'"/><circle class="w" cx="'+(x+r*.31)+'" cy="'+(y-r*.44)+'" r="'+(r*.41)+'"/><circle class="w" cx="'+(x-r*.42)+'" cy="'+(y+r*.4)+'" r="'+(r*.18)+'"/></g>';
@@ -250,6 +250,7 @@ const hospital=['mong','pupu','doc','bag','band','scope','nursecat','medvan'];
 for(const d of D){
  d.topics=[d.cat,tags[d.id],hospital.includes(d.id)?'friends':null].filter(Boolean);
 }
+return {P,O,R,L,G,flip,pair,face,eye,cheeks,love,glint,gem,starAt,plus,wheel,beacon,animal,feet,tummy,worker,colors};
 })();
 
 // 색칠놀이와 그림자 놀이가 같은 세부 묶음을 사용한다.

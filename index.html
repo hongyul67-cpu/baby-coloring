@@ -20,6 +20,12 @@ button{font-family:inherit;cursor:pointer;border:none}
 .art .w{fill:#fff;stroke:none;pointer-events:none}
 /* 펜으로 그린 선은 색 위·검은 테두리 아래 (테두리가 늘 또렷하게) */
 .art .ink{pointer-events:none}
+.art .land .r{stroke:#83798d;stroke-width:2.4}
+.art .base .d{stroke:#fff;stroke-width:1.6;paint-order:stroke}
+#holder .art{border-radius:16px;overflow:hidden}
+#holder .art .base .r:active{filter:brightness(.97)}
+#holder .art .land .r{cursor:pointer}
+#versions{text-decoration:none;display:block;text-align:center}
 .art .mk .r,.art .mk .l{fill:#fff;stroke:#000}.art .mk .d{fill:#000}
 
 /* ---------- 고르기 화면 ---------- */
@@ -166,7 +172,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <!-- ===== 고르기 화면 ===== -->
 <main id="rooms">
   <h1><span>✦</span> 아기 놀이 <span>✦</span></h1>
-  <a href="#bookShelf" id="artStart"><span></span>색칠놀이 <small>124장</small></a>
+  <a href="#bookShelf" id="artStart"><span></span>색칠놀이 <small>126장</small></a>
 </main>
 <section id="gallery" hidden>
   <div id="bookShelf">
@@ -194,6 +200,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
     </div>
     <div class="grp">
       <b>전체 그림</b>
+      <a id="versions" class="big" href="index.html?classic=1#bookShelf">이전에 칠한 그림 보기</a>
       <button class="big" id="printAllBlank">🖨️ 도안 전부 인쇄</button>
       <button class="big" id="printFav">🖨️ ⭐ 즐겨찾기 도안만 인쇄</button>
       <button class="big blue" id="printAllColor">🖨️ 칠한 그림 모두 인쇄</button>
@@ -228,11 +235,13 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <div id="printArea"></div>
 
 <script src="designs.js?v=124"></script>
-<script src="friends.js?v=125"></script>
+<script src="friends.js?v=126"></script>
+<script src="rooms/art/storybook.js?v=1"></script>
+<script src="rooms/art/landscapes.js?v=1"></script>
 <script src="spark.js?v=36"></script>
-<script src="parts.js?v=2"></script>
-<script src="shadow-art.js?v=parts88"></script>
-<script src="rooms/rooms.js?v=1"></script>
+<script src="parts.js?v=3"></script>
+<script src="shadow-art.js?v=126"></script>
+<script src="rooms/rooms.js?v=2"></script>
 <script>
 
 /* ================= 색 ================= */
@@ -249,15 +258,21 @@ const COLORS=[
 const colorNames='빨강 주황 노랑 연두 초록 청록 하늘 파랑 남색 보라 분홍 진분홍 연빨강 복숭아 크림 연연두 연초록 민트 물빛 연파랑 연남색 연보라 연분홍 자주 진빨강 다홍 진초록 진청록 밤하늘 밤색 갈색 살구 회색 검은색 흰색 지우개'.split(' ');
 
 /* ================= 저장 ================= */
-const KEY='baby-coloring-v1';
-let store={};
-try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
-splitMonsterColors(store);inheritParts(store);
+const KEY='baby-coloring-'+(bookArt.classic?'v1':'v2');
+let store=bookArt.saved('baby-coloring-');
+if(bookArt.classic)splitMonsterColors(store);
+inheritParts(store);
+const versions=document.getElementById('versions');
+if(bookArt.classic){
+ versions.textContent='새 도안으로 돌아가기';versions.href='index.html#bookShelf';
+ document.querySelector('#bookShelf h2 small').textContent='이전 도안';
+ document.querySelector('#bookShelf h2 a').href='index.html?v=129';
+ document.querySelector('#artStart small').textContent='124장'
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
 /* 펜으로 그린 선 : {그림id:[[색,굵기,경로],...]} */
-const PKEY='baby-coloring-pen-v1';
-let pen={};
-try{pen=JSON.parse(localStorage.getItem(PKEY)||'{}')||{}}catch(e){pen={}}
+const PKEY='baby-coloring-pen-'+(bookArt.classic?'v1':'v2');
+let pen=bookArt.saved('baby-coloring-pen-');
 function savePen(){try{localStorage.setItem(PKEY,JSON.stringify(pen))}catch(e){}}
 /* 화면 설정 : 고른 폴더 · 즐겨찾기(⭐) · 칠하기/펜 */
 const UKEY='baby-coloring-ui-v1';
@@ -274,13 +289,19 @@ function inkPath(s){return `<path d="${s[2]}" stroke="${s[0]}" stroke-width="${s
 let maskN=0;
 function draw(holder,d,colors,strokes,live){
   const ink=strokes&&strokes.length,mid='mk'+(++maskN);
-  const mask=(ink||live)?`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="420"><rect x="-10" y="-10" width="420" height="420" fill="#fff"/><g class="mk">${d.svg}</g></mask>`:'';
-  holder.innerHTML=`<svg class="art" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${paintDefs(mid)}${mask}<g class="base">${d.svg}</g><g class="ink"${mask?` mask="url(#${mid})"`:''}>${ink?strokes.map(s=>paintStroke(s,mid)).join(''):''}</g></svg>`;
+  const bg=landscape(d);
+  const mask=(ink||live)?`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="420"><rect x="-10" y="-10" width="420" height="420" fill="#fff"/><g class="mk">${bg}${d.svg}</g></mask>`:'';
+  holder.innerHTML=`<svg class="art" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${paintDefs(mid)}${mask}<g class="land">${bg}</g><g class="base">${d.svg}</g><g class="ink"${mask?` mask="url(#${mid})"`:''}>${ink?strokes.map(s=>paintStroke(s,mid)).join(''):''}</g></svg>`;
   holder.querySelectorAll('.base .r').forEach((el,i)=>{el.dataset.i=i;const c=colors&&colors[i];if(c)el.style.fill=c});
   divideArt(holder.firstElementChild,d,colors);applyFills(holder.firstElementChild,colors,mid);
+  const offset=partCount(d);
+  holder.querySelectorAll('.land .r').forEach((el,i)=>{
+   el.dataset.i=offset+i;
+   const c=colors?.[offset+i];if(c)el.style.fill=paintValue(c,mid)
+  });
   return holder.firstElementChild;
 }
-function regionCount(d){return partCount(d)}
+function regionCount(d){return partCount(d)+(landscape(d).match(/class="r"/g)||[]).length}
 /* ================= 고르기 화면 ================= */
 const grid=document.getElementById('grid'),folders=document.getElementById('folders');
 function inFolder(d,k){return k==='all'||(k==='new'&&d.edition===2)||(k==='fav'?ui.favs.includes(d.id):d.topics.includes(k))}
@@ -292,7 +313,7 @@ function example(holder){
 }
 const byId=id=>D.find(d=>d.id===id);
 const heading=document.querySelector('#artStart span');
-heading.innerHTML=preview(byId('hatch'))+preview(byId('icevan'));example(heading);
+heading.innerHTML=preview(byId(bookArt.classic?'hatch':'unicorn'))+preview(byId('icevan'));example(heading);
 const backToShelf=document.getElementById('pickAgain');
 const updateReturn=()=>backToShelf.classList.toggle('visible',bookShelf.getBoundingClientRect().bottom<0);
 window.addEventListener('scroll',updateReturn,{passive:true});
@@ -328,9 +349,9 @@ function renderGallery(){
  }
  const filtered=group?list.filter(([d])=>d.group===group[0]||group[3].split(' ').includes(d.id)):list;
  // 새 그림이 맨 앞에 오되, 첫 줄은 네 주제가 번갈아 보인다.
- const rank=d=>d.edition===2?0:1;
+ const rank=d=>['unicorn','pachy','elephant'].includes(d.id)?-1:d.edition===2?0:1;
  if(folder==='new'){
-   const queue=Object.keys(featured).map(k=>filtered.filter(([d])=>d.cat===k));
+   const queue=Object.keys(featured).map(k=>filtered.filter(([d])=>d.cat===k).sort(([a],[b])=>rank(a)-rank(b)));
    filtered.length=0;
    while(queue.some(row=>row.length))for(const row of queue)if(row.length)filtered.push(row.shift());
  }else if(folder!=='all')filtered.sort(([a],[b])=>rank(a)-rank(b));
@@ -346,7 +367,7 @@ function renderGallery(){
      '<button class="star'+(fav?' on':'')+'" aria-pressed="'+fav+'" aria-label="'+d.name+' 즐겨찾기">'+(fav?'⭐':'☆')+'</button>'+
      (painted?'<span class="stamp">'+(isDone(d,store[d.id])?'🏅':'🖍️')+'</span>':'');
    const th=t.querySelector('.th');
-   if(!painted&&d.edition===2){th.classList.add('sample');th.innerHTML=preview(d);example(th)}
+   if(!painted&&(d.edition===2||d.redrawn)){th.classList.add('sample');th.innerHTML=preview(d);example(th)}
    else draw(th,d,store[d.id],pen[d.id]);
    t.querySelector('.choosePic').onclick=()=>openPaint(k);
    t.querySelector('.star').onclick=()=>{
@@ -469,7 +490,7 @@ function showDots(){
   let n=0;
   for(let a=10;a<=110;a+=25)for(let b=10;b<=110;b+=25){
    const q=svgPoint(x+a,y+b);
-   if(document.elementFromPoint(q.x,q.y)!==svgEl)n++
+   if(document.elementFromPoint(q.x,q.y)?.closest('.base'))n++
   }
   return n
  };
@@ -603,7 +624,7 @@ document.getElementById('undo').onclick=()=>{
   const u=undoStack.pop();if(!u)return;
   if(u[0]==='pen'){const a=pen[D[cur].id]||[];a.pop();savePen();const g=svgEl.querySelector('.ink');if(g.lastElementChild)g.lastElementChild.remove();return}
   const d=D[cur],cols=store[d.id]||[];
-  cols[u[0]]=u[1];const el=svgEl.querySelector(`.base .r[data-i="${u[0]}"]`);if(el)el.style.fill=paintValue(u[1],svgEl.dataset.paint);save();
+  cols[u[0]]=u[1];const el=svgEl.querySelector(`.r[data-i="${u[0]}"]`);if(el)el.style.fill=paintValue(u[1],svgEl.dataset.paint);save();
   if(!isDone(d,cols))celebrated=false;
 };
 function goHome(){
@@ -616,6 +637,9 @@ function goHome(){
   renderGallery();window.scrollTo(0,previousTop);updateReturn();
 }
 document.getElementById('back').onclick=goHome;
+window.addEventListener('hashchange',()=>{
+ if(document.getElementById('paint').classList.contains('on'))goHome()
+});
 
 /* ================= 어른 메뉴 (⚙️ 1초 꾹) ================= */
 const gear=document.getElementById('gear'),adult=document.getElementById('adult');
@@ -686,15 +710,15 @@ document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 �
 
 /* 태블릿(삼성 노트)용 파일 : 폴더별 PDF + 그림(PNG) 묶음 */
 (()=>{
-  const box=document.getElementById('files');
+  const box=document.getElementById('files');if(bookArt.classic){box.style.display='none';return}
   FOLDERS.filter(f=>f.k!=='fav').forEach(f=>{
     const n=D.filter(d=>inFolder(d,f.k)).length,a=document.createElement('a');
     a.className='big'+(f.k==='all'?' blue':'');a.style.textDecoration='none';a.style.textAlign='center';
-    a.href=encodeURI(`도안파일/${f.name}.pdf?v=124`);a.download=`색칠도안_${f.name}.pdf`;
+    a.href=encodeURI(`도안파일/${f.name}.pdf?v=126`);a.download=`색칠도안_${f.name}.pdf`;
     a.textContent=`${f.emo} ${f.name} PDF (${n}장)`;box.appendChild(a);
   });
   const z=document.createElement('a');z.className='big pink';z.style.textDecoration='none';z.style.textAlign='center';
-  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=124');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
+  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=126');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
 })();
 
 /* ?print=all | animal | ride | food | nature → 도안을 인쇄 모양으로 바로 보기 (PDF 만들 때 사용) */
@@ -706,7 +730,7 @@ else {
   if(FOLDERS.some(f=>f.k===requested)){ui.folder=requested;ui.kind=''}
   renderGallery();
   const selected=D.findIndex(d=>d.id===query.get('paint'));
-  if(selected>=0)openPaint(selected);
+  if(selected>=0&&location.hash!=='#home')openPaint(selected);
   else if(requested||location.hash==='#bookShelf')bookShelf.scrollIntoView();
 }
 </script>

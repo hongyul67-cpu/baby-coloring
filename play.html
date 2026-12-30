@@ -344,15 +344,16 @@ ellipse.chirp{scale:1 .1}
 </style>
 <link rel="stylesheet" href="play-groups.css?v=1">
 <main>
-<nav><a href="index.html?v=128" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
+<nav><a href="index.html?v=129" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
 <section id="scene"><h1 id="prompt" aria-live="polite">그림을 불러오는 중…</h1><div id="steps"></div><div id="show"></div></section>
 <div id="options"></div>
 <footer><button id="repeat">🔊 다시 듣기</button><a id="paint" href="index.html?paint=doc">🖍️ 라라 색칠하기</a><button id="reset">처음부터</button></footer>
 </main>
 <script src="designs.js?v=124"></script>
-<script src="friends.js?v=125"></script>
+<script src="friends.js?v=126"></script>
+<script src="rooms/art/storybook.js?v=1"></script>
 <script src="play-groups.js?v=2"></script>
-<script src="rooms/learn/sounds.js?v=1"></script>
+<script src="rooms/learn/sounds.js?v=2"></script>
 <script src="shadow-art.js?v=88b"></script>
 <script>
 const $=id=>document.getElementById(id),view=$('show'),options=$('options'),game=new URLSearchParams(location.search).get('game')||'clinic';
@@ -360,7 +361,7 @@ const deck=Object.fromEntries(D.map(d=>[d.id,d]));
 const newPics=D.filter(d=>d.edition===2).map(d=>d.id);
 const topicPics=cat=>newPics.filter(id=>deck[id].cat===cat);
 // 첫 글자와 말놀이에서는 긴 이름을 아이가 따라 말할 수 있는 낱말로 줄인다.
-const shortNames={
+const shortNames={unicorn:'유니콘',pachy:'파키',
  rex:'티라노',trio:'트리케라톱스',bronto:'긴목공룡',stego:'스테고',anky:'안킬로',spino:'스피노',hatch:'아기 공룡',para:'볏공룡',
  icevan:'아이스크림차',firebear:'소방관',nursecat:'간호사',pancook:'요리사',spacebun:'우주인',paintpuppy:'화가',farmerfox:'농부',pilotcat:'조종사',builder:'건축가',
  bamboo:'레서판다',bunnycarrot:'당근 토끼',wool:'양'
@@ -396,7 +397,7 @@ const extraPaints={fox:'ococbbohhocd',snail:'llgghho',dino:'ommgglhyyy',bee:'eed
  puffer:'oooyaaaohh',ray:'nmeeeehh',sub:'xroxrryjejeje',orca:'dwdwh'};
 function pic(id,colors=paints[id]||extraPaints[id]){
  const d=deck[id],el=document.createElement('div');
- el.innerHTML='<svg class="pic" data-picture="'+id+'" aria-hidden="true"  viewBox="0 0 400 400">'+d.svg+'</svg>';
+ el.innerHTML='<svg class="pic" data-picture="'+id+'" aria-hidden="true"  viewBox="0 0 400 400">'+(id==='balloon'&&colors!==paints[id]&&d.oldSvg?d.oldSvg:d.svg)+'</svg>';
  el.querySelectorAll('.r').forEach((r,i)=>r.style.fill=r.dataset.hue||swatch[colors?.[i]]||'#ffda79');
  return el.innerHTML
 }
@@ -1230,7 +1231,7 @@ const scenes=[
  ['sea',['fish','starfish','crab','shell','whale','dolphin','octopus','ray','puffer','seahorse','duck','jellyfish','spino','hippo','airship','chopper','pilotcat']]
 ];
 function sceneryPic(id){
- if(deck[id].edition===2)return pic(id);
+ if(deck[id].edition===2||deck[id].redrawn)return pic(id);
  const tmp=document.createElement('div');tmp.innerHTML=pic(id);
  for(const el of tmp.querySelectorAll('path,rect')){
   const d=el.getAttribute('d')||'';
@@ -1426,8 +1427,8 @@ games.sound={
      const svg=view.querySelector('svg');
      const sel={duck:'path[d^="M96 167"]',elephant:'path[d^="M180 191"],path[d^="M182 221"]',owl:'polygon',chick:'polygon',bee:'.l:last-child'}[id];
      const y={dog:209,cat:196,pig:236,lion:222,frog:259}[id];
-     if(y)svg.insertAdjacentHTML('beforeend','<ellipse class="chirp" cx="200" cy="'+y+'" rx="15" ry="12" fill="#af4560" stroke="#3b293c" stroke-width="4"/>');
-     if(sel)for(const e of svg.querySelectorAll(sel))e.classList.add('chirp');
+     if(y&&!deck[id].redrawn)svg.insertAdjacentHTML('beforeend','<ellipse class="chirp" cx="200" cy="'+y+'" rx="15" ry="12" fill="#af4560" stroke="#3b293c" stroke-width="4"/>');
+     if(sel&&!deck[id].redrawn)for(const e of svg.querySelectorAll(sel))e.classList.add('chirp');
      if(deck[id].cat==='ride')svg.classList.add('movingToy')
     }
    }

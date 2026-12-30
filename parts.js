@@ -21,12 +21,12 @@ const panels={
 };
 let partSerial=0;
 function oldCount(d){return (d.svg.match(/class="r"/g)||[]).length}
-function partCount(d){return oldCount(d)+Object.values(panels[d.id]||{}).reduce((n,a)=>n+a.length-1,0)}
+function partCount(d){return oldCount(d)+Object.values(d.redrawn?{}:panels[d.id]||{}).reduce((n,a)=>n+a.length-1,0)}
 function inheritParts(store){
  if(store.__parts88)return;
  for(const d of D){
   const cols=store[d.id];
-  if(!Array.isArray(cols)||!panels[d.id])continue;
+  if(d.redrawn||!Array.isArray(cols)||!panels[d.id])continue;
   let next=oldCount(d);
   for(const [idx,lines] of Object.entries(panels[d.id])){
    for(let j=1;j<lines.length;j++)cols[next++]=cols[idx]||'#ffffff';
@@ -35,6 +35,7 @@ function inheritParts(store){
  store.__parts88=true;
 }
 function divideArt(svg,d,cols,blank=true){
+ if(d.redrawn)return;
  const ns='http://www.w3.org/2000/svg';
  const make=name=>document.createElementNS(ns,name);
  const base=svg.querySelector('.base'),shapes=base.querySelectorAll('.r');

@@ -15,7 +15,7 @@
    ['egg','알 깨기','hatch'],['farm','꼬마 농장','tractor']]]
  };
  const games=Object.values(catalog).flatMap(room=>room[5]);
- const href=id=>['sound','color','num','ko','hide','find','clinic'].includes(id)?'play.html?game='+id+'&v=51':id+'.html?v=128';
+ const href=id=>['sound','color','num','ko','hide','find','clinic'].includes(id)?'play.html?game='+id+'&v=52':id+'.html?v=129';
  const key='baby-last-game-v1';
  function art(id,shadow=false){
   const d=D.find(x=>x.id===id),t=document.createElement('div');
@@ -33,7 +33,7 @@
  const grid=document.createElement('div');grid.className='roomGrid';
  if(page){
   const [title,,,bg,edge,list]=catalog[page];
-  root.innerHTML='<header><a href="index.html?v=128" aria-label="놀이 홈">🏠 홈</a><h1>'+title+'</h1></header>';
+  root.innerHTML='<header><a href="index.html?v=129" aria-label="놀이 홈">🏠 홈</a><h1>'+title+'</h1></header>';
   grid.classList.add('inside');
   list.forEach(([id,name,pic,tag],i)=>{
    const icon=id==='match'?art(pic)+art(pic):id==='shadow'?art(pic,true)+art(pic):art(pic);

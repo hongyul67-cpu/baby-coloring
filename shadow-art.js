@@ -77,7 +77,7 @@ littleFriends.push(['범고래','orca','첨벙, 범고래!',`
 const special= littleFriends.map(([name,id,voice,art],i)=>({name,id,voice,art,cat:i<5?'animal':i===7?'ride':'sea'}));
 const shadowDeck=D.map(d=>{
  const pic=special.find(x=>x.id===d.id);
- return pic?{...d,...pic}:d;
+ return pic&&!d.redrawn?{...d,...pic}:d;
 });
 function portrait(d,shadow=false){
  return '<svg class="art friend '+d.id+(shadow?' silhouette':'')+'" viewBox="0 0 280 250" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d.art+'</svg>';
