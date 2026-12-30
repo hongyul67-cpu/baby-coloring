@@ -2,7 +2,7 @@
 (()=>{
  const root=document.getElementById('rooms'),page=root.dataset.room;
  const catalog={
-  jobs:['직업놀이','직업 11가지','pupu','#ffe3c9','#efa974',[
+  jobs:['직업놀이','직업 12가지','pupu','#ffe3c9','#efa974',[
    ['salon', '괴물 미용실', 'stylist', '✂️'],
    ['rescue', '동물 구조대', 'rescuer', '🛟'],
    ['nursery', '공룡 돌보기', 'keeper', '🌿'],
@@ -13,7 +13,8 @@
    ['flowers', '판다 꽃집', 'florist', '💐'],
    ['firecrew', '곰돌이 소방관', 'firebear', '🚒'],
    ['space', '토끼 우주비행사', 'spacebun', '🚀'],
-   ['pilot', '야옹이 조종사', 'pilotcat', '✈️']]],
+   ['pilot', '야옹이 조종사', 'pilotcat', '✈️'],
+   ['build', '원숭이 건축가', 'builder', '🏗️']]],
   find:['찾고 맞추기','짝 · 그림자 · 숨바꼭질','bunnycarrot','#d9f0ff','#8cbfe6',[
    ['match','짝 맞추기','trio'],['shadow','그림자 맞추기','pony'],
    ['hide','숨바꼭질','pupu'],['find','숨은그림찾기','walnut']]],
@@ -27,7 +28,7 @@
    ['egg','알 깨기','hatch'],['farm','꼬마 농장','tractor']]]
  };
  const games=Object.values(catalog).flatMap(room=>room[5]);
- const href=id=>catalog.jobs[5].some(x=>x[0]===id)?'rooms/jobs/'+id+'.html?v=15':['sound','color','num','ko','hide','find','clinic'].includes(id)?'play.html?game='+id+'&v=53':id+'.html?v=134';
+ const href=id=>catalog.jobs[5].some(x=>x[0]===id)?'rooms/jobs/'+id+'.html?v=16':['sound','color','num','ko','hide','find','clinic'].includes(id)?'play.html?game='+id+'&v=53':id+'.html?v=134';
  const key='baby-last-game-v1';
  function art(id,shadow=false){
   const d=D.find(x=>x.id===id)||D.find(x=>x.id==='pupu'),t=document.createElement('div');
@@ -45,7 +46,7 @@
  const grid=document.createElement('div');grid.className='roomGrid';
  if(page){
   const [title,,,bg,edge,list]=catalog[page];
-  root.innerHTML='<header><a href="index.html?v=142" aria-label="놀이 홈">🏠 홈</a><h1>'+title+'</h1></header>';
+  root.innerHTML='<header><a href="index.html?v=143" aria-label="놀이 홈">🏠 홈</a><h1>'+title+'</h1></header>';
   grid.classList.add('inside');
   list.forEach(([id,name,pic,tag],i)=>{
    const icon=id==='match'?art(pic)+art(pic):id==='shadow'?art(pic,true)+art(pic):art(pic);
@@ -57,7 +58,7 @@
   root.append(grid)
  }else{
   for(const [id,[title,desc,icon,bg,edge]] of Object.entries(catalog)){
-   const a=card(title,'rooms/'+id+'/index.html?v=15','<span class="roomIcon">'+art(icon)+'</span><span class="roomWords"><strong>'+title+'</strong><small>'+desc+'</small></span>',bg,edge);
+   const a=card(title,'rooms/'+id+'/index.html?v=16','<span class="roomIcon">'+art(icon)+'</span><span class="roomWords"><strong>'+title+'</strong><small>'+desc+'</small></span>',bg,edge);
    a.dataset.folder=id;grid.append(a)
   }
   const artLink=document.getElementById('artStart');
