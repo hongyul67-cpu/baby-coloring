@@ -94,19 +94,31 @@
  .roomGrid:not(.inside) .roomWords small{font-size:12px}
 }
 
-/* 직업놀이 여덟 곳을 태블릿 한 화면에 배치 */
+/* 직업놀이 열두 곳을 태블릿 한 화면에 배치 */
 #rooms[data-room=jobs] header{margin-bottom:clamp(14px,3.5vh,36px)}
 #rooms[data-room=jobs] .inside{gap:clamp(12px,2.5vw,24px)}
 #rooms[data-room=jobs] .roomCard{min-height:0;gap:4px;padding:10px 4px}
 #rooms[data-room=jobs] strong{font-size:clamp(17px,2.55vw,25px)}
 #rooms[data-room=jobs] .roomIcon{height:min(32vw,15.5dvh);width:92%}
-@media(orientation:landscape) and (min-width:690px){
- #rooms[data-room=jobs] .inside{grid-template-columns:repeat(4,minmax(0,1fr))}
- #rooms[data-room=jobs] .roomIcon{height:min(22vw,30dvh)}
+
+#rooms[data-room=jobs] .roomCard:nth-child(n+9){--paper:#d7eefb!important;--edge:#92c1e0!important}
+@media(min-width:690px){
+ #rooms[data-room=jobs] .inside{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2dvh,20px)}
+ #rooms[data-room=jobs] .roomIcon{height:min(24vw,15.2dvh)}
  #rooms[data-room=jobs] .roomIcon i{padding:4px 8px;font-size:21px}
+ #rooms[data-room=jobs] .roomCard{padding:6px 3px}
+ #rooms[data-room=jobs] strong{font-size:clamp(17px,2.15vw,23px)}
 }
-@media(orientation:landscape) and (max-height:540px){
- #rooms[data-room=jobs] .roomCard{padding:3px}
- #rooms[data-room=jobs] .roomIcon{height:24dvh}
- #rooms[data-room=jobs] strong{font-size:17px}
+@media(orientation:landscape) and (min-width:690px){
+ #rooms[data-room=jobs]{padding-block:2dvh}
+ #rooms[data-room=jobs] header{margin-bottom:2dvh}
+ #rooms[data-room=jobs] .inside{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #rooms[data-room=jobs] .roomIcon{height:min(19vw,19.5dvh)}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #rooms[data-room=jobs] header{margin-bottom:8px}
+ #rooms[data-room=jobs] .roomCard{padding:3px;flex-direction:row;gap:0}
+ #rooms[data-room=jobs] .roomIcon{height:20dvh;width:44%}
+ #rooms[data-room=jobs] .roomIcon i{display:none}
+ #rooms[data-room=jobs] strong{font-size:16px;width:53%}
 }

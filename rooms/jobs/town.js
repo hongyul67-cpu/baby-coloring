@@ -1,4 +1,4 @@
-// 직업 그림 세 개 중 한 곳을 고르면, 각 이야기가 서로 다른 순서로 진행된다.
+// 직업 그림 중 한 곳을 고르면, 각 이야기가 서로 다른 순서로 진행된다.
 const town=(()=>{
  const {play,show,finish,effect,at,word,box,oval,path,image,say,sound}=workshop;
  const ink='#493954';
@@ -35,8 +35,8 @@ const town=(()=>{
     show(index,steps.length-1,art,msg,choices.map(([icon,name],j)=>[icon,name,()=>select(j)]),(x,y)=>select(hit?hit(x,y):slot(x,choices.length)))
    }
    function start(k){sound('starfish');steps=build(k);next()}
-   const art=stripe('#ffefcf','#ffac91')+row((x,i)=>at(x,229,box(-121,-136,242,295,42,['#ffe2e8','#def7ef','#e4e7ff'][i],'#fff',9)+items[i][2]+word(0,122,items[i][0],49,'bob')));
-   show(0,1,art,title,items.map(([icon,name],k)=>[icon,name,()=>start(k)]),x=>start(slot(x)))
+   const art=stripe('#ffefcf','#ffac91')+row((x,i)=>at(x,229,box(-121,-136,242,295,42,['#ffe2e8','#def7ef','#e4e7ff','#cef0ff'][i],'#fff',9)+items[i][2]+word(0,122,items[i][0],49,'bob'),items.length===4 ? .78:1),items.length);
+   show(0,1,art,title,items.map(([icon,name],k)=>[icon,name,()=>start(k)]),x=>start(slot(x,items.length)))
   })
  }
  const one=(art,msg,icon,label,fn)=>[art,msg,[[icon,label]],fn];
