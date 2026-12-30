@@ -329,17 +329,30 @@ ellipse.chirp{scale:1 .1}
  #options .wholeWord{font-size:clamp(16px,5vw,25px)}
  .readCard span,.littleWord strong{font-size:clamp(22px,7vw,32px)}
 }
+.soundBubble{max-height:98%;max-width:94%;padding:9px 18px;gap:4px;font-size:clamp(23px,5vmin,45px)}
+.soundBubble span{font-size:clamp(36px,8vmin,80px)}
+.soundBubble small{font-size:clamp(15px,2.8vmin,23px);color:#76511c;word-break:keep-all}
+.pic.paintToy .r{fill:var(--paint)!important}
+.pic.paintToy.nightPaint .r,.pic.paintToy.nightPaint .l{stroke:#77768c}
+.pic.paintToy.nightPaint .d{fill:white;stroke:#211c2c}
+.toyPair{display:flex;width:min(93%,740px);height:94%;align-items:center;justify-content:center;gap:6%}
+.toyPair .pic,.toyPair b{width:44%;height:94%;flex:none}
+.toyPair b{border-radius:28px;border:4px dashed #469689;font-size:clamp(42px,11vmin,90px);display:grid;place-items:center;background:#fff9}
+.colorBall.byEar .pic{display:none}
+.colorBall.byEar:before{content:'🔊';font-size:12vmin}
+@media(max-height:540px) and (orientation:landscape){.soundBubble{font-size:21px;line-height:1.12}.soundBubble span{font-size:28px}.soundBubble small{font-size:14px}}
 </style>
 <link rel="stylesheet" href="play-groups.css?v=1">
 <main>
-<nav><a href="index.html?v=127" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
+<nav><a href="index.html?v=128" aria-label="놀이 홈">🏠 홈</a><strong id="heading">꼬마 괴물 병원</strong><button id="audio">🔊 소리</button></nav>
 <section id="scene"><h1 id="prompt" aria-live="polite">그림을 불러오는 중…</h1><div id="steps"></div><div id="show"></div></section>
 <div id="options"></div>
 <footer><button id="repeat">🔊 다시 듣기</button><a id="paint" href="index.html?paint=doc">🖍️ 라라 색칠하기</a><button id="reset">처음부터</button></footer>
 </main>
 <script src="designs.js?v=124"></script>
 <script src="friends.js?v=125"></script>
-<script src="play-groups.js?v=1"></script>
+<script src="play-groups.js?v=2"></script>
+<script src="rooms/learn/sounds.js?v=1"></script>
 <script src="shadow-art.js?v=88b"></script>
 <script>
 const $=id=>document.getElementById(id),view=$('show'),options=$('options'),game=new URLSearchParams(location.search).get('game')||'clinic';
@@ -354,7 +367,6 @@ const shortNames={
 };
 const wordOf=id=>shortNames[id]||deck[id].name;
 const animalVoices={milky:'음메',wool:'메에',pony:'히이잉'};
-const rideVoices={patrol:'삐용삐용',medvan:'삐뽀삐뽀',racer:'부아앙',scoop:'푹, 번쩍!',mixer:'빙글빙글',tractor:'덜덜덜',icevan:'딩동, 아이스크림!',chopper:'두두두두',cabby:'빵빵, 택시요!',airship:'후우, 둥실둥실'};
 function linkPicture(id){
  if(deck[id])paintLink(id,wordOf(id))
 }
@@ -1076,8 +1088,8 @@ function begin(i){
 function question(){
  resetScreen();dots(round,rounds.length);active=rounds[round];
  const q=active;
- if(game==='hide'&&mode===2)$('paint').hidden=true;
- else if(game==='sound'||game==='color')linkPicture(games[game].guide);
+ if(game==='sound'||(game==='hide'&&mode===2))$('paint').hidden=true;
+ else if(game==='color')linkPicture(topicPool?q.reward:games[game].guide);
  else linkPicture(q.reward||q.answer);
  if(game==='hide'&&mode===2)return blanket(q.answer);
  if(game==='find'||game==='hide')return mapPlay(q);
@@ -1101,7 +1113,7 @@ function question(){
 }
 function offerNextQuestion(){
  const id=active.second||active.reward||active.answer;
- if(game!=='color'||mode!==2)linkPicture(id);
+ if(game!=='color'||mode!==2||topicPool)linkPicture(id);
  dots(++round,rounds.length);
  const last=round===rounds.length;
  const go=last?()=>begin(mode):question;
@@ -1380,47 +1392,33 @@ games.hide={
 // 짧게 변하는 높이와 간격으로 효과음을 만든다. 반복할 때는 앞 소리를 멈춘다.
 function cue(id){
  stopBeats();if(muted)return;
- const fx={
-   milky:[210,102,.68,1,.7],wool:[490,317,.32,2,.4],pony:[701,284,.2,3,.23],
-   patrol:[1180,520,.27,3,.29],medvan:[510,980,.38,2,.43],racer:[90,675,.7,1,.8],
-   scoop:[174,470,.29,2,.41],mixer:[216,342,.17,4,.2],tractor:[92,77,.1,5,.15],
-   icevan:[1128,867,.16,2,.3],chopper:[103,73,.078,7,.105],cabby:[430,368,.18,2,.3],airship:[161,293,.68,1,.7],
-   chick:[1680,2540,.1,3,.19],bee:[190,248,.46,2,.53],cat:[670,338,.52,1,.6],dog:[380,174,.16,2,.31],
-  lion:[169,75,.72,1,.8],pig:[164,265,.17,2,.32],duck:[425,310,.19,2,.31],frog:[140,276,.21,2,.38],
-  owl:[555,406,.33,2,.43],elephant:[272,562,.55,1,.7],train:[840,403,.082,4,.18],fire:[650,1250,.36,2,.4],
-  car:[384,378,.23,2,.32],airplane:[170,440,.78,1,.8],truck:[147,118,.135,3,.21],sub:[420,970,.13,3,.23],
-  rocket:[132,550,.66,1,.7],sailboat:[480,117,.34,2,.4]
- };
- if(!fx[id])return;
- const [start,end,len,n,gap]=fx[id];
+ if(!soundCards[id])return;
  try{
-  const ac=soundCtx??=new (window.AudioContext||window.webkitAudioContext)();ac.resume();
-  for(let j=0;j<n;j++){
-   const t=ac.currentTime+j*gap,o=ac.createOscillator(),v=ac.createGain();
-   o.type=['duck','bee','pig','lion','truck','dog','car','elephant','rocket','airplane'].includes(id)?'triangle':'sine';
-   o.frequency.setValueAtTime(start,t);o.frequency.exponentialRampToValueAtTime(end,t+len*.86);
-   v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(.12,t+.022);v.gain.exponentialRampToValueAtTime(.0001,t+len);
-   o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len+.01);beats.push(o)
-  }
+  const ac=soundCtx??=new (window.AudioContext||window.webkitAudioContext)();
+  ac.resume();beats.push(playImitation(ac,id))
  }catch{}
 }
 games.sound={
- title:'누구 소리일까?',guide:'dog',name:'강아지',invite:'소리를 듣고 그림을 콕!',levels:[['🐥','동물 소리'],['🚂','탈것 소리']],
+ title:'소리 찾기',guide:'dog',name:'강아지',invite:'소리를 듣고 그림을 콕!',levels:[['👂','두 개 중에'],['🔊','세 개 중에']],
  make(level){
-  const names=level?{...rideVoices,train:'칙칙폭폭',fire:'삐뽀삐뽀',car:'빵빵',airplane:'슈우웅',truck:'덜컹덜컹',sub:'뽀글뽀글',rocket:'삼, 이, 일, 발사!',sailboat:'철썩철썩'}:{...animalVoices,dog:'멍멍',cat:'야옹',duck:'꽥꽥',frog:'개굴개굴',chick:'삐약삐약',lion:'어흥',pig:'꿀꿀',bee:'윙윙',owl:'부엉부엉',elephant:'뿌우'};
-  const ids=mix(Object.keys(names).filter(id=>deck[id]));
-  return freshFirst(ids).slice(0,5).map((id,i)=>{
-   const word=names[id],voice=word+'! '+word+'! '+(level?'무엇일까?':'누구일까?');
-   return {reward:id,answer:id,text:level?'어떤 탈것일까?':'누구 소리일까?',voice,
+  const ids=topicPool||Object.keys(soundCards);
+  return fivePictures(ids).map(id=>{
+   const [word,hint,fx]=soundCards[id];
+   const voice=word+'! '+hint+'. 어디 있을까?';
+   const candidates=mix(ids.filter(k=>k!==id));
+   const similar=k=>Number((deck[k].g||k)===(deck[id].g||id))*4+Number(soundCards[k][2]===fx)*2+Number(soundCards[k][0]===word);
+   candidates.sort((a,b)=>similar(a)-similar(b));
+   const answers=[id,...candidates.slice(0,level+1)];
+   return {reward:id,answer:id,text:deck[id].topics.includes('dinos')?'누구의 상상 소리일까?':'무슨 소리일까?',voice,
     render(){
-     view.innerHTML='<button class="soundBubble"><span>🔊</span>'+word+'</button>';
+     view.innerHTML='<button class="soundBubble" aria-label="소리 다시 듣기"><span>🔊</span>'+word+'<small>'+hint+'</small></button>';
      replay=()=>{
       clearTimers();cue(id);last=voice;
       const bubble=view.firstChild;bubble.classList.remove('singing');void bubble.offsetWidth;bubble.classList.add('singing');
       after(()=>speak(voice),930)
      };view.firstChild.onclick=replay
     },
-    choices:[id,mix(ids).find(k=>k!==id&&![['car','truck','tractor','racer','cabby','scoop','mixer'],['patrol','medvan','fire'],['airplane','rocket','chopper','airship'],['sub','sailboat']].some(group=>group.includes(id)&&group.includes(k)))].map(k=>({value:k,label:deck[k].name,html:pic(k)+deck[k].name})),
+    choices:answers.map(k=>({value:k,label:deck[k].name,html:pic(k)+wordOf(k)})),
     success:word+'! '+deck[id].name,say:word+', '+kidLine(deck[id]),
     done(){
      clearTimers();replay=null;cue(id);
@@ -1430,12 +1428,30 @@ games.sound={
      const y={dog:209,cat:196,pig:236,lion:222,frog:259}[id];
      if(y)svg.insertAdjacentHTML('beforeend','<ellipse class="chirp" cx="200" cy="'+y+'" rx="15" ry="12" fill="#af4560" stroke="#3b293c" stroke-width="4"/>');
      if(sel)for(const e of svg.querySelectorAll(sel))e.classList.add('chirp');
-     if(level)svg.classList.add('movingToy')
+     if(deck[id].cat==='ride')svg.classList.add('movingToy')
     }
    }
   })
  }
 };
+// 윤곽선 안의 색을 통일해서 그림에 원래 쓰인 여러 색이 정답을 가리지 않게 한다.
+function colorPicture(id,c){
+ const el=document.createElement('div');el.innerHTML=sceneryPic(id);
+ const svg=el.firstChild;svg.classList.add('paintToy');
+ svg.style.setProperty('--paint',swatch[c]);
+ if(c==='d')svg.classList.add('nightPaint');
+ return el.innerHTML
+}
+function colorPair(id,other,friend,colors,shade){
+ const tile=c=>colorPicture(friend,c);
+ const word=wordOf(friend);
+ return {answer:id,reward:friend,text:'같은 색 짝을 찾아 줘!',voice:shade+' '+word+'! 똑같은 색은 어디 있지?',
+  render(){view.innerHTML='<div class="toyPair">'+tile(id)+'<b>?</b></div>'},
+  choices:[id,other].map(c=>({value:c,label:colors[c],html:tile(c)+colors[c]})),
+  done(){view.querySelector('b').outerHTML=tile(id);view.firstChild.classList.add('bounce')},
+  success:word+' 둘이 짝꿍!',say:'둘 다 '+colors[id]+'! '+word+' 짝꿍을 찾았네!'
+ }
+}
 games.color={
  title:'몽이와 색깔 찾기',guide:'mong',name:'몽이',invite:'풍선과 같은 색을 찾아 줘!',levels:[['🔴 🔵','기본 색'],['⚪ ⚫','더 많은 색'],['🧦','몽이 양말']],
  make(level){
@@ -1446,10 +1462,11 @@ games.color={
    const start=roundColors.findIndex(id=>id!==rounds[0].answer&&id!==rounds[rounds.length-1].answer);
    if(start>0)[roundColors[0],roundColors[start]]=[roundColors[start],roundColors[0]]
   }
-  const rewards=freshFirst(mix(['mong','pupu','dog','panda','frog','koala','bee','chick','starfish','bongi','koko',...newPics]));
+  const rewards=topicPool?fivePictures(topicPool):freshFirst(mix(['mong','pupu','dog','panda','frog','koala','bee','chick','starfish','bongi','koko',...newPics]));
   return roundColors.map((id,i)=>{
    const opposite=mix(ids.filter(k=>k!==id&& !['ro','or','pm','bp','wx','xw','vg','bn','rp','pr','gm','mg','nm','mn','nv','vn','db','bd','oy','yo'].includes(id+k)))[0];
    const shade=({r:'빨간',n:'파란',w:'하얀',d:'검은',y:'노란'})[id]||colors[id]+(colors[id].endsWith('색')?'':'색');
+   if(level===2&&topicPool)return colorPair(id,opposite,rewards[i],colors,shade);
    if(level===2){
      const room=id==='w'?'#356080':id==='d'?'#ffefac':'#ffdfd7';
      const sock=c=>'<svg viewBox="0 0 112 120" class="sock" stroke="#40374e" stroke-width="5" stroke-linejoin="round"><path fill="'+swatch[c]+'" d="M42 12H96V80C96 123 12 124 12 91Q12 73 42 65Z"/><path d="M42 49H96M27 75Q46 83 38 109" stroke="'+(c==='w'?'#9ebfdb':'#ffffff99')+'" stroke-width="9" fill="none"/><rect x="35" y="5" width="67" height="25" rx="8" fill="'+swatch[c]+'"/></svg>';
@@ -1460,7 +1477,7 @@ games.color={
       success:'두 발이 똑같아!',say:shade+' 양말 한 쌍! '+variety('socks',['두 발로 콩콩!','포근해, 고마워!','사뿐사뿐 걸어 봐!'])
      }
     }
-    const voice=shade+' 풍선! '+variety('color',['같은 색은 어디 있을까?','똑같은 색을 눌러 줘!','어느 색일까?']);
+    const voice=topicPool?shade+' '+wordOf(rewards[i])+'! 풍선이랑 같은 색을 찾아 줘!':shade+' 풍선! '+variety('color',['같은 색은 어디 있을까?','똑같은 색을 눌러 줘!','어느 색일까?']);
    return {reward:rewards[i],answer:id,text:shade+' 풍선과 같은 색은?',voice,
     render(){view.innerHTML='<button aria-label="풍선" class="colorBall">'+pic('balloon',id+id+(id==='w'?'u':'w')+'pp')+'</button>';if(id==='d')view.querySelector('.pic .l:last-child')?.style.setProperty('stroke','#fff');const card=view.firstChild;card.onclick=()=>speak(voice);
      const swap=document.createElement('button');swap.className='toggleSense';swap.textContent='🔊 소리로 듣기';
@@ -1468,10 +1485,10 @@ games.color={
       const sound=card.classList.toggle('byEar');
       swap.textContent=sound?'🖼️ 그림 보기':'🔊 소리로 듣기';speak(voice)
      };$('steps').append(swap)},
-    choices:[id,opposite].map(k=>({value:k,label:colors[k],html:'<span class="paintDot" style="background:'+swatch[k]+'"></span>'+colors[k]})),
+    choices:[id,opposite].map(k=>({value:k,label:colors[k],html:topicPool?colorPicture(rewards[i],k)+colors[k]:'<span class="paintDot" style="background:'+swatch[k]+'"></span>'+colors[k]})),
     success:shade+' 풍선이 둥실!',say:colors[id]+'! '+variety('niceColor',['알록달록 예뻐!','풍선이 올라가네!','색이 똑같아!']),
     done(){view.firstChild.disabled=true;view.firstChild.classList.add('flyBall');
-      view.insertAdjacentHTML('beforeend','<div class="colorFriend">'+pic(rewards[i])+'</div>')}
+      view.insertAdjacentHTML('beforeend','<div class="colorFriend">'+(topicPool?colorPicture(rewards[i],id):pic(rewards[i]))+'</div>')}
    }
   })
  }

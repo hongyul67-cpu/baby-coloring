@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>아기 색칠놀이</title>
+<title>아기 놀이</title>
 <style>
 :root{--bg:#fff8ec;--ink:#2b2b2b;--card:#fff;--line:#222}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -49,7 +49,6 @@ button{font-family:inherit;cursor:pointer;border:none}
 .big:active{transform:translateY(3px);box-shadow:0 1px 0 #d9a93a}
 .big.blue{background:#8fd3ff;box-shadow:0 4px 0 #4aa3d9}
 .big.pink{background:#ffb3d1;box-shadow:0 4px 0 #e07aa5}
-.games{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 6px}.games a{text-decoration:none;font-size:20px}
 .tip{max-width:640px;margin:10px auto 0;background:#fff;border-radius:14px;padding:10px 16px;font-size:15px;line-height:1.6;color:#6b5435;border:2px dashed #f0d9b5}
 
 /* ---------- 색칠 화면 ---------- */
@@ -118,27 +117,8 @@ button{font-family:inherit;cursor:pointer;border:none}
 .cf{position:fixed;top:-20px;width:14px;height:20px;border-radius:4px;z-index:49;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 
-.games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:930px;margin:0 auto 20px;gap:12px}
-.games .big{padding:14px 4px;text-align:center;font-size:clamp(15px,2.3vw,20px);word-break:keep-all}
-.games .numbers{background:#abedc3;color:#144d3a;box-shadow:0 4px #66bb8c}
-.games .letters{background:#d7c9ff;color:#433170;box-shadow:0 4px #a391db}
-@media(max-width:680px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #praise{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;white-space:nowrap;max-width:98%;padding:7px 15px;border-radius:24px;font-size:clamp(14px,2.3vw,22px);font-weight:bold;background:#fff4caec;color:#573613}
 #praise:empty{display:none}
-.games .clinic{background:#1d776c;color:white;box-shadow:0 4px #0f4c46;grid-column:span 2;grid-row:1}
-.games .sounds{background:#ffd4a1;color:#753f1d}.games .colors{background:#ffed96;color:#654810}
-@media(max-width:680px){.games{gap:10px}.games .big{padding:10px 4px}}
-.games .find{background:#ffe096;color:#74410c;box-shadow:0 4px #dfa353}
-.games .hide{background:#a6e7cb;color:#11594c;box-shadow:0 4px #5cbb96}
-@media(min-width:681px){.games .sounds,.games .colors{grid-column:span 2}}
-.games .big{display:flex;align-items:center;justify-content:center;gap:9px;padding:5px 7px;line-height:1.25;min-height:72px}
-.games .iconBox{display:inline-flex;align-items:center;justify-content:center;width:clamp(40px,5.8vw,64px);height:clamp(40px,5.8vw,64px);flex:none;background:#ffffffac;border-radius:40%;font-size:clamp(21px,3vw,31px);font-weight:900}
-.games .iconBox svg{width:100%;height:100%;filter:drop-shadow(0 2px 0 #0001)}
-.games .clinic .iconBox{background:#fff7e1}
-.games .iconBox svg.hiddenMate{filter:brightness(0) opacity(.81)}
-.games .big:active .iconBox{transform:rotate(-8deg) scale(.95)}
-@media(max-width:730px){.games .big{gap:4px;padding:4px;min-height:56px;font-size:clamp(14px,2.1vw,16px)}}
-@media(max-width:359px){.games .big{font-size:13px}.games .iconBox{width:32px;height:32px}}
 #trace{display:none;position:absolute;z-index:3;top:6px;left:6px;background:#f4edff;color:#533783;border:2px dashed #a984e7;border-radius:16px;min-height:44px;padding:5px 12px;font:inherit;font-weight:800;touch-action:manipulation}
 #paint.pen #trace{display:block}#trace.sel{background:#624599;color:#fff}
 @media print{#paint.pen #trace,.helperDots{display:none!important}}
@@ -179,22 +159,18 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 #toolStatus{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
 </style>
 <link rel="stylesheet" href="shelf.css?v=decor2">
+<link rel="stylesheet" href="rooms/rooms.css?v=1">
 </head>
 <body>
 
 <!-- ===== 고르기 화면 ===== -->
-<section id="gallery">
-  <h1><span>🖍️</span> 아기 놀이 <span>🎨</span></h1>
-  <a href="#bookShelf" id="artStart"><span></span>색칠놀이 <small>124장</small> ↓</a>
-  <div class="games"><a class="big blue" href="match.html?v=126">🃏 짝 맞추기</a><a class="big pink" href="shadow.html?v=126">👤 그림자 맞추기</a><a class="big clinic" href="play.html?game=clinic&amp;v=49">🩺 꼬마 괴물 병원</a><a class="big numbers" href="play.html?game=num&amp;v=50">🔢 숫자 놀이</a><a class="big letters" href="play.html?game=ko&amp;v=50">가 한글 놀이</a><a class="big find" href="play.html?game=find&amp;v=50">🔎 숨은그림찾기</a><a class="big hide" href="play.html?game=hide&amp;v=50">🌳 숨바꼭질</a><a class="big sounds" href="play.html?game=sound&amp;v=49">👂 소리 찾기</a><a class="big colors" href="play.html?game=color&amp;v=49">🎨 색깔 찾기</a>
-<a class="big town" style="background:#b9eefa;color:#253851;box-shadow:0 4px #48627955" href="bath.html?v=3"><span class="iconBox">🛁</span>괴물 목욕</a>
-<a class="big town" style="background:#bfeadc;color:#253851;box-shadow:0 4px #48627955" href="dentist.html?v=3"><span class="iconBox">🦷</span>괴물 치과</a>
-<a class="big town" style="background:#ffe1a1;color:#253851;box-shadow:0 4px #48627955" href="kitchen.html?v=3"><span class="iconBox">🍳</span>괴물 식당</a>
-<a class="big town" style="background:#ffcad1;color:#253851;box-shadow:0 4px #48627955" href="ambulance.html?v=3"><span class="iconBox">🚑</span>출동! 구급차</a>
-<a class="big town" style="background:#ffe1a1;color:#253851;box-shadow:0 4px #48627955" href="egg.html?v=3"><span class="iconBox">🐣</span>알 깨기</a>
-<a class="big town" style="background:#d2ec9e;color:#253851;box-shadow:0 4px #48627955" href="farm.html?v=3"><span class="iconBox">🌱</span>꼬마 농장</a></div>
+<main id="rooms">
+  <h1><span>✦</span> 아기 놀이 <span>✦</span></h1>
+  <a href="#bookShelf" id="artStart"><span></span>색칠놀이 <small>124장</small></a>
+</main>
+<section id="gallery" hidden>
   <div id="bookShelf">
-    <h2>색칠놀이 <small>그림을 골라 봐!</small><a href="#gallery">🏠 놀이 홈</a></h2>
+    <h2>색칠놀이 <small>그림을 골라 봐!</small><a href="#home">🏠 놀이 홈</a></h2>
     <div id="topics"></div>
     <div class="folders" id="folders"></div>
     <div id="kinds"></div>
@@ -256,26 +232,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <script src="spark.js?v=36"></script>
 <script src="parts.js?v=2"></script>
 <script src="shadow-art.js?v=parts88"></script>
-<script>
-(()=>{
- const badges={clinic:'doc',hide:'pupu',find:'🔍',sounds:'🔊',colors:'🎨',letters:'가',numbers:'123',blue:'🃏',pink:'mong'};
- for(const link of document.querySelectorAll('.games a')){
-  const cls=link.classList[1],value=badges[cls],friend=D.find(x=>x.id===value);
-  if(!value)continue;
-  const icon=document.createElement('span');icon.className='iconBox';icon.setAttribute('aria-hidden','true');
-  if(friend){
-   icon.innerHTML='<svg class="art '+(cls==='pink'?'hiddenMate':'')+'" viewBox="0 0 400 400">'+friend.svg+'</svg>';
-   icon.querySelectorAll('.r').forEach((el,i)=>el.style.fill=swatch[paints[value][i]]||'#fff')
-  }else if(cls==='blue'){
-   icon.innerHTML='<svg viewBox="0 0 80 80">'+[[-12,25],[12,54]].map(([r,x])=>'<g transform="translate('+x+' 40) rotate('+r+')"><rect x="-17" y="-23" width="34" height="46" rx="6" fill="#fff" stroke="#346999" stroke-width="3"/><path d="M0 12C-24 -3 -6 -17 0 -6C6 -17 24 -3 0 12" fill="#ec5765"/></g>').join('')+'</svg>'
-  }else if(cls==='colors'){
-   icon.innerHTML='<svg viewBox="0 0 80 80"><circle cx="40" cy="26" r="19" fill="#ff615d"/><circle cx="24" cy="51" r="19" fill="#38a3f4"/><circle cx="55" cy="51" r="19" fill="#ffc520"/></svg>'
-  }else icon.textContent=value;
-  const label=link.textContent.slice(link.textContent.indexOf(' ')+1);
-  link.replaceChildren(icon,document.createTextNode(label));
- }
-})();
-</script>
+<script src="rooms/rooms.js?v=1"></script>
 <script>
 
 /* ================= 색 ================= */

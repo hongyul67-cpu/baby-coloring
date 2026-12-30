@@ -1,6 +1,6 @@
 // 숫자·한글·찾기 놀이에서 같은 그림과 세부 묶음을 쓴다.
 function createPlayShelf(game,draw,say){
- if(!['num','ko','find','hide'].includes(game))return null;
+ if(!['num','ko','find','hide','sound','color','sound','color'].includes(game))return null;
  const {featured,subtopics}=bookTopics;
  const main=[
   ['dinos','공룡',featured.dinos],['cars','자동차',featured.ride],
@@ -75,7 +75,8 @@ function createPlayShelf(game,draw,say){
   info.textContent=label()+(poolSize?' '+poolSize+'개':'')+' · 아래에서 놀이를 골라요';
   panel.append(info);
   view.replaceChildren(panel);
-  if(game==='hide')levels.children[1].hidden=poolSize<3;
+  if(game==='hide'||game==='sound')levels.children[1].hidden=poolSize<3;
+  if(game==='color')levels.children[2].lastChild.textContent=ids?'색깔 짝':'몽이 양말';
  }
  return {render,pool,label}
 }
