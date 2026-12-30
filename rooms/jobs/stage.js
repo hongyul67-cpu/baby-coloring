@@ -32,6 +32,8 @@ const workshop=(()=>{
  el('again').onclick=()=>{if(muted)el('voice').click();else say(last)};sync();
  function scene(art,msg,voice=msg){
   board.innerHTML=art;
+  // 같은 놀이판을 계속 쓰므로 새 그림의 시간도 터치한 순간부터 다시 센다.
+  board.querySelectorAll('animateTransform').forEach(anim=>anim.beginElement?.());
   board.querySelectorAll('[data-hue]').forEach(s=>s.style.fill=s.dataset.hue);
   el('say').textContent=msg;board.setAttribute('aria-label',msg);say(voice)
  }
