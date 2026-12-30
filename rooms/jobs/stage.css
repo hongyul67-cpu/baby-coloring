@@ -1,0 +1,51 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff7e8;color:#423456;font:800 clamp(15px,2.25vw,22px)/1.25 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{max-width:1100px;margin:auto;padding:clamp(10px,2vh,20px);text-align:center}
+button,a{font:inherit;text-decoration:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;min-height:46px;border-radius:20px;background:white;box-shadow:0 4px #e8d8bb;padding:8px 16px}
+button:active,a:active{transform:translateY(3px);box-shadow:none}
+nav,footer,#choices{display:flex;gap:clamp(7px,1vw,14px);align-items:center;justify-content:center}
+nav strong{flex:1;text-align:center;white-space:nowrap;font-size:1.2em}
+nav,footer{font-size:.88em}
+section{border:5px solid white;border-radius:34px;overflow:hidden;background:white;margin:clamp(14px,2.3vh,24px) auto;box-shadow:0 6px #efddc8}
+h1{font-size:clamp(19px,3vw,33px);letter-spacing:-.045em;margin:4px 5px 10px;word-break:keep-all}
+#progress{min-height:16px;padding-top:4px;line-height:12px}
+#progress i{display:inline-block;width:clamp(12px,1.4vw,16px);height:12px;border-radius:12px;margin:0 3px;background:#ebe5f4}
+#progress .full{background:#35bda3}#progress .now{width:28px;background:#ffb63c}
+#board{width:100%;height:min(49dvh,53vw);display:block;border-radius:20px;background:var(--sky,#fce3df);touch-action:none;cursor:pointer}
+#board .r,#board .l,.line{stroke:#44364f;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+#board .l{fill:none}#board .w{fill:white}#board .d{fill:#3c3047;stroke:white;stroke-width:1.5;paint-order:stroke}
+#choices{align-items:stretch;flex-wrap:wrap}
+#choices button{min-height:clamp(78px,13vh,142px);flex:1 1 0;max-width:255px;flex-direction:column;border:3px solid white;gap:6px;padding:7px 4px;background:#fffdfb;font-size:clamp(16px,2.25vw,23px);white-space:nowrap}
+#choices button span{font-size:clamp(35px,6vmin,62px);line-height:1.1}
+#choices button em{width:clamp(38px,7vmin,70px);aspect-ratio:1;border:3px solid #49335633;border-radius:50%;box-shadow:inset 0 4px #fff6}
+#choices button:only-child{flex-direction:row;background:#ffe49b;max-width:400px}
+#choices button.done{background:#166c60;color:white;max-width:500px}
+footer{margin:clamp(14px,2.5vh,28px) 0 4px}
+footer button{background:#ebe6ff}
+.bob,.pop,.shake,.sway,.spin,.float,.pulse{transform-box:fill-box;transform-origin:center}
+.bob{animation:bob 1.85s ease-in-out infinite}.pop{animation:pop .42s ease-out}.shake{animation:shake .16s ease-in-out 4}
+.sway{animation:sway 1s ease-in-out infinite}.spin{animation:spin .67s linear infinite}.pulse{animation:pulse 1s ease-in-out infinite}
+.float{animation:float .84s ease-in-out infinite alternate}
+@keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes pop{0%{transform:scale(.75);opacity:.4}68%{transform:scale(1.05)}}
+@keyframes shake{50%{transform:rotate(6deg) translateY(-6px)}}
+@keyframes sway{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-7deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@keyframes float{to{transform:translateY(-22px)}}
+@media(max-width:650px){
+ nav{flex-wrap:wrap;gap:6px}nav strong{order:-1;flex-basis:100%;font-size:21px}nav button,nav a{padding:6px 12px}
+ #choices{gap:7px}#choices button{padding:6px 2px;font-size:clamp(14px,3.5vw,17px)}
+ #board{height:56vw}section{border-width:3px;border-radius:22px}
+}
+@media(orientation:portrait) and (min-width:651px){main{padding-top:4vh}section{margin-block:4vh}}
+@media(orientation:landscape) and (max-height:560px){
+ main{display:grid;grid-template-columns:68% 30%;gap:2%;padding:6px 12px}
+ nav{grid-column:1/-1}section{grid-row:2/4;margin:7px 0}
+ nav strong{flex:1;order:0;font-size:16px}nav a,nav button,footer button{padding:4px 8px;min-height:38px}
+ #board{height:57dvh}h1{font-size:18px;margin:3px}
+ #choices{display:grid;grid-template-columns:repeat(2,1fr);align-self:center;gap:8px;margin-top:10px}
+ #choices button{min-height:60px;font-size:14px}#choices button:only-child{grid-column:span 2}
+ #choices button span{font-size:28px}footer{font-size:12px;align-self:center;margin:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}

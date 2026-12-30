@@ -2,6 +2,8 @@
 (()=>{
  const root=document.getElementById('rooms'),page=root.dataset.room;
  const catalog={
+  jobs:['직업놀이','미용실','pupu','#ffe3c9','#efa974',[
+   ['salon', '괴물 미용실', 'pupu', '✂️']]],
   find:['찾고 맞추기','짝 · 그림자 · 숨바꼭질','bunnycarrot','#d9f0ff','#8cbfe6',[
    ['match','짝 맞추기','trio'],['shadow','그림자 맞추기','pony'],
    ['hide','숨바꼭질','pupu'],['find','숨은그림찾기','walnut']]],
@@ -15,7 +17,7 @@
    ['egg','알 깨기','hatch'],['farm','꼬마 농장','tractor']]]
  };
  const games=Object.values(catalog).flatMap(room=>room[5]);
- const href=id=>['sound','color','num','ko','hide','find','clinic'].includes(id)?'play.html?game='+id+'&v=52':id+'.html?v=129';
+ const href=id=>catalog.jobs[5].some(x=>x[0]===id)?'rooms/jobs/'+id+'.html':['sound','color','num','ko','hide','find','clinic'].includes(id)?'play.html?game='+id+'&v=52':id+'.html?v=129';
  const key='baby-last-game-v1';
  function art(id,shadow=false){
   const d=D.find(x=>x.id===id),t=document.createElement('div');
@@ -33,7 +35,7 @@
  const grid=document.createElement('div');grid.className='roomGrid';
  if(page){
   const [title,,,bg,edge,list]=catalog[page];
-  root.innerHTML='<header><a href="index.html?v=129" aria-label="놀이 홈">🏠 홈</a><h1>'+title+'</h1></header>';
+  root.innerHTML='<header><a href="index.html?v=130" aria-label="놀이 홈">🏠 홈</a><h1>'+title+'</h1></header>';
   grid.classList.add('inside');
   list.forEach(([id,name,pic,tag],i)=>{
    const icon=id==='match'?art(pic)+art(pic):id==='shadow'?art(pic,true)+art(pic):art(pic);
@@ -48,6 +50,10 @@
    const a=card(title,'rooms/'+id+'/index.html','<span class="roomIcon">'+art(icon)+'</span><span class="roomWords"><strong>'+title+'</strong><small>'+desc+'</small></span>',bg,edge);
    a.dataset.folder=id;grid.append(a)
   }
+  const artLink=document.getElementById('artStart');
+  artLink.className='roomCard';
+  artLink.innerHTML='<span class="roomIcon"></span><span class="roomWords"><strong>색칠놀이</strong><small>126장</small></span>';
+  grid.prepend(artLink);
   root.append(grid);
   const last=document.createElement('div');last.id='recentGame';root.append(last);
   function recent(){
