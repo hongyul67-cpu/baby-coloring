@@ -19,6 +19,8 @@ h1{font-size:clamp(19px,3vw,33px);letter-spacing:-.045em;margin:4px 5px 10px;wor
 #choices button span{font-size:clamp(35px,6vmin,62px);line-height:1.1}
 #choices button em{width:clamp(38px,7vmin,70px);aspect-ratio:1;border:3px solid #49335633;border-radius:50%;box-shadow:inset 0 4px #fff6}
 #choices button:only-child{flex-direction:row;background:#ffe49b;max-width:400px}
+/* 말하는 동안에는 버튼을 흐리게 두고, 다 말하면 또렷해진다. */
+#choices button{transition:opacity .2s}.waitTalk #choices button{opacity:.6}
 #choices button.done{background:#166c60;color:white;max-width:500px}
 footer{margin:clamp(14px,2.5vh,28px) 0 4px}
 footer button{background:#ebe6ff}

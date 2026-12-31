@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>출동! 구급차</title><link rel="stylesheet" href="town.css?v=2"></head>
+<title>출동! 구급차</title><link rel="stylesheet" href="town.css?v=3"></head>
 <body><main>
 <nav><a href="index.html?v=128" aria-label="놀이 홈">🏠 홈</a><strong id="title"></strong><button id="sound">🔊 소리</button></nav>
 <section><h1 id="prompt" aria-live="polite"></h1><div id="dots"></div>
@@ -9,7 +9,7 @@
 </main>
 <script src="designs.js?v=124"></script>
 <script src="friends.js?v=125"></script><script src="shadow-art.js?v=88b"></script>
-<script src="town.js?v=3"></script>
+<script src="talk.js?v=1"></script><script src="town.js?v=4"></script>
 <script>
 let oldCall;
 play(()=>{
@@ -36,7 +36,7 @@ play(()=>{
   step(index,5);
   if(index===5){
    finish(view(),'병원에 도착했어!',names[who]+'야, 다 왔어! 선생님께 인사하자!');
-   const link=document.createElement('a');link.href='play.html?game=clinic&v=49&rescue='+who+'-'+visit;link.textContent='🩺 직접 진료';actions.append(link);return
+   const link=document.createElement('a');link.href='play.html?game=clinic&v=54&rescue='+who+'-'+visit;link.textContent='🩺 직접 진료';actions.append(link);return
   }
   const msg=['따르릉! '+place+'에서 전화가 왔어!',names[who]+'의 말 “'+complaint+'”',names[who]+'를 찾았어!','안전띠를 찰칵!','병원으로 출발!'][index];
   render(view(),msg);

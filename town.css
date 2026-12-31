@@ -26,6 +26,8 @@ i{width:15px;height:15px;border-radius:50%;border:2px solid #5b9995}.full{backgr
 #actions .selected{background:#ffebaf;border-color:#efae44}
 #actions .next{background:#13726b;color:white;box-shadow:0 5px #0e4844;flex-direction:row;max-width:450px;gap:10px}
 #actions .next:disabled{opacity:.6}
+/* 말하는 동안에는 버튼을 흐리게 두고, 다 말하면 또렷해진다. */
+#actions button{transition:opacity .2s}.waitTalk #actions button{opacity:.6}
 footer{justify-content:center;gap:18px;margin:15px auto}
 .actor .r,.actor .l{stroke:#34304b;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .actor .l{fill:none}.actor .d{fill:#292236}.actor .w{fill:white}

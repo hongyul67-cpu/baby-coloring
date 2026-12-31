@@ -60,6 +60,7 @@ footer a{background:#ffe59b}footer button{background:#e7e3ff}
 #options .level{font-size:clamp(29px,5vw,55px);font-weight:900;color:#156e67}
 #options button{min-height:78px}
 #options button[disabled]{color:#22433d}
+#options button{transition:opacity .2s}.hospital.waitTalk #options button{opacity:.6}
 #options .answer{background:#fffcf3}
 #show .countGrid{display:grid;gap:7px;max-width:94%;height:92%;width:88%;place-items:stretch;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
 #show .piece{position:relative;min-width:0;min-height:0;box-shadow:none;background:none;padding:0;border-radius:30%}
@@ -352,6 +353,7 @@ ellipse.chirp{scale:1 .1}
 <script src="designs.js?v=124"></script>
 <script src="friends.js?v=134"></script>
 <script src="rooms/art/storybook.js?v=2"></script>
+<script src="talk.js?v=1"></script>
 <script src="play-groups.js?v=2"></script>
 <script src="rooms/learn/sounds.js?v=3"></script>
 <script src="shadow-art.js?v=88b"></script>
@@ -374,14 +376,13 @@ function linkPicture(id){
 let muted=false,last='',timers=[],soundCtx;
 try{muted=localStorage.getItem('little-muted')==='1'}catch{}
 function after(fn,t){timers.push(setTimeout(fn,t))}
-function clearTimers(){timers.forEach(clearTimeout);timers=[];window.speechSynthesis?.cancel()}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];talk.clear()}
 function speak(text){
- last=text;if(muted||!window.speechSynthesis)return;
- try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.88;u.pitch=1.12;speechSynthesis.speak(u)}catch{}
+ last=text;if(!muted)talk.say(text)
 }
 function soundLabel(){$('audio').textContent=muted?'🔇 소리':'🔊 소리';$('audio').setAttribute('aria-pressed',!muted)}
 soundLabel();
-$('audio').onclick=()=>{muted=!muted;try{localStorage.setItem('little-muted',muted?'1':'0')}catch{}soundLabel();window.speechSynthesis?.cancel();if(!muted)speak(last)};
+$('audio').onclick=()=>{muted=!muted;try{localStorage.setItem('little-muted',muted?'1':'0')}catch{}soundLabel();talk.stop();if(!muted)speak(last)};
 $('repeat').onclick=()=>{if(muted)$('audio').click();else speak(last)};
 function tone(freq=760,time=.18){
  if(muted)return;
@@ -854,14 +855,19 @@ function enableAdvance(go,wait,caption,control){
  if(control)control.disabled=true;
  const hint=document.createElement('span');hint.id='screenHint';hint.textContent='잠깐만요…';
  $('steps').append(hint);
- after(()=>{
+ // 하던 말이 끝나야 다음으로 넘어갈 수 있다.
+ talk.rest(wait,()=>{
   if(!hint.isConnected)return;
   screenAdvance=go;
   if(control)control.disabled=false;
   hint.textContent='👆 화면 어디든 톡!  '+caption;
   document.body.classList.add('readyToGo')
- },wait)
+ })
 }
+// 병원놀이는 말하는 동안 누른 것을 받지 않아 이야기가 건너뛰지 않는다.
+if(game==='clinic')document.addEventListener('click',e=>{
+ if(talk.busy()&&e.target.closest('#show,#options,#steps')){e.preventDefault();e.stopImmediatePropagation()}
+},true);
 document.addEventListener('click',e=>{
  if(!screenAdvance||e.defaultPrevented||e.target.closest('button,a,input,select,textarea,[role="button"]'))return;
  const go=screenAdvance;cancelAdvance();e.preventDefault();e.stopPropagation();go()
@@ -913,7 +919,7 @@ function perform(k,part,code){
   promptText('온도를 재고 있어요','잠깐만, 온도계가 올라가요!');
   reading('🌡️ <meter min="0" max="100" value="4"></meter>');
   for(let i=1;i<=6;i++)after(()=>{const m=$('reading')?.querySelector('meter');if(m)m.value=i*15},i*190);
-  after(()=>{tone(980,.3);reading(hot?'🌡️ 38.5 °C':'🌡️ 36.5 °C');promptText(hot?'삑! 열이 나요.':'삑! 다 쟀어요!')},1440)
+  talk.rest(1440,()=>{tone(980,.3);reading(hot?'🌡️ 38.5 °C':'🌡️ 36.5 °C');promptText(hot?'삑! 열이 나요.':'삑! 다 쟀어요!')})
  }else{
   tone(k==='music'?1060:670);promptText(toolData[k][3]);
   if(k==='scan')reading('🩻 뼈 사진 <span class="xray">🦴</span>');
@@ -1121,7 +1127,8 @@ function offerNextQuestion(){
  const label=last?'새 문제':'다음';
  const next=button(label,label+' →',go);
  next.classList.add('primary');$('steps').append(' ',next);
- enableAdvance(go,550,label,next)
+ // 소리 찾기는 0.94초 뒤에 이름을 말하므로 그 말까지 기다린다.
+ enableAdvance(go,game==='sound'?1000:550,label,next)
 }
 function countUnit(id){
  if(deck[id].topics.includes('job'))return '명';
@@ -1270,7 +1277,7 @@ function mapPlay(q){
   const listen=document.createElement('button');listen.type='button';listen.className='listenClue';
   listen.setAttribute('aria-label','친구 목소리 듣기');listen.append($('prompt').querySelector('.pic'));listen.insertAdjacentHTML('beforeend','<span>🔊</span>');
   $('prompt').prepend(listen);listen.onclick=clue;replay=clue;
-  after(clue,2300)
+  talk.rest(2300,clue)
  }
  const assist=()=>{
   if(!q.hide&&!lit){
@@ -1288,11 +1295,11 @@ function mapPlay(q){
    if(q.hide){
     clearTimers();const name=deck[b.dataset.id].name;
     speak('까꿍! '+name+' 여기 있었네. '+target.name+'도 찾아볼까?');
-    if(++tries===2)after(assist,2300);
+    if(++tries===2)talk.rest(2300,assist);
     return
    }
    speak(variety('missFind',['그건 '+deck[b.dataset.id].name+'!','다른 그림도 볼까?','천천히 살펴보자!']));
-   if(++tries===2)after(assist,1400);
+   if(++tries===2)talk.rest(1400,assist);
    return
   }
   clearTimers();stopBeats();replay=null;map.classList.remove('beam');
@@ -1494,7 +1501,7 @@ games.color={
   })
  }
 };
-</script><script src="care.js?v=34"></script><script>
+</script><script src="care.js?v=35"></script><script>
 function launch(){if(Object.hasOwn(games,game))menu();else clinic()}
 $('reset').onclick=launch;launch();
 

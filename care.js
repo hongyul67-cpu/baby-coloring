@@ -39,7 +39,7 @@ function closeCare(k,part){
  (n<3?'<g transform="translate('+(116+n*110)+' 105)"><rect width="73" height="137" rx="30" fill="'+fabrics[fabric][1]+'" stroke="#343451" stroke-width="6"/><ellipse cx="37" cy="10" rx="37" ry="25" fill="white" stroke="#343451" stroke-width="6"/><ellipse cx="37" cy="10" rx="15" ry="9" fill="#9d899e"/></g>':''))+'</svg>'
  };
  draw();
- const finish=()=>{locked=true;board.disabled=true;tone(902);after(()=>perform(k,part),660)};
+ const finish=()=>{locked=true;board.disabled=true;tone(902);talk.rest(660,()=>perform(k,part))};
  if(scan){
   promptText('뼈 사진을 찰칵!','사진기를 밀거나 톡 눌러 봐!');
   options.innerHTML='<span class="touchHint">👆 팔 위를 톡!</span>';

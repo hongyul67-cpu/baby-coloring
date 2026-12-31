@@ -1,12 +1,11 @@
 // 꼬마 마을 공통 무대. 그림과 도구는 모두 한 손가락으로 동작한다.
 const el=id=>document.getElementById(id),stage=el('picture'),actions=el('actions'),storyName=document.title;
 const random=a=>a[Math.floor(Math.random()*a.length)],other=(a,last)=>random(a.filter(x=>x!==last))??a[0];
-let quiet=false,ac,lastLine='',locked=false,ready=false,job,runId=0,friend,counter=0,playScene;
+let quiet=false,ac,lastLine='',locked=false,ready=false,opened=0,runId=0,friend,counter=0,playScene;
 try{quiet=localStorage.getItem('little-muted')==='1'}catch{}
 function say(msg){
  lastLine=msg;
- if(quiet||!window.speechSynthesis)return;
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='ko-KR';u.rate=.87;u.pitch=1.14;speechSynthesis.speak(u)}catch{}
+ if(!quiet)talk.say(msg,200)
 }
 function sound(hz=720,to=395,t=.13,wave='sine'){
  if(quiet)return;
@@ -19,9 +18,9 @@ function sound(hz=720,to=395,t=.13,wave='sine'){
  }catch{}
 }
 function sync(){el('sound').textContent=quiet?'🔇 소리':'🔊 소리';el('sound').setAttribute('aria-pressed',!quiet)}
-el('sound').onclick=()=>{quiet=!quiet;try{localStorage.setItem('little-muted',quiet?'1':'0')}catch{}sync();if(quiet)window.speechSynthesis?.cancel();else say(lastLine)};
+el('sound').onclick=()=>{quiet=!quiet;try{localStorage.setItem('little-muted',quiet?'1':'0')}catch{}sync();if(quiet)talk.stop();else say(lastLine)};
 el('again').onclick=()=>quiet?el('sound').click():say(lastLine);
-el('restart').onclick=()=>begin();
+el('restart').onclick=()=>{if(performance.now()-opened>2500)begin()};
 el('title').textContent=storyName;sync();
 const names={mong:'몽이',pupu:'푸푸',dog:'두리',panda:'포포',...Object.fromEntries(D.filter(d=>d.edition===2).map(d=>[d.id,d.name]))};
 function imageOf(id,x,y,w,cls=''){
@@ -54,15 +53,15 @@ function field(sky='#c0edff',land='#a8df8a'){
 }
 function render(art,line,voice=line){
  el('prompt').textContent=line;stage.innerHTML=art;stage.parentNode.setAttribute('aria-label',line);
- actions.replaceChildren();say(voice)
+ actions.replaceChildren();say(voice);talk.rest(1000)
 }
 function choice(icon,label,fn,selected=false){
  const b=document.createElement('button');b.innerHTML='<span>'+icon+'</span>'+label;b.setAttribute('aria-label',label);
  if(selected)b.classList.add('selected');
- b.onclick=()=>{if(!locked&&b.isConnected)fn(b)};
+ b.onclick=()=>{if(!locked&&!talk.busy()&&b.isConnected)fn(b)};
  actions.append(b);return b
 }
-function act(fn){el('touch').onclick=e=>{if(!locked&&fn)fn(e)}}
+function act(fn){el('touch').onclick=e=>{if(!locked&&!talk.busy()&&fn)fn(e)}}
 function later(fn,ms){
  const seq=runId;
  return setTimeout(()=>{if(seq===runId)fn()},ms)
@@ -74,14 +73,14 @@ function finish(art,line,speech=line){
  locked=true;act(null);render(art+twinkleAt(133,118)+twinkleAt(612,205,.82)+twinkleAt(541,72,.63),line,speech);
  el('dots').textContent='⭐';sound(530,1150,.28);
  const b=choice('👆','화면 어디든 톡!',begin);b.className='next';b.disabled=true;
- later(()=>{ready=true;b.disabled=false;document.body.classList.add('ready')},520)
+ talk.rest(2000,()=>{ready=true;b.disabled=false;document.body.classList.add('ready')})
 }
 document.addEventListener('click',e=>{
  if(!ready||e.target.closest('nav,#again,#restart,a'))return;
  e.preventDefault();e.stopPropagation();begin()
 },true);
 function begin(){
- ++counter;++runId;clearTimeout(job);locked=ready=false;document.body.classList.remove('ready');act(null);
+ ++counter;++runId;opened=performance.now();talk.clear();locked=ready=false;document.body.classList.remove('ready');act(null);
  friend=other(guests,friend);playScene()
 }
 let guests;

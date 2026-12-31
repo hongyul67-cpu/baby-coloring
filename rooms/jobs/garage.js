@@ -29,7 +29,7 @@
   function select(i){k=i;c=['#ffdb69','#8ab9ff','#bde998'][i];sound('car');advance()}
   const scene=(s=n)=>shop+car(k,c,s);
   function repair(i){
-   if(i!==k){say(['나사를 조일 렌치를 찾아볼까?','반짝이는 전구가 필요해.','배터리는 어디 있을까?'][k]);sound('builder');return}
+   if(i!==k){sound('builder');say(['나사를 조일 렌치를 찾아볼까?','반짝이는 전구가 필요해.','배터리는 어디 있을까?'][k]);return}
    effect(scene(3)+word(598,195,models[k][3],108,'sway')+stars(),['빙글빙글, 꽉!','반짝, 불이 켜졌어!','띠링, 힘이 나!'][k],models[k][6],advance,1050)
   }
   function paint(i){

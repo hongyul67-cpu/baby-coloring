@@ -28,7 +28,7 @@
    ['egg','알 깨기','hatch'],['farm','꼬마 농장','tractor']]]
  };
  const games=Object.values(catalog).flatMap(room=>room[5]);
- const href=id=>catalog.jobs[5].some(x=>x[0]===id)?'rooms/jobs/'+id+'.html?v=16':['sound','color','num','ko','hide','find','clinic'].includes(id)?'play.html?game='+id+'&v=53':id+'.html?v=134';
+ const href=id=>catalog.jobs[5].some(x=>x[0]===id)?'rooms/jobs/'+id+'.html?v=17':['sound','color','num','ko','hide','find','clinic'].includes(id)?'play.html?game='+id+'&v=54':id+'.html?v=135';
  const key='baby-last-game-v1';
  function art(id,shadow=false){
   const d=D.find(x=>x.id===id)||D.find(x=>x.id==='pupu'),t=document.createElement('div');

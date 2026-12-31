@@ -35,7 +35,7 @@
    }
    if(step===1){
     const find=i=>{
-     if(i!==spot){say('여기는 비어 있네. 움직이는 친구를 찾아봐!');sound('fish');return}
+     if(i!==spot){sound('fish');say('여기는 비어 있네. 움직이는 친구를 찾아봐!');return}
      effect(search(true),'찾았다! '+name+' 여기 있구나!','rabbit',next)
     };
     return show(1,5,search(),where+' 근처에 숨은 '+name+' 어디 있지?',xs.map((x,i)=>['🌳',['왼쪽','가운데','오른쪽'][i],()=>find(i)]),x=>find(x<274?0:x<546?1:2))
