@@ -62,7 +62,7 @@ function divideArt(svg,d,cols,blank=true){
     const el=make('path'),pos=(a,b)=>axis==='x'?a+' '+b:b+' '+a;
     const edge='M'+pos(k,-20)+' Q'+pos(k-18,45)+' '+pos(k,110)+' T'+pos(k,240)+' T'+pos(k,370)+' T'+pos(k,500);
     el.setAttribute('d',edge+' L'+pos(520,500)+' L'+pos(520,-20)+' Z');
-    el.setAttribute('class','r');el.dataset.i=next;
+    el.setAttribute('class','r');el.dataset.i=next;el.dataset.source=i;
     el.style.fill=cols?.[next]||(blank?'#fff':name);
     el.style.stroke='#716979';el.style.strokeWidth=d.id==='raincloud'?'.55':d.fresh?'1.1':'1.5';group.append(el);next++;
   }
