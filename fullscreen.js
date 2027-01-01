@@ -15,11 +15,14 @@
   hint.hidden = true;
   document.body.append(hint);
   let active = false, locked = false, timer, pending = false;
+  const holdMs = 1500;
+  let holding = null, holdTimer, ignoreRelease = false;
+  button.style.setProperty('--hold-time', holdMs + 'ms');
   const native = () => document.fullscreenElement || document.webkitFullscreenElement;
   function label() {
     const name = active ? '전체 화면 종료' : '전체 화면';
-    button.title = name;
-    button.setAttribute('aria-label', name);
+    button.title = active ? '전체 화면 종료 (1.5초 꾹 누르기)' : name;
+    button.setAttribute('aria-label', button.title);
     button.setAttribute('aria-pressed', String(active));
     const corners = active ? 'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6'
                            : 'M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6';
@@ -34,6 +37,7 @@
   if (main && window.ResizeObserver) new ResizeObserver(fit).observe(main);
   window.addEventListener('resize', fit);
   function change(on) {
+    cancelHold();
     active = on;
     root.classList.toggle('fullPlay', on);
     label();
@@ -57,10 +61,57 @@
       catch { if (native()) change(true); }
     }
   }
+  function cancelHold() {
+    clearTimeout(holdTimer);
+    holding = null;
+    button.classList.remove('holding');
+  }
+  function startHold(id) {
+    if (holding !== null) return;
+    ignoreRelease = false;
+    if (!active || pending) return;
+    holding = id;
+    button.classList.add('holding');
+    holdTimer = setTimeout(() => {
+      // 종료 직후 손을 뗄 때 발생하는 클릭으로 다시 열리지 않게 한다.
+      ignoreRelease = true;
+      exit();
+    }, holdMs);
+  }
+  button.addEventListener('pointerdown', e => {
+    if (e.isPrimary && e.button === 0) startHold(e.pointerId);
+  });
+  button.addEventListener('pointermove', e => {
+    if (holding !== e.pointerId) return;
+    const r = button.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cancelHold();
+  });
+  for (const type of ['pointerup','pointercancel','pointerleave','lostpointercapture'])
+    button.addEventListener(type, e => { if (holding === e.pointerId) cancelHold(); });
+  button.addEventListener('contextmenu', e => { if (active) e.preventDefault(); });
+  button.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (active || e.repeat) e.preventDefault();
+    if (!e.repeat) startHold(e.key);
+  });
+  button.addEventListener('keyup', e => { if (holding === e.key) cancelHold(); });
+  button.addEventListener('blur', cancelHold);
+  window.addEventListener('blur', cancelHold);
+  document.addEventListener('visibilitychange', cancelHold);
   button.addEventListener('click', async e => {
     e.stopPropagation();
+    if (ignoreRelease) { ignoreRelease = false; return; }
     if (pending) return;
-    if (active) return exit();
+    if (active) {
+      clearTimeout(timer);
+      hint.textContent = '나가려면 1.5초 동안 꾹 눌러 주세요';
+      hint.classList.add('exitHint');
+      hint.hidden = false;
+      timer = setTimeout(() => hint.hidden = true, 1800);
+      return;
+    }
+    hint.classList.remove('exitHint');
+    hint.textContent = '기기를 가로로 돌려 보세요';
     pending = true;
     change(true);
     try {
