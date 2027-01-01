@@ -19,7 +19,8 @@ button{font-family:inherit;cursor:pointer;border:none}
 .art .base .d{stroke:#fff;stroke-width:1.8;paint-order:stroke}
 .art .w{fill:#fff;stroke:none;pointer-events:none}
 /* 펜으로 그린 선은 색 위·검은 테두리 아래 (테두리가 늘 또렷하게) */
-.art .ink{pointer-events:none}
+.art .ink,.art .reveal,.art .reveal *{pointer-events:none}
+.art .reveal .r{transition:none}
 .art .land .r{stroke:#83798d;stroke-width:2.4}
 .art .base .d{stroke:#fff;stroke-width:1.6;paint-order:stroke}
 #holder .art{border-radius:16px;overflow:hidden}
@@ -233,15 +234,15 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
   <div class="top">
     <button class="ib" id="back" title="처음으로">🏠</button>
     <div class="modes">
-      <button class="ib md sel" id="mPen" title="쓱쓱 문지르면 도안 색으로 칠해요">✏️<span>마법펜</span></button>
-      <button class="ib md" id="mFill" title="눌러서 칠하기" aria-label="색을 골라 칠하기">🪣</button>
+      <button class="ib md sel" id="mFill" title="눌러서 칠하기" aria-label="색을 골라 칠하기">🪣</button>
+      <button class="ib md" id="mPen" title="펜이 지나간 자리만 도안 색으로 칠해요">✏️<span>마법펜</span></button>
       <button class="ib md" id="mFree" title="자유펜으로 그리기" aria-label="자유펜으로 그리기">🖍️</button>
     </div>
     <div class="ttl" id="ttl"></div>
     <button class="ib" id="undo" title="되돌리기">↩️</button>
   </div>
   <div class="fxbar"><button aria-label="무지개" data-fx="rain">🌈</button><button aria-label="반짝이" data-fx="shine">✨</button><button aria-label="별 도장" data-fx="별">⭐</button><button aria-label="하트 도장" data-fx="하트">💗</button><button aria-label="발바닥 도장" data-fx="발바닥">🐾</button><button id="cancelFx" title="꾸미기 끄기" aria-label="꾸미기 끄고 원래 색으로" hidden>✕</button><span id="toolStatus" role="status"></span></div>
-  <div id="magicTip">쓱쓱 문지르면 칸마다 색이 쏙!</div>
+  <div id="magicTip">쓱쓱! 지나간 자리에 색이 나타나요</div>
   <div class="stage">
     <div class="canvas"><button type="button" id="trace" aria-label="점선 따라 그리기" aria-pressed="false">〰️ 점선</button><div class="holder" id="holder"></div></div>
     <div class="pal" id="pal"></div>
@@ -291,6 +292,14 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
 const PKEY='baby-coloring-pen-'+(bookArt.classic?'v1':'v2');
 let pen=bookArt.saved('baby-coloring-pen-');
 function savePen(){try{localStorage.setItem(PKEY,JSON.stringify(pen))}catch(e){}}
+// 마법펜은 물통 색·자유펜과 구분해 저장한다. 이전 그림에 남은 칸 색은 그대로 둔다.
+const MKEY='baby-coloring-magic-'+(bookArt.classic?'v1':'v2');
+let magicBook={};
+try{magicBook=JSON.parse(localStorage.getItem(MKEY))||{}}catch{}
+function saveMagic(){
+ try{localStorage.setItem(MKEY,JSON.stringify(magicBook))}
+ catch{paintSay('저장 공간이 부족해요.')}
+}
 /* 화면 설정 : 고른 폴더 · 즐겨찾기(⭐) */
 const UKEY='baby-coloring-ui-v1';
 let ui={};
@@ -304,7 +313,7 @@ const PEN_W=16;
 function inkPath(s){return `<path d="${s[2]}" stroke="${s[0]}" stroke-width="${s[1]}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}
 /* 펜 선(ink)은 도안의 검은 선 모양으로 가려(mask) — 선은 늘 위에, 가려진 선은 그대로 가려진 채 */
 let maskN=0;
-function draw(holder,d,colors,strokes,live){
+function draw(holder,d,colors,strokes,live=false,withMagic=true){
   const ink=strokes&&strokes.length,mid='mk'+(++maskN);
   const bg=landscape(d);
   const mask=(ink||live)?`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="420"><rect x="-10" y="-10" width="420" height="420" fill="#fff"/><g class="mk">${bg}${d.svg}</g></mask>`:'';
@@ -316,7 +325,9 @@ function draw(holder,d,colors,strokes,live){
    el.dataset.i=offset+i;
    const c=colors?.[offset+i];if(c)el.style.fill=paintValue(c,mid)
   });
-  return holder.firstElementChild;
+  const svg=holder.firstElementChild;
+  if(live||(withMagic&&magicBook[d.id]?.lines.length))prepareMagic(svg,d,colors,mid);
+  return svg;
 }
 function regionCount(d){return partCount(d)+(landscape(d).match(/class="r"/g)||[]).length}
 /* ================= 고르기 화면 ================= */
@@ -379,7 +390,7 @@ function renderGallery(){
  filtered.forEach(([d,k])=>{
    const t=document.createElement('div');t.className='tile';t.dataset.id=d.id;
    const fav=ui.favs.includes(d.id);
-   const painted=store[d.id]?.some(c=>c&&c!==WHITE)||pen[d.id]?.length;
+   const painted=store[d.id]?.some(c=>c&&c!==WHITE)||pen[d.id]?.length||magicBook[d.id]?.lines.length;
    t.innerHTML='<button class="choosePic" aria-label="'+d.name+'"><div class="th"></div><b>'+d.name+'</b></button>'+
      '<button class="star'+(fav?' on':'')+'" aria-pressed="'+fav+'" aria-label="'+d.name+' 즐겨찾기">'+(fav?'⭐':'☆')+'</button>'+
      (painted?'<span class="stamp">'+(isDone(d,store[d.id])?'🏅':'🖍️')+'</span>':'');
@@ -397,7 +408,7 @@ function renderGallery(){
 
 /* ================= 색칠 화면 ================= */
 // 펜과 채우기는 유지한다. 특수 색은 별도 선택, 도장은 색·도구를 고르거나 꾸미기를 끌 때까지 반복한다.
-let cur=0,mode='magic',stroke=null,solid=COLORS[0],color=solid,stampType='';
+let cur=0,mode='fill',stroke=null,solid=COLORS[0],color=solid,stampType='';
 let undoStack=[],soundOn=true,celebrated=false,svgEl=null;
 const pal=document.getElementById('pal'),fxBtns=document.querySelectorAll('.fxbar [data-fx]');
 const modes={magic:document.getElementById('mPen'),fill:document.getElementById('mFill'),pen:document.getElementById('mFree')};
@@ -476,6 +487,10 @@ function responseToMark(){
  const now=Date.now();marks++;
  if(marks===1){paintSay(D[cur].cues?kidLine(D[cur]):phrase('first-'+D[cur].id,[kidLine(D[cur]),D[cur].name+'! 어떤 색이 좋을까?',D[cur].name+'! 같이 그려 보자!']));lastPraise=now}
  else if(marks%4===0&&now-lastPraise>4800){
+   if(mode==='magic'){
+     paintSay(phrase('marks-magic',['쓱쓱, 색이 나타났네!','손이 춤을 추네!','이번엔 어디를 칠해 볼까?']));
+     lastPraise=now;return
+   }
    const lines=mode==='pen'?['쓱쓱, 선이 생겼네!','어디까지 그려 볼까?','빙글빙글 그려 볼까?']:['알록달록해졌네!','다음은 무슨 색일까?','톡톡, 색이 쏙!'];
    paintSay(D[cur].cues&&marks%8===0?kidLine(D[cur]):phrase('marks-'+mode,lines.concat(mode==='pen'?['손이 춤을 추네!','동그라미도 그려 볼까?']:['네가 고른 색이구나!','톡, 여기도 칠했네!'])));lastPraise=now;
  }
@@ -555,13 +570,12 @@ function openPaint(k){
   svgEl.addEventListener('pointerdown',onDown);
   svgEl.addEventListener('pointermove',onMove);
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>svgEl.addEventListener(t,onUp));
-  prepareMagic(d);
-  color=solid;stampType='';setMode('magic');
+  color=solid;stampType='';setMode('fill');
   const top=document.querySelector('#paint .top');top.insertBefore(gear,document.getElementById('undo'));
 }
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* 아기 손가락으로 작은 칸까지 다 맞히긴 어려우니 80% 넘게 칠하면 "다 했다"로 칩니다 */
-function isDone(d,cols){const n=regionCount(d);let c=0;for(let i=0;i<n;i++)if(cols&&cols[i]&&cols[i]!==WHITE)c++;return c>=Math.ceil(n*0.8)}
+function isDone(d,cols){if(magicBook[d.id]?.complete)return true;const n=regionCount(d);let c=0;for(let i=0;i<n;i++)if(cols&&cols[i]&&cols[i]!==WHITE)c++;return c>=Math.ceil(n*0.8)}
 function twinkleAt(e){
   if(color===WHITE||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const icons={dinos:'★',ride:'✦',job:'♥',animal:'♥',sea:'●',sky:'✦',food:'✦',family:'♥'};
@@ -583,41 +597,68 @@ function onTap(e){
   const d=D[cur],i=+el.dataset.i,cols=store[d.id]||(store[d.id]=[]);
   const prev=cols[i]||WHITE;if(prev===color)return;
   undoStack.push([i,prev]);
-  cols[i]=color;el.style.fill=paintValue(color,svgEl.dataset.paint);save();responseToMark();twinkleAt(e);
+  setBucket(i,color);save();responseToMark();twinkleAt(e);
   beep(Math.max(0,COLORS.indexOf(color)),0.12);
   if(!celebrated&&isDone(d,cols)){celebrated=true;cheer()}
 }
-/* 마법펜은 선을 얹지 않고, 손끝이 지나간 칸에만 도안의 예시 색을 저장한다. */
-let magicParts=[];
+// 같은 그림의 예시 색을 펜 획 모양으로만 드러낸다. 눈과 테두리, 기존 색은 그대로 둔다.
+const MAGIC_W=24;
 const classicColors={fox:'ococbbohhocd',snail:'llgghho',dino:'ommgglhyyy',bee:'eedybddyhh',hedgehog:'ssbshcdh',
  puffer:'oooyaaaohh',ray:'nmeeeehh',sub:'xroxrryjejeje',orca:'dwdwh'};
-function prepareMagic(d){
+function prepareMagic(svg,d,colors,mid){
   const codes=paints[d.id]||classicColors[d.id]||'';
-  magicParts=[];
-  svgEl.querySelectorAll('.r[data-i]').forEach(el=>{
-    const i=+el.dataset.i;
-    magicParts[i]=el;
-    const c=el.dataset.hue||swatch[codes[el.dataset.source??i]]||'#ffc36b';
-    el.dataset.magic=c===WHITE?'#fff':c;
-  });
-}
-function magicFill(el,changes){
-  const i=+el.dataset.i,id=D[cur].id,cols=store[id]||(store[id]=[]);
-  if(cols[i]&&cols[i]!==WHITE)return;
-  changes.push([i,WHITE]);
-  cols[i]=el.dataset.magic;el.style.fill=cols[i];
-}
-function magicMove(e){
-  const x=e.clientX,y=e.clientY,[a,b]=stroke.last||[x,y];
-  const first=!stroke.changes.length;
-  // 빠르게 긁어도 두 입력 사이의 좁은 칸을 찾는다. 겹친 그림은 보이는 맨 앞 칸만 칠한다.
-  const n=Math.max(1,Math.ceil(Math.hypot(x-a,y-b)/3));
-  for(let j=1;j<=n;j++){
-    const el=document.elementFromPoint(a+(x-a)*j/n,b+(y-b)*j/n);
-    if(el?.dataset.magic&&el.ownerSVGElement===svgEl)magicFill(el,stroke.changes);
+  const ns=svg.namespaceURI,mask=document.createElementNS(ns,'mask');
+  mask.id=mid+'Magic';mask.setAttribute('maskUnits','userSpaceOnUse');
+  mask.setAttribute('x',0);mask.setAttribute('y',0);
+  mask.setAttribute('width',400);mask.setAttribute('height',400);
+  mask.setAttribute('class','brushMask');
+  svg.querySelector('defs').append(mask);
+  const layer=document.createElementNS(ns,'g');
+  layer.setAttribute('class','reveal');layer.setAttribute('mask','url(#'+mask.id+')');
+  layer.setAttribute('aria-hidden','true');
+  for(const original of svg.querySelectorAll(':scope > .land,:scope > .base')){
+    const copy=original.cloneNode(true);
+    // 이전 도안의 나뉜 칸은 원본의 잘라내기 경로를 그대로 참조한다.
+    copy.querySelectorAll('defs').forEach(el=>el.remove());
+    copy.querySelectorAll('.r[data-i]').forEach(el=>{
+      const i=+el.dataset.i;
+      el.dataset.magic=el.dataset.hue||swatch[codes[el.dataset.source??i]]||'#ffc36b';
+      if(!colors?.[i]||colors[i]===WHITE)el.style.fill=el.dataset.magic;
+    });
+    layer.append(copy)
   }
-  stroke.last=[x,y];
-  if(first&&stroke.changes.length){beep(4,.06);twinkleAt(e)}
+  svg.querySelector('.ink').before(layer);
+  for(const line of magicBook[d.id]?.lines||[])brushLine(mask,line);
+}
+function brushLine(mask,line){
+  const el=document.createElementNS(mask.namespaceURI,'path');
+  el.setAttribute('stroke','white');el.setAttribute('stroke-width',MAGIC_W);
+  el.setAttribute('fill','none');el.setAttribute('stroke-linecap','round');
+  el.setAttribute('stroke-linejoin','round');el.setAttribute('d',line);
+  mask.append(el);return el
+}
+function setBucket(i,c){
+  store[D[cur].id][i]=c;
+  svgEl.querySelectorAll('.r[data-i="'+i+'"]').forEach(el=>{
+    el.style.fill=c===WHITE&&el.dataset.magic?el.dataset.magic:paintValue(c,svgEl.dataset.paint)
+  })
+}
+// 축소한 판에서 실제로 지나간 면적만 한 번씩 센다. 완성 축하 때에도 빈 곳은 칠하지 않는다.
+let coverage=null;
+function updateCoverage(page){
+  if(coverage?.page!==page){
+    const board=document.createElement('canvas');
+    board.width=board.height=100;
+    const ctx=board.getContext('2d',{willReadFrequently:true});
+    ctx.scale(.25,.25);ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=MAGIC_W;
+    coverage={page,ctx,count:0};
+  }
+  const {ctx}=coverage;
+  while(coverage.count<page.lines.length)ctx.stroke(new Path2D(page.lines[coverage.count++]));
+  const data=ctx.getImageData(0,0,100,100).data;
+  let filled=0;
+  for(let i=3;i<data.length;i+=4)if(data[i]>=128)filled++;
+  page.complete=filled>=8000;
 }
 
 function setMode(m){
@@ -644,11 +685,13 @@ function onDown(e){
   if(mode==='fill')return onTap(e);
   e.preventDefault();
   try{svgEl.setPointerCapture(e.pointerId)}catch(_){}
+  const p=svgPt(e);
   if(mode==='magic'){
-    stroke={id:e.pointerId,changes:[],last:null};
-    magicMove(e);return
+    const el=brushLine(svgEl.querySelector('.brushMask'),pathOf([p]));
+    stroke={id:e.pointerId,magic:true,pts:[p],el};
+    beep(4,.06);return
   }
-  const p=svgPt(e),el=document.createElementNS('http://www.w3.org/2000/svg','path');
+  const el=document.createElementNS('http://www.w3.org/2000/svg','path');
   el.setAttribute('stroke',penValue(color,svgEl.dataset.paint));el.setAttribute('stroke-width',PEN_W);el.setAttribute('fill','none');
   el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');
   stroke={id:e.pointerId,pts:[p],el,c:color};traceMark(p);
@@ -660,10 +703,6 @@ function onMove(e){
   if(!stroke||e.pointerId!==stroke.id)return;
   e.preventDefault();
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-  if(stroke.changes){
-    for(const ev of (evs.length?evs:[e]))magicMove(ev);
-    return
-  }
   for(const ev of (evs.length?evs:[e])){
     const p=svgPt(ev),q=stroke.pts[stroke.pts.length-1];
     if(Math.hypot(p[0]-q[0],p[1]-q[1])>=2){stroke.pts.push(p);traceMark(p)}
@@ -673,18 +712,18 @@ function onMove(e){
 function pathOf(pts){return pts.length<2?`M${pts[0][0]} ${pts[0][1]} L${pts[0][0]+.1} ${pts[0][1]}`:'M'+pts.map(p=>p[0]+' '+p[1]).join(' L')}
 function onUp(e){
   if(!stroke||e.pointerId!==stroke.id)return;
-  if(stroke.changes){
-    if(e.type==='pointerup')magicMove(e);
-    const changes=stroke.changes;stroke=null;
-    if(!changes.length)return;
-    const d=D[cur],cols=store[d.id];
-    // 기존 완성 기준에 닿으면 작은 틈과 손이 닿지 않는 칸도 같은 획으로 마무리한다.
-    const done=isDone(d,cols);
-    if(done)for(const el of magicParts)magicFill(el,changes);
-    undoStack.push(['magic',changes]);save();
-    if(done&&!celebrated){celebrated=true;cheer()}
+  if(stroke.magic){
+    if(e.type==='pointerup'){
+      const p=svgPt(e),q=stroke.pts[stroke.pts.length-1];
+      if(p[0]!==q[0]||p[1]!==q[1])stroke.pts.push(p)
+    }
+    const d=D[cur],page=magicBook[d.id]??={lines:[]};
+    const line=pathOf(stroke.pts);stroke.el.setAttribute('d',line);stroke=null;
+    page.lines.push(line);undoStack.push(['magic']);
+    if(!page.complete)updateCoverage(page);
+    if(page.complete&&!celebrated){celebrated=true;cheer()}
     else responseToMark();
-    return
+    saveMagic();return
   }
   const id=D[cur].id;(pen[id]||(pen[id]=[])).push([stroke.c,PEN_W,pathOf(stroke.pts)]);
   savePen();undoStack.push(['pen']);
@@ -697,10 +736,13 @@ document.getElementById('undo').onclick=()=>{
   const u=undoStack.pop();if(!u)return;
   if(u[0]==='pen'){const a=pen[D[cur].id]||[];a.pop();savePen();const g=svgEl.querySelector('.ink');if(g.lastElementChild)g.lastElementChild.remove();return}
   const d=D[cur],cols=store[d.id]||[];
-  for(const [i,prev] of u[0]==='magic'?u[1]:[u]){
-    cols[i]=prev;magicParts[i].style.fill=paintValue(prev,svgEl.dataset.paint)
-  }
-  save();
+  if(u[0]==='magic'){
+    const page=magicBook[d.id];page.lines.pop();coverage=null;
+    svgEl.querySelector('.brushMask').lastElementChild.remove();
+    if(!page.lines.length)delete magicBook[d.id];
+    else if(page.complete)updateCoverage(page);
+    saveMagic()
+  }else{setBucket(u[0],u[1]);save()}
   if(!isDone(d,cols))celebrated=false;
 };
 function goHome(){
@@ -735,7 +777,7 @@ document.getElementById('adultClose').onclick=closeAdult;
 adult.addEventListener('click',e=>{if(e.target===adult)closeAdult()});
 document.getElementById('clear').onclick=()=>{
   if(!confirm('이 그림의 색을 모두 지울까요?'))return;
-  delete store[D[cur].id];delete pen[D[cur].id];save();savePen();closeAdult();openPaint(cur);
+  delete store[D[cur].id];delete pen[D[cur].id];delete magicBook[D[cur].id];saveMagic();save();savePen();closeAdult();openPaint(cur);
 };
 document.getElementById('sound').onclick=e=>{soundOn=!soundOn;if(!soundOn)window.speechSynthesis?.cancel();e.currentTarget.textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐'};
 
@@ -768,7 +810,7 @@ function buildPrint(list,withColor){
     pg.innerHTML=`<div class="head"><span>🖍️ 아기 색칠놀이</span><span>${d.name}</span></div>
       <div class="ptitle">${d.name}</div><div class="pic"></div>
       <div class="foot"><div>이름 : <span></span></div><div>날짜 : <span class="s"></span></div></div>`;
-    draw(pg.querySelector('.pic'),d,withColor?store[d.id]:null,withColor?pen[d.id]:null);
+    draw(pg.querySelector('.pic'),d,withColor?store[d.id]:null,withColor?pen[d.id]:null,false,withColor);
     printArea.appendChild(pg);
   });
 }
@@ -782,7 +824,7 @@ document.getElementById('printFav').onclick=()=>{
   if(!l.length){alert('즐겨찾기(⭐)한 그림이 아직 없어요. 그림 오른쪽 위 ☆ 를 누르세요.');return}
   doPrint(l,false);
 };
-document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 색을 지울까요? (펜 그림 포함)')){store={__monsterParts:2,__parts88:true};pen={};save();savePen();closeAdult();goHome()}};
+document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 색을 지울까요? (펜 그림 포함)')){store={__monsterParts:2,__parts88:true};pen={};magicBook={};saveMagic();save();savePen();closeAdult();goHome()}};
 
 /* 태블릿(삼성 노트)용 파일 : 폴더별 PDF + 그림(PNG) 묶음 */
 (()=>{
