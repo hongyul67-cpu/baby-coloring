@@ -168,6 +168,11 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 #toolStatus{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
 #mPen{display:flex;align-items:center;justify-content:center;gap:4px;width:auto;padding:0 10px;white-space:nowrap}
 #mPen span{font-size:clamp(14px,2.2vw,19px);font-weight:900}
+#outingGames{margin:16px auto 6px;border-radius:20px;background:#def4ed;color:#195647;font-weight:800}
+#outingGames summary{cursor:pointer;text-align:center;padding:13px 4px;font-size:clamp(14px,2.3vw,19px)}
+#outingGames nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 10px 12px}
+#bookShelf #outingGames a{margin:0;text-align:center;border-color:#a6daca;padding:12px 2px}
+@media(max-width:600px){#outingGames nav{grid-template-columns:repeat(2,1fr)}}
 #paint.magic .pal,#paint.magic .fxbar{display:none}
 #magicTip{display:none}
 #paint.magic #magicTip{display:block;text-align:center;color:#574085;font-weight:800;margin:2px auto 8px;background:#efe8ff;border-radius:20px;padding:6px 14px;font-size:clamp(14px,2.2vw,19px)}
@@ -197,7 +202,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <!-- ===== 고르기 화면 ===== -->
 <main id="rooms">
   <h1><span>✦</span> 아기 놀이 <span>✦</span></h1>
-  <a href="#bookShelf" id="artStart"><span></span>색칠놀이 <small>134장</small></a>
+  <a href="#bookShelf" id="artStart"><span></span>색칠놀이 <small>177장</small></a>
 </main>
 <section id="gallery" hidden>
   <div id="bookShelf">
@@ -205,6 +210,10 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
     <div id="topics"></div>
     <div class="folders" id="folders"></div>
     <div id="kinds"></div>
+    <details id="outingGames" hidden>
+      <summary>🧺 나들이 그림 20장으로 다른 놀이 하기</summary>
+      <nav aria-label="나들이 놀이"></nav>
+    </details>
     <div class="shelfLabel" id="shelfLabel" aria-live="polite"></div>
   </div>
   <button id="pickAgain">↑ 그림 고르기</button>
@@ -268,11 +277,12 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 <script src="designs.js?v=124"></script>
 <script src="friends.js?v=134"></script>
 <script src="rooms/art/storybook.js?v=6"></script>
-<script src="rooms/art/landscapes.js?v=2"></script>
+<script src="rooms/art/outing.js?v=1"></script>
+<script src="rooms/art/landscapes.js?v=3"></script>
 <script src="spark.js?v=36"></script>
 <script src="parts.js?v=4"></script>
 <script src="shadow-art.js?v=126"></script>
-<script src="rooms/rooms.js?v=17"></script>
+<script src="rooms/rooms.js?v=18"></script>
 <script>
 
 /* ================= 색 ================= */
@@ -360,6 +370,15 @@ const updateReturn=()=>backToShelf.classList.toggle('visible',bookShelf.getBound
 window.addEventListener('scroll',updateReturn,{passive:true});
 backToShelf.onclick=()=>bookShelf.scrollIntoView();
 let previousTop=0;
+const outingGames=document.getElementById('outingGames');
+if(!bookArt.classic){
+ for(const [game,label] of [['match','🃏 짝 맞추기'],['shadow','👥 그림자'],['hide','🌳 숨바꼭질'],['find','🔍 숨은그림'],['num','🔢 숫자'],['ko','가 한글'],['sound','🔊 소리'],['color','🎨 색깔']]){
+  const a=document.createElement('a');
+  const page=['match','shadow'].includes(game)?game+'.html?':'play.html?game='+game+'&';
+  a.href=page+'folder=outing&v=177';a.textContent=label;
+  outingGames.querySelector('nav').append(a)
+ }
+}
 function renderGallery(){
  folders.replaceChildren();topics.replaceChildren();kinds.replaceChildren();
  const folder=ui.folder;
@@ -372,7 +391,8 @@ function renderGallery(){
    button.classList.toggle('sel',selected);button.innerHTML=content;button.onclick=activate;
    container.append(button);return button
  }
- const order=['dinos','ride','job','animal','new','friends','sea','food','sky','family','fav','all'];
+ const order=['dinos','ride','job','animal',...(!bookArt.classic?['outing']:[]),'new','friends','sea','food','sky','family','fav','all'];
+ outingGames.hidden=bookArt.classic||!['new','outing'].includes(folder);
  order.forEach((key,i)=>{
    const f=FOLDERS.find(f=>f.k===key),big=featured[key],n=D.filter(d=>inFolder(d,key)).length;
    const content=big?preview(byId(big[0]))+'<span>'+f.name+'<small>'+n+'장</small></span>':'<span>'+f.emo+'</span>'+f.name;
@@ -390,10 +410,10 @@ function renderGallery(){
  }
  const filtered=group?list.filter(([d])=>d.group===group[0]||group[3].split(' ').includes(d.id)):list;
  // 최근 묶음은 그림 순서대로, 나머지는 주제를 번갈아 보여 준다.
- const rank=d=>d.collection==='picnic'?-3:['wolf','tiger','leopard'].includes(d.id)?-2:['unicorn','pachy','elephant','stylist','keeper','rescuer','mechanic','baker','postie','officer','florist'].includes(d.id)?-1:d.edition===2?0:1;
+ const rank=d=>d.collection==='outing'?-4:d.collection==='picnic'?-3:['wolf','tiger','leopard'].includes(d.id)?-2:['unicorn','pachy','elephant','stylist','keeper','rescuer','mechanic','baker','postie','officer','florist'].includes(d.id)?-1:d.edition===2?0:1;
  if(folder==='new'){
-   const recent=filtered.filter(([d])=>d.collection==='picnic');
-   const rest=filtered.filter(([d])=>d.collection!=='picnic');
+   const recent=filtered.filter(([d])=>d.collection).sort(([a],[b])=>rank(a)-rank(b));
+   const rest=filtered.filter(([d])=>!d.collection);
    const keys=new Set([...Object.keys(featured),...rest.map(([d])=>d.cat)]);
    const queue=Array.from(keys,k=>rest.filter(([d])=>d.cat===k).sort(([a],[b])=>rank(a)-rank(b)));
    filtered.splice(0,filtered.length,...recent);
@@ -874,11 +894,11 @@ document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 �
   FOLDERS.filter(f=>f.k!=='fav').forEach(f=>{
     const n=D.filter(d=>inFolder(d,f.k)).length,a=document.createElement('a');
     a.className='big'+(f.k==='all'?' blue':'');a.style.textDecoration='none';a.style.textAlign='center';
-    a.href=encodeURI(`도안파일/${f.name}.pdf?v=157`);a.download=`색칠도안_${f.name}.pdf`;
+    a.href=encodeURI(`도안파일/${f.name}.pdf?v=177`);a.download=`색칠도안_${f.name}.pdf`;
     a.textContent=`${f.emo} ${f.name} PDF (${n}장)`;box.appendChild(a);
   });
   const z=document.createElement('a');z.className='big pink';z.style.textDecoration='none';z.style.textAlign='center';
-  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=157');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
+  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=177');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
 })();
 
 /* ?print=all | animal | ride | food | nature → 도안을 인쇄 모양으로 바로 보기 (PDF 만들 때 사용) */

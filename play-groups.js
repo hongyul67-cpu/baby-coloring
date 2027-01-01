@@ -1,6 +1,6 @@
 // 숫자·한글·찾기 놀이에서 같은 그림과 세부 묶음을 쓴다.
 function createPlayShelf(game,draw,say){
- if(!['num','ko','find','hide','sound','color','sound','color'].includes(game))return null;
+ if(!['num','ko','find','hide','sound','color'].includes(game))return null;
  const {featured,subtopics}=bookTopics;
  const main=[
   ['dinos','공룡',featured.dinos],['cars','자동차',featured.ride],
@@ -8,6 +8,7 @@ function createPlayShelf(game,draw,say){
  ];
  const more=[['all','골고루','🌈'],['ride','탈것 전체','🚂'],['sea','바다','🐳'],
   ['food','먹을거리','🍓'],['friends','병원놀이','🩺'],['new','새 친구들','⭐']];
+ if(D.some(d=>d.collection==='outing'))more.unshift(['outing','나들이','🧺']);
  const topics=[...main,...more];
  const storage='baby-play-topic-v1-'+game;
  const query=new URLSearchParams(location.search);
@@ -34,7 +35,7 @@ function createPlayShelf(game,draw,say){
    if(key==='new')return d.edition===2&&(!kind||d.cat===kind);
    if(!d.topics.includes(parent))return false;
    if(key==='animal'&&['doc','mong','pupu','dino'].includes(d.id))return false;
-   if(key==='cars'&&(d.group==='fly'||['train','rocket','airplane','sailboat','sub'].includes(d.id)))return false;
+   if(key==='cars'&&(d.group==='fly'||['train','rocket','airplane','sailboat','sub','bike'].includes(d.id)))return false;
    return !sub||d.group===kind||sub[3].split(' ').includes(d.id)
   }).map(d=>d.id)
  }

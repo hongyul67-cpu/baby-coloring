@@ -5,8 +5,8 @@ function landscape(d){
  const v=[...d.id].reduce((a,c)=>a+c.charCodeAt(0),0)%4;
  const sea=d.cat==='sea'||['sub','sailboat','spino','ferry'].includes(d.id);
  const space=['moon','shootingstar','rocket','spacebun','starfish'].includes(d.id);
- const road=d.cat==='ride'&&!sea&&!space&&!['airplane','chopper','airship'].includes(d.id);
- const sky=['sun','rainbow','balloon','raincloud','airship','chopper','airplane','butterfly','bongi','bee','kite'].includes(d.id);
+ const road=d.cat==='ride'&&!sea&&!space&&d.group!=='fly'&&!['airplane','chopper','airship'].includes(d.id);
+ const sky=['sun','rainbow','balloon','raincloud','airship','chopper','airplane','butterfly','bongi','bee','kite','bat','cablecar','umbrella'].includes(d.id);
  const garden=d.cat==='food'||d.cat==='family'||d.cat==='job';
  const high=sea?83:sky?142:garden?102:125;
  const a=high+v*13,b=high+38-v*12;

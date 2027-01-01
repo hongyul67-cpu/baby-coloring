@@ -253,9 +253,10 @@ h2.pick{text-align:center;font-size:19px;margin:0 0 8px;color:#5b4a8f}
 <script src="designs.js?v=124"></script>
 <script src="friends.js?v=134"></script>
 <script src="rooms/art/storybook.js?v=6"></script>
+<script src="rooms/art/outing.js?v=1"></script>
 <script src="spark.js?v=36"></script>
 <script src="parts.js?v=3"></script>
-<script src="groups.js?v=1"></script>
+<script src="groups.js?v=2"></script>
 <script src="tap-next.js?v=3"></script>
 <script src="shadow-art.js?v=126"></script>
 <script>
@@ -296,7 +297,7 @@ const road=`<svg class="roadScene" viewBox="0 0 400 400" preserveAspectRatio="no
 <path fill="#def7fe" d="M11 214h10v16H11zm18 0h10v16H29zM11 241h10v16H11zm18 0h10v16H29zm309 -10h12v15h-12zm0 23h12v15h-12z"/>
 <path fill="#94cf86" d="M0 304Q60 271 126 317L270 321Q336 279 400 290V400H0Z"/>
 <path fill="#7796ae" d="M0 334H400V400H0Z"/><path d="M0 374H400" stroke="#fff4c7" stroke-width="6" stroke-dasharray="32 20"/></svg>`;
-const onRoad=d=>d.cat==='ride'&&!['sub','sailboat','airship','rocket','airplane','chopper'].includes(d.id);
+const onRoad=d=>d.cat==='ride'&&d.group!=='fly'&&!['sub','sailboat','airship','rocket','airplane','chopper'].includes(d.id);
 /* ================= 소리 · 말 ================= */
 let ac=null;
 function beep(k,len,type){

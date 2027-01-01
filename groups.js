@@ -2,6 +2,7 @@
 function pictureGroups({pictures,picSvg,pairs=false,opt,saveOpt,beep,favs,choiceLimit,levels:LEVELS,newGame}){
 const mainGroups=Object.keys(bookTopics.featured);
 const shelf=['new','friends','forest','sea','food','sky','family','fav','all'];
+if(pictures.some(d=>d.collection==='outing'))shelf.unshift('outing');
 const categories=[{k:'forest',name:'숲속 친구들',emo:'🦊'},...FOLDERS];
 const findGroup=key=>categories.find(f=>f.k===key);
 const query=new URLSearchParams(location.search);

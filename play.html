@@ -354,7 +354,8 @@ ellipse.chirp{scale:1 .1}
 <script src="friends.js?v=134"></script>
 <script src="rooms/art/storybook.js?v=6"></script>
 <script src="talk.js?v=1"></script>
-<script src="play-groups.js?v=2"></script>
+<script src="rooms/art/outing.js?v=1"></script>
+<script src="play-groups.js?v=3"></script>
 <script src="rooms/learn/sounds.js?v=7"></script>
 <script src="shadow-art.js?v=88b"></script>
 <script>
@@ -1137,7 +1138,7 @@ function countUnit(id){
  if(id==='pizza')return '조각';
  if(id==='flower')return '송이';
  if(id==='band')return '장';
- if(id==='shell')return '개';
+ if(['shell','treasure'].includes(id))return '개';
  return {animal:'마리',dinos:'마리',sea:'마리',ride:'대'}[deck[id].cat]||'개'
 }
 const countWords=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
@@ -1263,6 +1264,7 @@ const clues={
 const callFx={nursecat:'cat',paintpuppy:'dog',bunnycarrot:'chick',farmerfox:'pig',milky:'milky',wool:'wool',pony:'pony',pilotcat:'airplane',spacebun:'rocket',firebear:'fire',pancook:'sub',builder:'truck',spino:'sub',hippo:'sub'};
 callFx.wolf='wolf';callFx.tiger='tiger';callFx.leopard='leopard';
 for(const d of D)if(d.collection==='picnic')callFx[d.id]=d.id;
+for(const d of D)if(d.collection==='outing'){soundCards[d.id]=d.sound;callFx[d.id]=d.id}
 for(const id of newPics)clues[id]=[deck[id].cues[0],callFx[id]||(deck[id].cat==='ride'?id:deck[id].cat==='dinos'?'truck':'owl')];
 function mapPlay(q){
  document.body.classList.add('hunt');q.render();dots(round,5);
