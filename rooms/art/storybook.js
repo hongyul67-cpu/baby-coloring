@@ -85,6 +85,20 @@ const bookArt=(()=>{
  flip(P('cream','M96 153Q47 4 155 96Z'))+ovalHead('snow')+P('mint','M88 145Q130 36 260 95Q301 109 305 144Q254 160 221 123Q192 172 163 128Q123 152 88 145Z')+P('lilac','M224 101Q271 82 301 133Q293 194 244 137Z',true)+
  P('sun','M166 104L208 13Q224 4 232 101Z')+P('pink','M187 59L222 48L226 72L177 82Z',true)+fluff(200,172,60)+O('pink',200,222,68,40,true)+spot(178,209,5)+spot(222,209,5)+L('M180 228q20 21 40 0')+arms('snow')+starAt(197,300,35)+spark(42,145);
  put('unicorn',uni);
+ // 늑대의 귀, 볼, 꼬리 끝과 목도리는 각각 칠할 수 있는 큰 칸으로 둔다.
+ const wolfTail=P('grey','M240 308Q315 333 320 250Q318 210 350 190Q343 218 368 240C417 307 345 386 244 350Z')+
+  P('cream','M320 250Q318 210 350 190Q343 218 368 240Q380 257 381 273L360 261L351 282L338 260L319 269Z');
+ const wolfHead=flip(P('grey','M85 148Q44 84 67 21Q77 5 165 93Z')+
+  P('pink','M97 120Q74 80 81 49Q104 62 136 101Z',true))+
+  P('grey','M200 70Q291 69 311 155L332 170L315 179L338 201Q311 258 200 262Q89 258 62 201L85 179L68 170L89 155Q109 69 200 70Z')+
+  P('cream','M200 200Q176 109 118 154Q105 165 99 191L76 187L95 207L76 210Q114 258 200 260Q286 258 324 210L305 207L324 187L301 191Q295 165 282 154Q224 109 200 200Z',true)+
+  flip(L('M130 128Q142 119 155 125',5))+fluff(200,175,54)+
+  O('snow',200,216,49,32,true)+snoot(209);
+ const wolfScarf=P('red','M245 250Q300 246 323 306L294 303L284 325Q250 312 245 250Z')+
+  P('red','M106 230Q200 263 294 230L285 264Q196 296 115 264Z')+O('coral',258,265,22,20);
+ put('wolf',wolfTail+baggy('grey','snow')+wolfScarf+wolfHead+
+  flip(P('grey','M106 270Q83 288 102 345H157Q167 306 144 285')+
+   O('cream',129,347,40,26)+L('M117 369l2-13m20 13-2-13',4)));
  put('pachy',tail('blue')+baggy('blue')+pads('sky')+arms('blue')+P('mint','M99 141C58-4 347-10 299 146Z')+ovalHead('sky')+P('mint','M86 160Q198 112 311 161Q290 75 204 84Q115 86 86 160Z',true)+fluff(200,190,58)+grin(200,215)+[103,152,201,250,299].map((x,i)=>O('sun',x,140+[15,0,-5,0,15][i],24)).join('')+love(200,306,25));
 
 
@@ -239,6 +253,8 @@ const bookArt=(()=>{
    D.push({id,name,emo,cat:'job',group,cues:[line,more],topics:['job'],edition:2,fresh:true,svg})
   }
   bookTopics.subtopics.job.push(['town','🏘️','우리 동네','']);
+  D.push({id:'wolf',name:'늑대',emo:'🐺',cat:'animal',group:'forest',topics:['animal'],
+   cues:['아우우! 늑대가 달을 보고 울어요.','늑대가 빨간 목도리를 둘렀네!'],edition:2,fresh:true,svg:drawings.wolf});
  }
  // 처음 한 번만 같은 도형인 최근 36장의 색과 펜을 이어받는다.
  function saved(key){
