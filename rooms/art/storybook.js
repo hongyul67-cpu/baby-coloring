@@ -85,6 +85,26 @@ const bookArt=(()=>{
  flip(P('cream','M96 153Q47 4 155 96Z'))+ovalHead('snow')+P('mint','M88 145Q130 36 260 95Q301 109 305 144Q254 160 221 123Q192 172 163 128Q123 152 88 145Z')+P('lilac','M224 101Q271 82 301 133Q293 194 244 137Z',true)+
  P('sun','M166 104L208 13Q224 4 232 101Z')+P('pink','M187 59L222 48L226 72L177 82Z',true)+fluff(200,172,60)+O('pink',200,222,68,40,true)+spot(178,209,5)+spot(222,209,5)+L('M180 228q20 21 40 0')+arms('snow')+starAt(197,300,35)+spark(42,145);
  put('unicorn',uni);
+ // 고개를 갸웃한 표범. 꽃 모양 반점은 가운데가 털색으로 보이는 한 칸이다.
+ const rosette=(x,y,s=1,r=0)=>at(x,y,P('ink',
+  'M-7-16C-1-26 12-23 13-14C24-13 26 1 18 6C20 18 8 24 0 17C-10 25-23 14-17 5C-27-4-18-18-7-16Z M-8 0C-8 11 9 10 8 0C7-11-8-10-8 0Z',true),s,r);
+ const leopardTail=P('sun','M268 309C375 334 370 226 318 222C276 219 273 158 316 136C371 107 397 163 366 170Q351 174 338 163C310 166 316 190 334 191C411 200 420 375 266 346Z')+
+  P('ink','M327 131C374 115 395 165 366 170Q351 174 338 163Q341 143 327 131Z')+
+  O('ink',304,190,10,13,true)+O('ink',343,211,12,9,true)+O('ink',373,259,10,14,true)+O('ink',358,309,12,10,true);
+ const leopardBody=P('sun','M102 329Q79 230 160 191C246 146 348 246 308 330Q286 367 102 329Z')+
+  O('cream',174,282,61,64,true)+rosette(262,238,.67,50)+
+  P('sun','M230 330C204 232 317 237 319 307Q320 364 226 350Z')+rosette(273,292,.84,-38)+
+  O('cream',252,342,48,20)+L('M237 360q-5-10 1-16M254 362q-4-10 1-16',4);
+ const leopardLeg= P('sun','M-23-14Q-32 49-20 93H23Q31 51 23-14')+
+  rosette(0,41,.62,30)+O('cream',0,94,37,22)+L('M-12 114q-5-11 1-17M8 115q-5-11 1-17',4);
+ const leopardHead=flip(O('sun',116,84,45,44)+O('pink',116,84,25,24,true))+
+  P('sun','M200 57C275 57 313 104 312 162C331 241 250 255 200 253C150 255 69 241 88 162C87 104 125 57 200 57Z')+
+  rosette(200,94,.94,32)+flip(rosette(152,101,.62,-24)+O('ink',109,146,9,12,true)+O('ink',123,124,6,7,true))+
+  flip(eye(153,158,15)+O('pink',130,187,17,11,true))+
+  P('cream','M200 179C146 164 119 225 166 232Q200 255 234 232C281 225 254 164 200 179Z',true)+
+  flip(L('M156 203L80 191M154 216L86 227',4)+spot(165,194,3)+spot(174,201,3))+
+  snoot(195);
+ put('leopard',leopardTail+leopardBody+at(124,251,leopardLeg)+at(201,251,leopardLeg)+G('translate(-39 0) rotate(-7 200 147)',leopardHead));
  // 앞발을 모으고 엎드린 아기 호랑이. 줄무늬도 한 칸씩 따로 칠한다.
  const tigerTail=P('orange','M270 295C351 304 312 180 353 166C386 154 400 210 367 259Q341 331 274 333Z')+
   P('ink','M332 206Q337 171 353 166C376 158 388 183 385 207Q360 190 332 206Z')+
@@ -277,6 +297,8 @@ const bookArt=(()=>{
    cues:['아우우! 늑대가 달을 보고 울어요.','늑대가 빨간 목도리를 둘렀네!'],edition:2,fresh:true,svg:drawings.wolf});
   D.push({id:'tiger',name:'호랑이',emo:'🐯',cat:'animal',group:'forest',topics:['animal'],
    cues:['어흥! 아기 호랑이가 앞발을 모았네!','호랑이 꼬리에도 줄무늬가 있네!'],edition:2,fresh:true,svg:drawings.tiger});
+  D.push({id:'leopard',name:'표범',emo:'🐆',cat:'animal',group:'forest',topics:['animal'],
+   cues:['표범이 고개를 갸웃!','표범 털에 꽃처럼 생긴 무늬가 있네!'],edition:2,fresh:true,svg:drawings.leopard});
  }
  // 처음 한 번만 같은 도형인 최근 36장의 색과 펜을 이어받는다.
  function saved(key){

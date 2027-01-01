@@ -267,7 +267,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 
 <script src="designs.js?v=124"></script>
 <script src="friends.js?v=134"></script>
-<script src="rooms/art/storybook.js?v=4"></script>
+<script src="rooms/art/storybook.js?v=5"></script>
 <script src="rooms/art/landscapes.js?v=1"></script>
 <script src="spark.js?v=36"></script>
 <script src="parts.js?v=4"></script>
@@ -390,7 +390,7 @@ function renderGallery(){
  }
  const filtered=group?list.filter(([d])=>d.group===group[0]||group[3].split(' ').includes(d.id)):list;
  // 새 그림이 맨 앞에 오되, 첫 줄은 네 주제가 번갈아 보인다.
- const rank=d=>['wolf','tiger'].includes(d.id)?-2:['unicorn','pachy','elephant','stylist','keeper','rescuer','mechanic','baker','postie','officer','florist'].includes(d.id)?-1:d.edition===2?0:1;
+ const rank=d=>['wolf','tiger','leopard'].includes(d.id)?-2:['unicorn','pachy','elephant','stylist','keeper','rescuer','mechanic','baker','postie','officer','florist'].includes(d.id)?-1:d.edition===2?0:1;
  if(folder==='new'){
    const queue=Object.keys(featured).map(k=>filtered.filter(([d])=>d.cat===k).sort(([a],[b])=>rank(a)-rank(b)));
    filtered.length=0;
@@ -871,11 +871,11 @@ document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 �
   FOLDERS.filter(f=>f.k!=='fav').forEach(f=>{
     const n=D.filter(d=>inFolder(d,f.k)).length,a=document.createElement('a');
     a.className='big'+(f.k==='all'?' blue':'');a.style.textDecoration='none';a.style.textAlign='center';
-    a.href=encodeURI(`도안파일/${f.name}.pdf?v=136`);a.download=`색칠도안_${f.name}.pdf`;
+    a.href=encodeURI(`도안파일/${f.name}.pdf?v=137`);a.download=`색칠도안_${f.name}.pdf`;
     a.textContent=`${f.emo} ${f.name} PDF (${n}장)`;box.appendChild(a);
   });
   const z=document.createElement('a');z.className='big pink';z.style.textDecoration='none';z.style.textAlign='center';
-  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=136');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
+  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=137');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
 })();
 
 /* ?print=all | animal | ride | food | nature → 도안을 인쇄 모양으로 바로 보기 (PDF 만들 때 사용) */
