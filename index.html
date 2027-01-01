@@ -158,6 +158,8 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 @media(orientation:landscape) and (max-height:530px){.sw{width:min(5vw,calc((100dvh - 170px)/4))}.fxbar button{height:35px;font-size:20px}}
 #cancelFx{font-size:20px;font-weight:bold;color:#8e4153;background:#fff1f3}
 #cancelFx[hidden]{display:block;visibility:hidden}
+#autoFill{font-size:clamp(13px,3.8vw,17px);font-weight:900;color:#205461;padding:0}
+#autoFill:not([hidden]) + #cancelFx{display:none}
 .fxbar{gap:clamp(3px,1vw,8px)}
 .fxbar button{width:clamp(40px,13.5vw,68px);position:relative}
 .fxbar button svg{pointer-events:none;width:100%;height:100%}
@@ -241,7 +243,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
     <div class="ttl" id="ttl"></div>
     <button class="ib" id="undo" title="되돌리기">↩️</button>
   </div>
-  <div class="fxbar"><button aria-label="무지개" data-fx="rain">🌈</button><button aria-label="반짝이" data-fx="shine">✨</button><button aria-label="별 도장" data-fx="별">⭐</button><button aria-label="하트 도장" data-fx="하트">💗</button><button aria-label="발바닥 도장" data-fx="발바닥">🐾</button><button id="cancelFx" title="꾸미기 끄기" aria-label="꾸미기 끄고 원래 색으로" hidden>✕</button><span id="toolStatus" role="status"></span></div>
+  <div class="fxbar"><button aria-label="무지개" data-fx="rain">🌈</button><button aria-label="반짝이" data-fx="shine">✨</button><button aria-label="별 도장" data-fx="별">⭐</button><button aria-label="하트 도장" data-fx="하트">💗</button><button aria-label="발바닥 도장" data-fx="발바닥">🐾</button><button id="autoFill" title="도안 색으로 자동 칠하기" aria-label="도안 색으로 자동 칠하기">자동</button><button id="cancelFx" title="꾸미기 끄기" aria-label="꾸미기 끄고 원래 색으로" hidden>✕</button><span id="toolStatus" role="status"></span></div>
   <div id="magicTip">쓱쓱! 지나간 자리에 색이 나타나요</div>
   <div class="stage">
     <div class="canvas"><button type="button" id="trace" aria-label="점선 따라 그리기" aria-pressed="false">〰️ 점선</button><div class="holder" id="holder"></div></div>
@@ -413,8 +415,13 @@ let undoStack=[],soundOn=true,celebrated=false,svgEl=null;
 const pal=document.getElementById('pal'),fxBtns=document.querySelectorAll('.fxbar [data-fx]');
 const modes={magic:document.getElementById('mPen'),fill:document.getElementById('mFill'),pen:document.getElementById('mFree')};
 const toolStatus=document.getElementById('toolStatus');
+const autoButton=document.getElementById('autoFill');
+let autoFill=true;
+function usingGuide(){return mode==='fill'&&autoFill&&!stampType&&color===solid}
 function syncDecor(){
  const special=color==='rain'||color==='shine';
+ autoButton.hidden=mode!=='fill'||!!stampType||special;
+ autoButton.setAttribute('aria-pressed',usingGuide());
  for(const [key,button] of Object.entries(modes)){
    const on=!stampType&&mode===key;
    button.classList.toggle('sel',on);button.setAttribute('aria-pressed',on);
@@ -430,17 +437,18 @@ function syncDecor(){
    }
  }
  for(const button of pal.children){
-   const on=button.dataset.c===color&&!stampType;
+   const on=button.dataset.c===color&&!stampType&&!usingGuide();
    button.classList.toggle('sel',on);button.setAttribute('aria-pressed',on);
  }
  const label=color==='rain'?'무지개':color==='shine'?'반짝이':colorNames[COLORS.indexOf(color)];
- toolStatus.textContent=mode==='magic'?'마법펜':stampType?label+' '+stampType+' 도장':label+' '+(mode==='fill'?'칠하기':'펜');
+ toolStatus.textContent=usingGuide()?'도안 색으로 자동 칠하기':mode==='magic'?'마법펜':stampType?label+' '+stampType+' 도장':label+' '+(mode==='fill'?'칠하기':'펜');
  document.getElementById('cancelFx').hidden=!stampType&&!special;
 }
 function normalTool(){
  stampType='';color=solid;syncDecor()
 }
 document.getElementById('cancelFx').onclick=normalTool;
+autoButton.onclick=()=>{autoFill=true;normalTool();beep(0,.06)};
 for(const b of fxBtns){
  b.dataset.icon=b.textContent;
  b.onclick=()=>{
@@ -462,6 +470,7 @@ COLORS.forEach((c,i)=>{
  b.setAttribute('aria-label',b.title);
  if(c===WHITE)b.textContent='🧽';
  b.onclick=()=>{
+   autoFill=false;
    if(c!==WHITE)solid=c;
    color=c;stampType='';syncDecor();beep(i%14,.05)
  };
@@ -570,7 +579,7 @@ function openPaint(k){
   svgEl.addEventListener('pointerdown',onDown);
   svgEl.addEventListener('pointermove',onMove);
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>svgEl.addEventListener(t,onUp));
-  color=solid;stampType='';setMode('fill');
+  autoFill=true;color=solid;stampType='';setMode('fill');
   const top=document.querySelector('#paint .top');top.insertBefore(gear,document.getElementById('undo'));
 }
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -595,10 +604,13 @@ function onTap(e){
   const el=e.target.closest('.r');if(!el)return;
   e.preventDefault();
   const d=D[cur],i=+el.dataset.i,cols=store[d.id]||(store[d.id]=[]);
-  const prev=cols[i]||WHITE;if(prev===color)return;
+  // 마법펜과 같은 예시 색을 읽되, 흰색은 지우개와 구별해서 저장한다.
+  const guide=usingGuide()?svgEl.querySelector('.reveal .r[data-i="'+i+'"]').dataset.magic:null;
+  const next=guide===WHITE?'#fff':guide||color;
+  const prev=cols[i]||WHITE;if(prev===next)return;
   undoStack.push([i,prev]);
-  setBucket(i,color);save();responseToMark();twinkleAt(e);
-  beep(Math.max(0,COLORS.indexOf(color)),0.12);
+  setBucket(i,next);save();responseToMark();twinkleAt(e);
+  beep(Math.max(0,COLORS.indexOf(next)),0.12);
   if(!celebrated&&isDone(d,cols)){celebrated=true;cheer()}
 }
 // 같은 그림의 예시 색을 펜 획 모양으로만 드러낸다. 눈과 테두리, 기존 색은 그대로 둔다.
