@@ -352,10 +352,10 @@ ellipse.chirp{scale:1 .1}
 </main>
 <script src="designs.js?v=124"></script>
 <script src="friends.js?v=134"></script>
-<script src="rooms/art/storybook.js?v=3"></script>
+<script src="rooms/art/storybook.js?v=4"></script>
 <script src="talk.js?v=1"></script>
 <script src="play-groups.js?v=2"></script>
-<script src="rooms/learn/sounds.js?v=4"></script>
+<script src="rooms/learn/sounds.js?v=5"></script>
 <script src="shadow-art.js?v=88b"></script>
 <script>
 const $=id=>document.getElementById(id),view=$('show'),options=$('options'),game=new URLSearchParams(location.search).get('game')||'clinic';
@@ -1259,7 +1259,7 @@ const clues={
 };
 // 새 친구도 실제 그림에 맞는 단서와 효과음으로 찾는다.
 const callFx={nursecat:'cat',paintpuppy:'dog',bunnycarrot:'chick',farmerfox:'pig',milky:'milky',wool:'wool',pony:'pony',pilotcat:'airplane',spacebun:'rocket',firebear:'fire',pancook:'sub',builder:'truck',spino:'sub',hippo:'sub'};
-callFx.wolf='wolf';
+callFx.wolf='wolf';callFx.tiger='tiger';
 for(const id of newPics)clues[id]=[deck[id].cues[0],callFx[id]||(deck[id].cat==='ride'?id:deck[id].cat==='dinos'?'truck':'owl')];
 function mapPlay(q){
  document.body.classList.add('hunt');q.render();dots(round,5);

@@ -178,6 +178,16 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
  .top .ib{width:14vw;font-size:6.5vw;height:13vw;padding:0;border-radius:14px}
  #mPen{padding:0 4px;gap:1px}
 }
+#clearOne{width:auto;padding:0 12px;font-size:clamp(14px,2vw,18px);font-weight:800;line-height:1.2;color:#8c3640;background:#fff4f0;white-space:nowrap}
+@media(max-width:610px){
+ .top .ttl{display:none}
+ .top{gap:4px;padding-inline:4px;justify-content:space-between}
+ .top .ib{width:12vw;padding:0}
+ .top #gear{flex-basis:9vw;padding:0}
+ #mPen{width:auto;padding:0 4px}
+ #clearOne{padding:0 5px;white-space:normal;width:16vw;word-break:keep-all;font-size:13px}
+}
+@media(max-width:380px){#mPen span{display:none}}
 </style>
 <link rel="stylesheet" href="shelf.css?v=decor2">
 <link rel="stylesheet" href="rooms/rooms.css?v=4">
@@ -237,11 +247,12 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
     <button class="ib" id="back" title="처음으로">🏠</button>
     <div class="modes">
       <button class="ib md sel" id="mFill" title="눌러서 칠하기" aria-label="색을 골라 칠하기">🪣</button>
-      <button class="ib md" id="mPen" title="펜이 지나간 자리만 도안 색으로 칠해요">✏️<span>마법펜</span></button>
+      <button class="ib md" id="mPen" aria-label="마법펜" title="펜이 지나간 자리만 도안 색으로 칠해요">✏️<span>마법펜</span></button>
       <button class="ib md" id="mFree" title="자유펜으로 그리기" aria-label="자유펜으로 그리기">🖍️</button>
     </div>
     <div class="ttl" id="ttl"></div>
     <button class="ib" id="undo" title="되돌리기">↩️</button>
+    <button class="ib" id="clearOne" title="이 그림만 전부 지우기">전부 지우기</button>
   </div>
   <div class="fxbar"><button aria-label="무지개" data-fx="rain">🌈</button><button aria-label="반짝이" data-fx="shine">✨</button><button aria-label="별 도장" data-fx="별">⭐</button><button aria-label="하트 도장" data-fx="하트">💗</button><button aria-label="발바닥 도장" data-fx="발바닥">🐾</button><button id="autoFill" title="도안 색으로 자동 칠하기" aria-label="도안 색으로 자동 칠하기">자동</button><button id="cancelFx" title="꾸미기 끄기" aria-label="꾸미기 끄고 원래 색으로" hidden>✕</button><span id="toolStatus" role="status"></span></div>
   <div id="magicTip">쓱쓱! 지나간 자리에 색이 나타나요</div>
@@ -256,7 +267,7 @@ body.printall .pg{margin:10px auto;padding:12mm;width:210mm;height:297mm;box-sha
 
 <script src="designs.js?v=124"></script>
 <script src="friends.js?v=134"></script>
-<script src="rooms/art/storybook.js?v=3"></script>
+<script src="rooms/art/storybook.js?v=4"></script>
 <script src="rooms/art/landscapes.js?v=1"></script>
 <script src="spark.js?v=36"></script>
 <script src="parts.js?v=4"></script>
@@ -379,7 +390,7 @@ function renderGallery(){
  }
  const filtered=group?list.filter(([d])=>d.group===group[0]||group[3].split(' ').includes(d.id)):list;
  // 새 그림이 맨 앞에 오되, 첫 줄은 네 주제가 번갈아 보인다.
- const rank=d=>d.id==='wolf'?-2:['unicorn','pachy','elephant','stylist','keeper','rescuer','mechanic','baker','postie','officer','florist'].includes(d.id)?-1:d.edition===2?0:1;
+ const rank=d=>['wolf','tiger'].includes(d.id)?-2:['unicorn','pachy','elephant','stylist','keeper','rescuer','mechanic','baker','postie','officer','florist'].includes(d.id)?-1:d.edition===2?0:1;
  if(folder==='new'){
    const queue=Object.keys(featured).map(k=>filtered.filter(([d])=>d.cat===k).sort(([a],[b])=>rank(a)-rank(b)));
    filtered.length=0;
@@ -746,6 +757,13 @@ function onUp(e){
 document.getElementById('undo').onclick=()=>{
   if(stroke)onUp({pointerId:stroke.id});
   const u=undoStack.pop();if(!u)return;
+  if(u[0]==='clear'){
+    const id=D[cur].id;
+    store[id]=u[1];pen[id]=u[2];magicBook[id]=u[3];
+    save();savePen();saveMagic();
+    const history=undoStack;openPaint(cur);undoStack=history;
+    return
+  }
   if(u[0]==='pen'){const a=pen[D[cur].id]||[];a.pop();savePen();const g=svgEl.querySelector('.ink');if(g.lastElementChild)g.lastElementChild.remove();return}
   const d=D[cur],cols=store[d.id]||[];
   if(u[0]==='magic'){
@@ -787,10 +805,19 @@ function openAdult(){
 function closeAdult(){adult.classList.remove('on')}
 document.getElementById('adultClose').onclick=closeAdult;
 adult.addEventListener('click',e=>{if(e.target===adult)closeAdult()});
-document.getElementById('clear').onclick=()=>{
-  if(!confirm('이 그림의 색을 모두 지울까요?'))return;
-  delete store[D[cur].id];delete pen[D[cur].id];delete magicBook[D[cur].id];saveMagic();save();savePen();closeAdult();openPaint(cur);
-};
+function clearOnePicture(){
+  if(stroke)onUp({pointerId:stroke.id});
+  const {id,name}=D[cur];
+  if(!confirm('「'+name+'」 그림의 색과 펜 자국, 도장을 전부 지울까요?\n다른 그림은 그대로 남아요.'))return;
+  const history=undoStack;
+  if(store[id]?.some(c=>c&&c!==WHITE)||pen[id]?.length||magicBook[id]?.lines.length){
+    history.push(['clear',store[id],pen[id],magicBook[id]]);
+  }
+  delete store[id];delete pen[id];delete magicBook[id];coverage=null;
+  saveMagic();save();savePen();closeAdult();openPaint(cur);undoStack=history;
+}
+document.getElementById('clear').onclick=clearOnePicture;
+document.getElementById('clearOne').onclick=clearOnePicture;
 document.getElementById('sound').onclick=e=>{soundOn=!soundOn;if(!soundOn)window.speechSynthesis?.cancel();e.currentTarget.textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐'};
 
 /* ================= 소리 · 칭찬 ================= */
@@ -844,11 +871,11 @@ document.getElementById('resetAll').onclick=()=>{if(confirm('모든 그림의 �
   FOLDERS.filter(f=>f.k!=='fav').forEach(f=>{
     const n=D.filter(d=>inFolder(d,f.k)).length,a=document.createElement('a');
     a.className='big'+(f.k==='all'?' blue':'');a.style.textDecoration='none';a.style.textAlign='center';
-    a.href=encodeURI(`도안파일/${f.name}.pdf?v=135`);a.download=`색칠도안_${f.name}.pdf`;
+    a.href=encodeURI(`도안파일/${f.name}.pdf?v=136`);a.download=`색칠도안_${f.name}.pdf`;
     a.textContent=`${f.emo} ${f.name} PDF (${n}장)`;box.appendChild(a);
   });
   const z=document.createElement('a');z.className='big pink';z.style.textDecoration='none';z.style.textAlign='center';
-  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=135');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
+  z.href=encodeURI('도안파일/도안그림_폴더별.zip?v=136');z.download='도안그림_폴더별.zip';z.textContent='🗂️ 그림 파일(PNG) 폴더째 받기';box.appendChild(z);
 })();
 
 /* ?print=all | animal | ride | food | nature → 도안을 인쇄 모양으로 바로 보기 (PDF 만들 때 사용) */

@@ -85,6 +85,26 @@ const bookArt=(()=>{
  flip(P('cream','M96 153Q47 4 155 96Z'))+ovalHead('snow')+P('mint','M88 145Q130 36 260 95Q301 109 305 144Q254 160 221 123Q192 172 163 128Q123 152 88 145Z')+P('lilac','M224 101Q271 82 301 133Q293 194 244 137Z',true)+
  P('sun','M166 104L208 13Q224 4 232 101Z')+P('pink','M187 59L222 48L226 72L177 82Z',true)+fluff(200,172,60)+O('pink',200,222,68,40,true)+spot(178,209,5)+spot(222,209,5)+L('M180 228q20 21 40 0')+arms('snow')+starAt(197,300,35)+spark(42,145);
  put('unicorn',uni);
+ // 앞발을 모으고 엎드린 아기 호랑이. 줄무늬도 한 칸씩 따로 칠한다.
+ const tigerTail=P('orange','M270 295C351 304 312 180 353 166C386 154 400 210 367 259Q341 331 274 333Z')+
+  P('ink','M332 206Q337 171 353 166C376 158 388 183 385 207Q360 190 332 206Z')+
+  P('ink','M326 235Q353 220 377 240L367 259Q347 245 321 258Z',true)+
+  P('ink','M309 278Q330 270 350 292L331 310Q323 288 294 291Z',true);
+ const tigerHead=flip(O('orange',103,86,50,51)+O('pink',103,86,29,30,true))+
+  P('orange','M200 48C290 48 336 116 335 194C344 279 269 300 200 300C131 300 56 279 65 194C64 116 110 48 200 48Z')+
+  P('ink','M181 50Q200 47 219 50Q218 91 200 116Q182 91 181 50Z',true)+
+  flip(P('ink','M126 66Q138 59 153 55Q167 79 161 103Q139 94 126 66Z',true)+
+   P('ink','M70 146Q91 142 117 167Q91 174 66 165Z',true)+
+   P('ink','M65 193Q88 181 112 194Q91 210 65 215Z',true))+
+  P('cream','M200 209C158 177 137 228 79 231Q98 296 200 297Q302 296 321 231C263 228 242 177 200 209Z',true)+
+  flip(L('M125 140Q140 129 153 136',5)+eye(144,177,15)+O('pink',121,213,18,12,true)+
+   L('M123 238L53 227M126 253L63 266',4))+
+  P('berry','M178 242H222Q220 270 200 270Q180 270 178 242Z')+
+  flip(O('snow',176,230,32,23,true))+snoot(217);
+ const tigerPaws=flip(P('orange','M90 277Q48 287 55 331Q64 367 148 357Q210 348 178 301Q152 268 90 277Z')+
+  P('cream','M57 337C67 304 132 294 184 336Q174 355 132 358Q72 363 57 337Z',true)+
+  L('M91 354Q87 341 93 332M132 355Q127 343 133 331',4));
+ put('tiger',tigerTail+O('orange',200,288,146,58)+O('cream',200,309,85,40,true)+tigerHead+tigerPaws);
  // 늑대의 귀, 볼, 꼬리 끝과 목도리는 각각 칠할 수 있는 큰 칸으로 둔다.
  const wolfTail=P('grey','M240 308Q315 333 320 250Q318 210 350 190Q343 218 368 240C417 307 345 386 244 350Z')+
   P('cream','M320 250Q318 210 350 190Q343 218 368 240Q380 257 381 273L360 261L351 282L338 260L319 269Z');
@@ -255,6 +275,8 @@ const bookArt=(()=>{
   bookTopics.subtopics.job.push(['town','🏘️','우리 동네','']);
   D.push({id:'wolf',name:'늑대',emo:'🐺',cat:'animal',group:'forest',topics:['animal'],
    cues:['아우우! 늑대가 달을 보고 울어요.','늑대가 빨간 목도리를 둘렀네!'],edition:2,fresh:true,svg:drawings.wolf});
+  D.push({id:'tiger',name:'호랑이',emo:'🐯',cat:'animal',group:'forest',topics:['animal'],
+   cues:['어흥! 아기 호랑이가 앞발을 모았네!','호랑이 꼬리에도 줄무늬가 있네!'],edition:2,fresh:true,svg:drawings.tiger});
  }
  // 처음 한 번만 같은 도형인 최근 36장의 색과 펜을 이어받는다.
  function saved(key){
