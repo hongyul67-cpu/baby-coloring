@@ -88,7 +88,6 @@
   });
   for (const type of ['pointerup','pointercancel','pointerleave','lostpointercapture'])
     button.addEventListener(type, e => { if (holding === e.pointerId) cancelHold(); });
-  button.addEventListener('contextmenu', e => { if (active) e.preventDefault(); });
   button.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     if (active || e.repeat) e.preventDefault();
@@ -141,10 +140,18 @@
   const observer = new MutationObserver(checkMenu);
   for (const el of [document.body, panel, adult])
     if (el) observer.observe(el, {attributeFilter:['class']});
-  for (const type of ['touchmove','gesturestart','gesturechange','dblclick','wheel'])
-    document.addEventListener(type, e => {
-      if (active && e.cancelable) e.preventDefault();
-    }, {passive:false, capture:true});
+  // 길게 누르기 메뉴, 링크 끌기, 가운데 버튼 자동 스크롤은 놀이 중에만 차단한다.
+  // 첫 손가락의 pointer 이벤트는 그림 그리기와 종료 버튼에 그대로 전달한다.
+  function guard(e) {
+    if (!active) return;
+    if (e.type === 'pointerdown' && e.isPrimary && e.button === 0) return;
+    if (e.type === 'touchstart' && e.touches.length === 1) return;
+    if (e.cancelable) e.preventDefault();
+    if (e.type === 'pointerdown' || e.type === 'auxclick') e.stopImmediatePropagation();
+  }
+  for (const type of ['pointerdown','mousedown','auxclick','contextmenu','selectstart',
+    'dragstart','drop','touchstart','touchmove','gesturestart','gesturechange','dblclick','wheel'])
+    window.addEventListener(type, guard, {passive:false, capture:true});
   label();
   checkMenu();
 })();
